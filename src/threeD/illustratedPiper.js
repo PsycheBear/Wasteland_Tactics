@@ -229,15 +229,21 @@ export function createIllustratedPiper(scene, { uid, stars = 1, side = 'blue' } 
   const weaponNode = node(scene,elbows[1],'piper-weapon',0,-0.35,0.04); drawGun(scene,p,weaponNode);
   const meshes = p.finish(), rig = { kind: 'human', torso, head, legs, arms, elbows, weaponNode };
   let disposed = false;
-  const animate = ({ time = 0, action = 'idle', speed = 1, alive = true, attackProgress } = {}) => {
+  const animate = ({ time = 0, action = 'idle', speed = 1, alive = true, attackProgress, presentationSpeed = 1, hitAge } = {}) => {
     if (disposed) return;
-    const t = Number.isFinite(time) ? time : 0, pace = Number.isFinite(speed) ? clamp(speed,0.1,4) : 1, walk = Math.sin(t*6*pace);
-    visual.position.set(0,Math.sin(t*2)*0.005,0); visual.rotation.set(0,0,0); head.rotation.set(0,Math.sin(t*1.4)*0.025,-0.025);
+    const t = Number.isFinite(time) ? time : 0;
+    const pace = (Number.isFinite(speed) ? clamp(speed,0.1,4) : 1) * (Number.isFinite(presentationSpeed) ? clamp(presentationSpeed,0.25,4) : 1);
+    const walk = Math.sin(t*6*pace);
+    visual.position.set(0,Math.sin(t*2*pace)*0.005,0); visual.rotation.set(0,0,0); head.rotation.set(0,Math.sin(t*1.4*pace)*0.025,-0.025);
     legs.forEach(leg => leg.rotation.set(0,0,0)); arms[0].rotation.set(0.04,0,0.06); arms[1].rotation.set(-0.32,0,-0.09);
     elbows[0].rotation.set(-0.12,0,0); elbows[1].rotation.set(-1.04,0,0);
     let aim = false;
     if (!alive || ['dead','death'].includes(action)) { visual.rotation.z = -1.46; visual.position.set(0.30,0.12,0); head.rotation.z = -0.12; }
-    else if (['walk','move','moving','run'].includes(action)) {
+    else if (['victory','win','celebrate'].includes(action)) {
+      const cheer = Math.sin(t*5*pace);
+      arms[0].rotation.set(-1.55 - cheer*0.05,0,0.2); arms[1].rotation.set(-1.6 - cheer*0.04,0,-0.18);
+      visual.position.y = 0.04 + Math.abs(cheer)*0.025; head.rotation.x = 0.06;
+    } else if (['walk','move','moving','run'].includes(action)) {
       legs.forEach((leg,i) => { leg.rotation.x = walk*(i ? -0.38 : 0.38); });
       arms[0].rotation.x = -walk*0.25; visual.position.y = Math.abs(walk)*0.025;
     } else if (['attack','windup'].includes(action)) {
@@ -246,9 +252,12 @@ export function createIllustratedPiper(scene, { uid, stars = 1, side = 'blue' } 
       head.rotation.y = -0.035; visual.position.z = action === 'attack' ? -0.025 : progress*0.012; aim = true;
     } else if (['cast','casting','ability','revive'].includes(action)) {
       arms[0].rotation.set(-1.12,0,0.16); elbows[0].rotation.x = -0.40; head.rotation.z = 0.025;
-    } else if (['stun','stunned'].includes(action)) { head.rotation.z = Math.sin(t*12)*0.10; visual.rotation.z = Math.sin(t*6)*0.025; }
+    } else if (['stun','stunned'].includes(action)) { head.rotation.z = Math.sin(t*12*pace)*0.10; visual.rotation.z = Math.sin(t*6*pace)*0.025; }
     else if (action === 'dodge') { visual.rotation.z = 0.12; visual.position.x = 0.06; }
-    else if (action === 'hit') { visual.rotation.x = -0.06; head.rotation.x = -0.06; }
+    else if (action === 'hit' || Number.isFinite(hitAge) && hitAge < .35) {
+      const kick = Math.exp(-Math.max(0, Number.isFinite(hitAge) ? hitAge : 0) * 14);
+      visual.rotation.x = -0.06 * kick; head.rotation.x = -0.06 * kick;
+    }
     weaponNode.rotation.set((aim ? 0 : -Math.PI/2) - arms[1].rotation.x - elbows[1].rotation.x,0,0);
   };
   animate();

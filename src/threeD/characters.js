@@ -474,19 +474,20 @@ export function createShelterCharacter(scene, { unitId, stars = 1, side = 'blue'
   const phase = [...unitId].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 17 / 17 * Math.PI * 2;
   const rangedWeapon = ['rifle', 'musket', 'energy', 'minigun', 'smg', 'pistol'].includes(model.weapon);
   let disposed = false;
-  const animate = ({ time = 0, action = 'idle', speed = 1, alive = true, attackProgress } = {}) => {
+  const animate = ({ time = 0, action = 'idle', speed = 1, alive = true, attackProgress, presentationSpeed = 1, role, hitAge, attackMode } = {}) => {
     if (disposed) return;
     const t = Number.isFinite(time) ? time : 0;
-    const pace = Number.isFinite(speed) ? clamp(speed, 0.1, 4) : 1;
+    const pace = (Number.isFinite(speed) ? clamp(speed, 0.1, 4) : 1) * (Number.isFinite(presentationSpeed) ? clamp(presentationSpeed, 0.25, 4) : 1);
     const wave = Math.sin(t * 7 * pace + phase);
-    const idle = Math.sin(t * 2.2 + phase);
+    const idle = Math.sin(t * 2.2 * pace + phase);
+    const classRole = String(role || '').toLowerCase();
     visual.position.set(0, 0, 0); visual.rotation.set(0, 0, 0);
     rig.head.rotation.set(0, idle * 0.035, idle * 0.025);
     rig.legs.forEach(limb => limb.rotation.set(0, 0, 0));
     rig.arms.forEach((limb, index) => limb.rotation.set(-0.22, 0, index ? -0.06 : 0.06));
     rig.elbows.forEach(limb => limb.rotation.set(-0.35, 0, 0));
     if (rig.weaponNode) rig.weaponNode.rotation.set(rangedWeapon ? 0.57 : 0, 0, 0);
-    if (rig.tail) rig.tail.rotation.set(0, Math.sin(t * 5 + phase) * (rig.kind === 'dog' ? 0.3 : 0.12), 0);
+    if (rig.tail) rig.tail.rotation.set(0, Math.sin(t * 5 * pace + phase) * (rig.kind === 'dog' ? 0.3 : 0.12), 0);
     visual.position.y = idle * 0.012;
     if (!alive || action === 'death' || action === 'dead') {
       visual.rotation.z = -1.38; visual.position.y = 0.13; visual.position.x = 0.38;
@@ -494,38 +495,50 @@ export function createShelterCharacter(scene, { unitId, stars = 1, side = 'blue'
       rig.arms.forEach((limb, index) => { limb.rotation.z = index ? -0.3 : 0.5; });
       return;
     }
-    if (['move', 'moving', 'walk', 'run'].includes(action)) {
+    if (['victory', 'win', 'celebrate'].includes(action)) {
+      const cheer = Math.sin(t * 5 * pace);
+      rig.arms.forEach((limb, index) => { limb.rotation.x = -1.7 - cheer * 0.08; limb.rotation.z = index ? -0.35 : 0.35; });
+      visual.position.y = 0.05 + Math.abs(cheer) * 0.03;
+      rig.head.rotation.x = 0.08;
+    } else if (['move', 'moving', 'walk', 'run'].includes(action)) {
       visual.position.y = Math.abs(wave) * 0.045;
       rig.legs.forEach((limb, index) => { limb.rotation.x = wave * (index % 2 ? -0.65 : 0.65); });
       rig.arms.forEach((limb, index) => { limb.rotation.x = wave * (index ? -0.42 : 0.42) - 0.18; });
       rig.head.rotation.x = 0.05;
     } else if (['windup', 'attack'].includes(action)) {
       const progress = Number.isFinite(attackProgress) ? clamp(attackProgress, 0, 1) : 0.65 + Math.sin(t * 11) * 0.15;
-      const melee = ['fist', 'knife', 'bat', 'club', 'hammer', 'wrench', 'claws', 'bite'].includes(model.weapon);
-      if (rig.kind === 'dog') { rig.head.rotation.x = -0.25; visual.position.z = action === 'attack' ? 0.11 : 0; }
+      const melee = attackMode === 'melee' || ['fist', 'knife', 'bat', 'club', 'hammer', 'wrench', 'claws', 'bite'].includes(model.weapon);
+      if (rig.kind === 'dog' || rig.kind === 'deathclaw') { rig.head.rotation.x = -0.25; visual.position.z = action === 'attack' ? 0.11 : 0; }
       else if (melee) {
-        rig.arms.forEach((limb, index) => { limb.rotation.x = action === 'windup' ? -1.5 * progress : -0.8; limb.rotation.z = (index ? -1 : 1) * (action === 'windup' ? 0.25 : 0.1); });
+        const heavy = classRole === 'vanguard' || ['club', 'hammer', 'claws'].includes(model.weapon);
+        rig.arms.forEach((limb, index) => { limb.rotation.x = action === 'windup' ? -1.5 * progress : heavy ? -1.05 : -0.8; limb.rotation.z = (index ? -1 : 1) * (action === 'windup' ? 0.25 : 0.1); });
         visual.rotation.y = action === 'windup' ? -0.20 : 0.14;
+        if (action === 'attack') visual.position.z = heavy ? 0.08 : 0.04;
       } else {
-        rig.arms.forEach(limb => { limb.rotation.x = -0.85; });
-        rig.elbows.forEach(limb => { limb.rotation.x = -0.55; });
-        visual.position.z = action === 'attack' ? -0.035 : 0;
+        const sniper = classRole === 'sniper' || ['rifle', 'musket'].includes(model.weapon);
+        rig.arms.forEach(limb => { limb.rotation.x = sniper ? -1.05 : -0.85; });
+        rig.elbows.forEach(limb => { limb.rotation.x = sniper ? -0.7 : -0.55; });
+        visual.position.z = action === 'attack' ? (sniper ? -0.05 : -0.035) : sniper ? 0.01 : 0;
       }
       rig.head.rotation.x = -0.05;
     } else if (['casting', 'cast', 'ability', 'revive'].includes(action)) {
-      rig.arms.forEach((limb, index) => { limb.rotation.x = -1.5; limb.rotation.z = index ? -0.28 : 0.28; });
+      const caster = classRole === 'caster';
+      rig.arms.forEach((limb, index) => { limb.rotation.x = caster ? -1.7 : -1.5; limb.rotation.z = index ? (caster ? -0.36 : -0.28) : (caster ? 0.36 : 0.28); });
       rig.elbows.forEach(limb => { limb.rotation.x = -0.35; });
       rig.head.rotation.x = -0.08;
-      visual.position.y = 0.035 + Math.sin(t * 8) * 0.012;
+      visual.position.y = (caster ? 0.05 : 0.035) + Math.sin(t * 8 * pace) * 0.012;
     } else if (['stunned', 'stun'].includes(action)) {
-      rig.head.rotation.z = Math.sin(t * 15) * 0.16;
-      visual.rotation.z = Math.sin(t * 8) * 0.05;
+      rig.head.rotation.z = Math.sin(t * 15 * pace) * 0.16;
+      visual.rotation.z = Math.sin(t * 8 * pace) * 0.05;
       rig.arms.forEach(limb => { limb.rotation.x = 0.1; });
     } else if (action === 'dodge') {
-      visual.rotation.z = 0.20; visual.position.x = 0.08;
-    } else if (action === 'hit') {
-      visual.rotation.x = -0.08; visual.position.z = -0.045;
-      rig.head.rotation.x = -0.12;
+      visual.rotation.z = classRole === 'vanguard' ? 0.12 : 0.20; visual.position.x = classRole === 'vanguard' ? 0.05 : 0.08;
+    } else if (action === 'hit' || Number.isFinite(hitAge) && hitAge >= 0 && hitAge < .35) {
+      const kick = Math.exp(-Math.max(0, Number.isFinite(hitAge) ? hitAge : 0) * 14) * (classRole === 'vanguard' ? 1.35 : 1);
+      visual.rotation.x = -0.08 * kick; visual.position.z = -0.045 * kick;
+      rig.head.rotation.x = -0.12 * kick;
+    } else if (classRole === 'sniper') {
+      rig.arms[1].rotation.x = -0.55; rig.elbows[1].rotation.x = -0.45;
     }
     // Arm flex raises the hands; counter-rotate a gun at its grip so it keeps
     // aiming forward instead of inheriting an upward-pointing elbow rotation.

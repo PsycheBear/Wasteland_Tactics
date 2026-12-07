@@ -129,7 +129,7 @@ export function mapModelAnimations(groups, animationMap = {}, sourceNames = grou
   return Object.fromEntries(MODEL_ANIMATIONS.map(action => [action, byName.get((animationMap[action] || action).toLowerCase()) || null]));
 }
 
-const actionClip = action => ({ ready: 'idle', move: 'walk', windup: 'attack', attack: 'attack', casting: 'cast', ability: 'cast', stunned: 'hit', dodge: 'hit', death: 'death', revive: 'idle' }[action] || (MODEL_ANIMATIONS.includes(action) ? action : 'idle'));
+const actionClip = action => ({ ready: 'idle', move: 'walk', windup: 'attack', attack: 'attack', casting: 'cast', ability: 'cast', stunned: 'hit', dodge: 'hit', death: 'death', revive: 'idle', victory: 'idle' }[action] || (MODEL_ANIMATIONS.includes(action) ? action : 'idle'));
 
 /** Derive a clip frame solely from the requested replay state; seeking backward never depends on wall time. */
 export function modelAnimationFrame(group, clip, input = {}) {

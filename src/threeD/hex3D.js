@@ -59,7 +59,7 @@ export function canvasPickCoordinates(rect, renderWidth, renderHeight, hardwareS
   };
 }
 
-export const ACTOR_POSE_SECONDS = Object.freeze({ attack: .45, ability: .55, hit: .22, dodge: .30, death: .80 });
+export const ACTOR_POSE_SECONDS = Object.freeze({ attack: .45, ability: .55, hit: .22, dodge: .30, death: .80, victory: 2.4 });
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const validMode = value => value === 'melee' || value === 'ranged';
@@ -71,8 +71,8 @@ const eventAge = (event, time) => event ? Math.max(0, time - event.time) : null;
 /** Presentation follows effective range, never the shape of a carried prop. */
 export function actorWeaponProfile(unit = {}) {
   const id = unit.modelId || unit.unitId || unit.id;
-  const definition = UNIT_DATABASE[id] || {};
-  const model = SHELTER_MODEL_CATALOG[id];
+  const definition = UNIT_DATABASE[id] || UNIT_DATABASE[unit.id] || {};
+  const model = SHELTER_MODEL_CATALOG[id] || SHELTER_MODEL_CATALOG[unit.id];
   let attackMode = validMode(unit.attackMode) ? unit.attackMode : validMode(unit._effectiveRange) ? unit._effectiveRange : null;
   const declared = unit.range ?? definition.range;
   const effectiveRange = finite(unit._effectiveAttackRange) ? unit._effectiveAttackRange : null;
@@ -89,8 +89,13 @@ export function actorWeaponProfile(unit = {}) {
   const attackRange = effectiveRange ?? (finite(unit.attackRange) ? unit.attackRange : finite(unit.range) ? unit.range : definition.attackRange);
   attackMode ||= finite(attackRange) && attackRange <= 1 ? 'melee' : 'ranged';
   const weaponType = attackMode === 'melee' ? 'melee' : validWeapon(unit.weaponType) ? unit.weaponType : getWeaponType(id, attackMode);
+  const role = unit.role || definition.role || null;
+  const isBoss = !!(unit.isBoss || unit.bossMechanic || definition.isBoss);
+  let weaponKind = unit.weaponKind || model?.weapon || 'pistol';
+  if ((id === 'deathclaw' || unit.modelId === 'deathclaw') && attackMode === 'melee') weaponKind = 'claws';
+  if ((id === 'dogmeat' || id === 'robot-dog' || unit.modelId === 'robot-dog') && attackMode === 'melee') weaponKind = 'bite';
   return {
-    weaponType, weaponKind: unit.weaponKind || model?.weapon || 'pistol', attackMode,
+    weaponType, weaponKind, attackMode, role, isBoss,
     attackRange: attackMode === 'melee' ? 1 : finite(attackRange) ? attackRange : 3,
   };
 }
@@ -141,15 +146,18 @@ export function actorCombatPresentation(unit = {}, time = 0, events = []) {
     : windupProgress ?? (finite(unit.attackProgress) ? clamp(unit.attackProgress, 0, 1) : 0);
   let action = 'idle';
   if (!alive) action = 'death';
+  else if (unit.victory || unit.action === 'victory') action = 'victory';
   else if (unit.action === 'stunned') action = 'stunned';
   else if (unit.action === 'casting' || unit.castRemaining > 0) action = 'casting';
   else if (winding) action = 'windup';
   else if (outgoing && now - outgoing.time <= (attackEvent(outgoing) ? ACTOR_POSE_SECONDS.attack : ACTOR_POSE_SECONDS.ability)) action = attackEvent(outgoing) ? 'attack' : outgoing.type;
   else if (revive && now - revive.time <= ACTOR_POSE_SECONDS.ability) action = 'revive';
   else if (dodge && now - dodge.time <= ACTOR_POSE_SECONDS.dodge) action = 'dodge';
-  else if (['move', 'attack', 'hit', 'dodge', 'revive', 'ability'].includes(unit.action)) action = unit.action;
+  else if (['move', 'attack', 'hit', 'dodge', 'revive', 'ability', 'victory'].includes(unit.action)) action = unit.action;
   else if (hitAge !== null) action = 'hit';
   const activeTarget = outgoing && now - outgoing.time <= .7 && outgoing.targetUid !== unit.uid ? outgoing.targetUid : null;
+  const sniperWindow = profile.role === 'sniper' && attackEvent(outgoing) ? ACTOR_POSE_SECONDS.attack + .18 : null;
+  if (alive && !unit.victory && outgoing && attackEvent(outgoing) && sniperWindow && now - outgoing.time <= sniperWindow && action === 'idle') action = 'attack';
   return {
     ...profile, action, targetUid: activeTarget || unit.targetUid,
     attackStartedAt, attackAge, attackProgress, windupProgress,
