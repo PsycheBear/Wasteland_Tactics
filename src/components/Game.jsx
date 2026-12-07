@@ -37,56 +37,10 @@ import GameOverScreen from '../screens/GameOverScreen.jsx';
 import { getStarMultiplier } from '../systems/combatRules.js';
 import { DEFAULT_GAME_KEYS, gameCommandFromEvent, isTypingTarget } from '../lib/gameKeybindings.js';
 import { appendCampaignVisualEvent } from '../threeD/campaignEvents.js';
-
-function playStarUp(uid, stars) {
-  if (!uid) return;
-  setTimeout(() => {
-    const el = document.querySelector(`[data-unit-uid="${uid}"]`);
-    if (!el) return;
-    const tier = stars >= 3 ? 3 : 2;
-    const cls = `wt-starup-${tier}`;
-    el.classList.add(cls);
-
-    const cleanup = [];
-    const spawn = (className, styles) => {
-      const node = document.createElement('div');
-      node.className = className;
-      if (styles) Object.assign(node.style, styles);
-      el.appendChild(node);
-      cleanup.push(node);
-      return node;
-    };
-
-    spawn('wt-starup-ring');
-    spawn('wt-starup-ring wt-starup-ring-2');
-
-    const sparkleCount = tier === 3 ? 14 : 8;
-    const sparkleDist = tier === 3 ? 110 : 70;
-    for (let i = 0; i < sparkleCount; i++) {
-      const angle = (i / sparkleCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-      const dist = sparkleDist + (Math.random() - 0.5) * 30;
-      spawn('wt-starup-sparkle', {
-        '--sx': `${Math.cos(angle) * dist}px`,
-        '--sy': `${Math.sin(angle) * dist}px`,
-        animationDelay: `${Math.random() * 0.15}s`,
-      });
-    }
-
-    if (tier === 3) {
-      spawn('wt-starup-pillar');
-      const flash = document.createElement('div');
-      flash.className = 'wt-starup-screen-flash';
-      document.body.appendChild(flash);
-      setTimeout(() => flash.remove(), 1200);
-    }
-
-    const lifetime = tier === 3 ? 1500 : 1100;
-    setTimeout(() => {
-      el.classList.remove(cls);
-      cleanup.forEach(n => n.remove());
-    }, lifetime);
-  }, 50);
-}
+import { playStarUp } from '../lib/playStarUp.js';
+import ConfirmDialog from './ConfirmDialog.jsx';
+import ImportSaveDialog from './ImportSaveDialog.jsx';
+import CampaignMenuShop from './campaign/CampaignMenuShop.jsx';
 
 function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyzeSquad } = {}) {
   const [campaign3D, setCampaign3D] = useState(() => { try { return localStorage.getItem('wt_campaign_view') !== 'flat'; } catch { return true; } });
@@ -102,6 +56,7 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   const [armoryTab, setArmoryTab] = useState('themes');
   const [shopConfirm, setShopConfirm] = useState(null);
   const [currencyPopup, setCurrencyPopup] = useState(false);
+  const [dataDialog, setDataDialog] = useState(null); // 'reset-shop' | 'reset-all' | 'import'
   const [purchaseAnim, setPurchaseAnim] = useState(null);
   const [tabKey, setTabKey] = useState(0);
   const [playerCaps, setPlayerCaps] = useState(() => +(localStorage.getItem('wt_caps') || 0));
@@ -119,9 +74,43 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   const [ownedItems, setOwnedItems] = useState(() => { try { return JSON.parse(localStorage.getItem('wt_owned') || '[]'); } catch { return []; } });
   const buyShopItem = (item) => {
     if (ownedItems.includes(item.id)) return;
+    if (item.currency === 'usd') return; // Real checkout is not wired; USD SKUs are omitted from the catalog.
     if (item.currency === 'crystals' && playerCrystals < item.price) return;
     if (item.currency === 'caps' && playerCaps < item.price) return;
     setShopConfirm(item);
+  };
+  const applyImportedSave = (raw) => {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid save data');
+    if (parsed.save) localStorage.setItem('wt_save', parsed.save);
+    if (parsed.settings) {
+      localStorage.setItem('wt_settings', JSON.stringify(parsed.settings));
+      setSettings(s => ({ ...s, ...parsed.settings }));
+    }
+    setHasSave(!!parsed.save || !!localStorage.getItem('wt_save'));
+    setDataDialog(null);
+  };
+  const resetShopPurchases = () => {
+    localStorage.removeItem('wt_caps');
+    localStorage.removeItem('wt_crystals');
+    localStorage.removeItem('wt_owned');
+    setPlayerCaps(0);
+    setPlayerCrystals(0);
+    setOwnedItems([]);
+    setDataDialog(null);
+  };
+  const resetAllData = () => {
+    localStorage.removeItem('wt_save');
+    localStorage.removeItem('wt_settings');
+    localStorage.removeItem('wt_tutorial_seen');
+    localStorage.removeItem('wt_caps');
+    localStorage.removeItem('wt_crystals');
+    localStorage.removeItem('wt_owned');
+    setHasSave(false);
+    setPlayerCaps(0);
+    setPlayerCrystals(0);
+    setOwnedItems([]);
+    setDataDialog(null);
   };
   const spawnPurchaseConfetti = () => {
     setPurchaseAnim({ x: window.innerWidth / 2, y: window.innerHeight / 2, time: Date.now() });
@@ -243,7 +232,7 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   const [schematicPick, setSchematicPick] = useState([]);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
-  const gamePaused = paused || settingsOpen || menuExitPending || profileOpen || cheatSheetOpen || showTutorial;
+  const gamePaused = paused || settingsOpen || menuExitPending || !!dataDialog || profileOpen || cheatSheetOpen || showTutorial;
   // Session resets can write this ref before the pause flags change. Restore
   // the committed modal/manual pause policy after every render.
   useLayoutEffect(() => { pausedRef.current = gamePaused; });
@@ -1795,9 +1784,9 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
                   <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
                     <span style={{ fontSize: 9, color: 'rgba(180,120,40,0.25)' }}>VAULT-TEC INDUSTRIES</span>
                     <span style={{ fontSize: 9, color: 'rgba(180,120,40,0.15)' }}>|</span>
-                    <a href="https://discord.com" target="_blank" rel="noopener" style={{ fontSize: 12, fontWeight: 'bold', color: 'rgba(180,120,40,0.5)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e => e.currentTarget.style.color = '#c8942a'} onMouseLeave={e => e.currentTarget.style.color = 'rgba(180,120,40,0.5)'}>Psychede1icBear</a>
+                    <a href="https://github.com/PsycheBear" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 'bold', color: 'rgba(180,120,40,0.5)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e => e.currentTarget.style.color = '#c8942a'} onMouseLeave={e => e.currentTarget.style.color = 'rgba(180,120,40,0.5)'}>PsycheBear</a>
                     <span style={{ fontSize: 10, color: 'rgba(180,120,40,0.2)' }}>·</span>
-                    <a href="https://discord.com" target="_blank" rel="noopener" style={{ fontSize: 12, fontWeight: 'bold', color: 'rgba(180,120,40,0.5)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e => e.currentTarget.style.color = '#c8942a'} onMouseLeave={e => e.currentTarget.style.color = 'rgba(180,120,40,0.5)'}>StacheNuggets</a>
+                    <a href="https://github.com/stachenuggets" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 'bold', color: 'rgba(180,120,40,0.5)', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e => e.currentTarget.style.color = '#c8942a'} onMouseLeave={e => e.currentTarget.style.color = 'rgba(180,120,40,0.5)'}>stachenuggets</a>
                   </div>
                 </div>}
               </div>
@@ -2070,147 +2059,29 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
             )}
 
             {/* SHOP TAB */}
-            {menuTab === 'shop' && (() => {
-              const SHOP_ITEMS = [
-                { id: 'board_brotherhood', name: 'Brotherhood Citadel', desc: 'Steel fortress interior with riveted panels', category: 'boards', rarity: 'Rare', price: 200, currency: 'caps', color: '#6688aa', colors: ['#1a2030', '#0a1018', '#060a10'] },
-                { id: 'board_institute', name: 'Institute Labs', desc: 'Clean white synth research facility', category: 'boards', rarity: 'Rare', price: 200, currency: 'caps', color: '#aabbcc', colors: ['#1a1a22', '#10101a', '#0a0a12'] },
-                { id: 'board_glowing', name: 'Glowing Sea', desc: 'Radioactive green hellscape', category: 'boards', rarity: 'Epic', price: 50, currency: 'crystals', color: '#44ff44', colors: ['#0a1a0a', '#061006', '#040a04'] },
-                { id: 'board_diamond', name: 'Diamond City', desc: 'Warm stadium lights and steel walls', category: 'boards', rarity: 'Common', price: 100, currency: 'caps', color: '#cc8844', colors: ['#1a1408', '#100c04', '#0a0804'] },
-                { id: 'border_holo', name: 'Holographic', desc: 'Shimmering iridescent card border', category: 'borders', rarity: 'Rare', price: 150, currency: 'caps', color: '#88ddff' },
-                { id: 'border_pa', name: 'Power Armor', desc: 'Heavy steel plated border', category: 'borders', rarity: 'Epic', price: 300, currency: 'caps', color: '#8899aa' },
-                { id: 'border_nuka', name: 'Nuka-Cola', desc: 'Classic red Nuka branding', category: 'borders', rarity: 'Common', price: 150, currency: 'caps', color: '#44ccff' },
-                { id: 'border_quantum', name: 'Quantum', desc: 'Glowing blue quantum energy', category: 'borders', rarity: 'Legendary', price: 75, currency: 'crystals', color: '#44aaff' },
-                { id: 'border_vault', name: 'Vault-Tec Gold', desc: 'Premium Vault-Tec executive trim', category: 'borders', rarity: 'Legendary', price: 100, currency: 'crystals', color: '#ffd700' },
-                { id: 'bundle_starter', name: 'Wasteland Starter Bundle', desc: 'Nuka-World Board + 500 Caps + Vault Boy Border', category: 'bundles', rarity: 'Epic', price: 4.99, currency: 'usd', color: '#c8942a' },
-                { id: 'bundle_premium', name: 'Overseer Premium Pack', desc: 'All Board Themes + All Borders + 1000 Crystals', category: 'bundles', rarity: 'Legendary', price: 14.99, currency: 'usd', color: '#ffd700' },
-              ];
-              const RARITY_COLORS = { Common: '#cccccc', Rare: '#4488ff', Epic: '#cc44ff', Legendary: '#ffd700' };
-              const filteredItems = shopTab === 'featured' ? SHOP_ITEMS.filter(i => i.rarity === 'Legendary' || i.rarity === 'Epic' || i.category === 'bundles') : SHOP_ITEMS.filter(i => i.category === shopTab);
-              return (
-              <div key={tabKey} className="wt-menu-scroll wt-tab-content" style={{ flex: 1, padding: '24px 5vw', overflowY: 'auto', position: 'relative' }}>
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,6,2,0.9) 0px, rgba(10,6,2,0.8) 400px, rgba(10,6,2,0.5) 700px, transparent 1000px)', pointerEvents: 'none' }} />
-                <div style={{ maxWidth: 900, position: 'relative', zIndex: 1 }}>
-                  {/* Header + Currency */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-                    <div>
-                      <div style={{ fontSize: 22, fontWeight: 'bold', color: 'var(--ui-text)', letterSpacing: 3, textShadow: '0 0 10px var(--ui-glow)' }}>SHOP</div>
-                      <div style={{ fontSize: 11, color: '#7a6030', marginTop: 4 }}>Exclusive cosmetics and upgrades</div>
-                    </div>
-                    <div style={{ display: 'flex', gap: 12 }}>
-                      <div style={{ padding: '8px 16px', background: 'rgba(10,6,2,0.7)', border: '1px solid rgba(200,148,42,0.3)', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                        {CAPS_IMG ? <img src={CAPS_IMG} alt="" style={{ width: 18, height: 18 }} /> : <span style={{ fontSize: 16, color: '#e8c060' }}>C</span>}
-                        <div style={{ fontSize: 16, fontWeight: 'bold', color: '#e8c060' }}>{playerCaps}</div>
-                        <button onClick={() => setCurrencyPopup(true)} style={{ marginLeft: 4, width: 20, height: 20, borderRadius: '50%', background: 'rgba(200,148,42,0.2)', border: '1px solid rgba(200,148,42,0.4)', color: '#c8942a', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit', padding: 0, lineHeight: 1 }}>+</button>
-                      </div>
-                      <div style={{ padding: '8px 16px', background: 'rgba(10,6,2,0.7)', border: '1px solid rgba(68,204,255,0.3)', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <img src={`${BASE}/nuka-cola.webp`} alt="Nuka-Cola" style={{ width: 20, height: 20, objectFit: 'contain' }} />
-                        <div style={{ fontSize: 16, fontWeight: 'bold', color: '#44ccff' }}>{playerCrystals}</div>
-                        <button onClick={() => setCurrencyPopup(true)} style={{ marginLeft: 4, width: 20, height: 20, borderRadius: '50%', background: 'rgba(255,60,30,0.2)', border: '1px solid rgba(68,204,255,0.4)', color: '#44ccff', fontSize: 14, fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit', padding: 0, lineHeight: 1 }}>+</button>
-                      </div>
-                    </div>
-                  </div>
+            {menuTab === 'shop' && (
+              <CampaignMenuShop
+                tabKey={tabKey}
+                shopTab={shopTab}
+                setShopTab={setShopTab}
+                playerCaps={playerCaps}
+                playerCrystals={playerCrystals}
+                ownedItems={ownedItems}
+                capsImg={CAPS_IMG}
+                onBuy={buyShopItem}
+                onOpenCurrency={() => setCurrencyPopup(true)}
+              />
+            )}
 
-                  {/* Sub-tabs */}
-                  <div style={{ display: 'flex', gap: 4, marginBottom: 20, borderBottom: '1px solid rgba(200,148,42,0.15)', paddingBottom: 0 }}>
-                    {[
-                      { id: 'featured', label: 'FEATURED' },
-                      { id: 'boards', label: 'BOARDS' },
-                      { id: 'borders', label: 'BORDERS' },
-                      { id: 'bundles', label: 'BUNDLES' },
-                    ].map(t => (
-                      <button key={t.id} onClick={() => { sound.terminalTab(); setShopTab(t.id); }} style={{
-                        padding: '8px 16px', fontSize: 11, fontWeight: 'bold', letterSpacing: 1,
-                        background: shopTab === t.id ? 'var(--ui-hover)' : 'transparent',
-                        border: 'none', borderBottom: shopTab === t.id ? '2px solid var(--ui-primary)' : '2px solid transparent',
-                        color: shopTab === t.id ? 'var(--ui-text)' : 'var(--ui-text-dim)', cursor: 'pointer', fontFamily: 'inherit',
-                        transition: 'all 0.15s',
-                      }}>{t.label}</button>
-                    ))}
-                  </div>
-
-                  {/* Items grid */}
-                  {filteredItems.length > 0 && (
-                    <div style={{ display: 'grid', gridTemplateColumns: shopTab === 'bundles' ? '1fr' : shopTab === 'featured' ? 'repeat(auto-fill, minmax(220px, 1fr))' : 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
-                      {filteredItems.map(item => {
-                        const owned = ownedItems.includes(item.id);
-                        const canAfford = item.currency === 'usd' || (item.currency === 'crystals' ? playerCrystals >= item.price : playerCaps >= item.price);
-                        const rarityColor = RARITY_COLORS[item.rarity];
-                        return shopTab === 'bundles' || item.category === 'bundles' ? (
-                          /* Bundle card — wide */
-                          <div key={item.id} style={{ padding: 16, background: `linear-gradient(135deg, rgba(40,25,5,0.6) 0%, rgba(20,10,2,0.6) 100%)`, border: `1px solid ${rarityColor}33`, borderRadius: 8, display: 'flex', gap: 16, alignItems: 'center', position: 'relative', overflow: 'hidden' }}>
-                            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: `linear-gradient(90deg, transparent, ${rarityColor}66, transparent)`, animation: 'wt-shop-shimmer 3s linear infinite', backgroundSize: '200% 100%' }} />
-                            <div style={{ width: 80, height: 80, background: `radial-gradient(circle, ${rarityColor}22 0%, rgba(10,6,2,0.4) 70%)`, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${rarityColor}22`, flexShrink: 0 }}>
-                              <svg width="36" height="36" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="2" fill="none" stroke={rarityColor} strokeWidth="1"/><path d="M6 4 L6 2 L14 2 L14 4" fill="none" stroke={rarityColor} strokeWidth="1"/><path d="M8 8 L12 8 M10 6 L10 10" stroke={rarityColor} strokeWidth="1"/></svg>
-                            </div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                                <span style={{ fontSize: 8, padding: '1px 6px', borderRadius: 2, background: `${rarityColor}22`, border: `1px solid ${rarityColor}44`, color: rarityColor, fontWeight: 'bold', letterSpacing: 1, animation: 'wt-shop-badge-pulse 2s ease-in-out infinite' }}>{item.rarity.toUpperCase()}</span>
-                                {item.currency === 'usd' && <span style={{ fontSize: 8, padding: '1px 6px', borderRadius: 2, background: 'rgba(255,50,50,0.15)', border: '1px solid rgba(255,50,50,0.3)', color: '#ff6644', letterSpacing: 1 }}>LIMITED</span>}
-                              </div>
-                              <div style={{ fontSize: 16, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 4 }}>{item.name}</div>
-                              <div style={{ fontSize: 10, color: 'var(--ui-text-dim)', marginBottom: 8 }}>{item.desc}</div>
-                              {owned ? (
-                                <div style={{ fontSize: 11, fontWeight: 'bold', color: '#44aa44' }}>OWNED</div>
-                              ) : (
-                                <button onClick={() => { sound.terminalTab(); buyShopItem(item); }} style={{ padding: '6px 20px', fontSize: 12, fontWeight: 'bold', background: canAfford ? 'linear-gradient(180deg, rgba(180,120,30,0.9) 0%, rgba(100,65,15,0.9) 100%)' : 'rgba(30,20,10,0.5)', border: `1px solid ${canAfford ? '#c8942a' : '#444'}`, borderRadius: 4, color: canAfford ? '#fff8e0' : '#666', cursor: canAfford ? 'pointer' : 'not-allowed', fontFamily: 'inherit', letterSpacing: 1 }}>{item.currency === 'usd' ? `$${item.price}` : `${item.price} ${item.currency === 'crystals' ? 'NC' : 'C'}`}</button>
-                              )}
-                            </div>
-                          </div>
-                        ) : (
-                          /* Standard item card */
-                          <div key={item.id} style={{ padding: 14, background: 'rgba(10,6,2,0.6)', border: `1px solid ${rarityColor}22`, borderRadius: 6, textAlign: 'center', position: 'relative', opacity: owned ? 0.6 : 1 }}>
-                            {/* Rarity badge */}
-                            <div style={{ position: 'absolute', top: 6, right: 6, fontSize: 7, padding: '1px 5px', borderRadius: 2, background: `${rarityColor}22`, border: `1px solid ${rarityColor}33`, color: rarityColor, fontWeight: 'bold', letterSpacing: 1 }}>{item.rarity.toUpperCase()}</div>
-                            {/* Preview */}
-                            {item.category === 'boards' ? (
-                              <div style={{ width: '100%', height: 60, background: `radial-gradient(ellipse at 50% 60%, ${item.colors[0]} 0%, ${item.colors[1]} 40%, ${item.colors[2]} 100%)`, borderRadius: 4, marginBottom: 8, border: `1px solid ${item.color}22`, position: 'relative', overflow: 'hidden' }}>
-                                <div style={{ position: 'absolute', inset: 0, background: `repeating-linear-gradient(0deg, transparent, transparent 9px, ${item.color}08 9px, ${item.color}08 10px), repeating-linear-gradient(90deg, transparent, transparent 9px, ${item.color}08 9px, ${item.color}08 10px)` }} />
-                              </div>
-                            ) : (
-                              <div style={{ width: 44, height: 56, margin: '0 auto 8px', border: `2px solid ${item.color}`, borderRadius: 4, background: 'rgba(0,0,0,0.3)', boxShadow: `0 0 8px ${item.color}33, inset 0 0 6px ${item.color}11` }} />
-                            )}
-                            <div style={{ fontSize: 11, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 2 }}>{item.name}</div>
-                            <div style={{ fontSize: 9, color: 'var(--ui-text-dim)', marginBottom: 8, lineHeight: 1.3 }}>{item.desc}</div>
-                            {owned ? (
-                              <div style={{ fontSize: 10, fontWeight: 'bold', color: '#44aa44', padding: '4px 0' }}>OWNED</div>
-                            ) : (
-                              <button onClick={() => { sound.terminalTab(); buyShopItem(item); }} style={{ padding: '4px 14px', fontSize: 10, background: canAfford ? 'rgba(40,25,5,0.7)' : 'rgba(20,10,5,0.4)', border: `1px solid ${canAfford ? (item.currency === 'crystals' ? '#44ccff' : '#c8942a') : '#333'}`, borderRadius: 3, color: canAfford ? (item.currency === 'crystals' ? '#44ccff' : '#e8c060') : '#555', cursor: canAfford ? 'pointer' : 'not-allowed', fontFamily: 'inherit', transition: 'all 0.15s' }}>{item.price} {item.currency === 'crystals' ? 'NC' : 'C'}</button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {/* Currency popup removed from here — now a modal */}
-                </div>
-              </div>
-              );
-            })()}
-
-            {/* Currency purchase popup */}
+            {/* Currency purchase popup — real payments are not wired */}
             {currencyPopup && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }} onClick={() => setCurrencyPopup(false)}>
-                <div onClick={e => e.stopPropagation()} style={{ background: 'linear-gradient(180deg, rgba(30,18,5,0.98) 0%, rgba(15,8,2,0.98) 100%)', border: '2px solid var(--ui-primary)', borderRadius: 8, padding: 28, maxWidth: 500, boxShadow: '0 0 40px var(--ui-glow)' }}>
-                  <div style={{ fontSize: 18, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 16, letterSpacing: 2 }}>GET CURRENCY</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-                    {[
-                      { caps: 500, crystals: 0, price: '$0.99', bonus: '' },
-                      { caps: 1200, crystals: 25, price: '$2.99', bonus: 'POPULAR' },
-                      { caps: 3000, crystals: 100, price: '$6.99', bonus: 'BEST VALUE' },
-                      { caps: 0, crystals: 50, price: '$1.99', bonus: '' },
-                      { caps: 0, crystals: 200, price: '$4.99', bonus: 'POPULAR' },
-                      { caps: 0, crystals: 500, price: '$9.99', bonus: 'BEST VALUE' },
-                    ].map((pack, i) => (
-                      <div key={i} style={{ padding: 14, background: 'rgba(10,6,2,0.6)', border: `1px solid ${pack.crystals > 0 && pack.caps === 0 ? 'rgba(68,204,255,0.2)' : 'rgba(200,148,42,0.2)'}`, borderRadius: 6, textAlign: 'center', position: 'relative' }}>
-                        {pack.bonus && <div style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', padding: '2px 8px', background: pack.bonus === 'BEST VALUE' ? 'rgba(180,120,30,0.9)' : 'rgba(100,65,15,0.8)', border: '1px solid #c8942a', borderRadius: 3, fontSize: 7, fontWeight: 'bold', color: '#fff8e0', letterSpacing: 1, whiteSpace: 'nowrap' }}>{pack.bonus}</div>}
-                        {pack.caps > 0 && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 2 }}><span style={{ fontSize: 20, fontWeight: 'bold', color: '#e8c060' }}>{pack.caps}</span>{CAPS_IMG ? <img src={CAPS_IMG} alt="" style={{ width: 16, height: 16 }} /> : <span style={{ color: '#e8c060' }}>C</span>}</div>}
-                        {pack.crystals > 0 && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 2 }}>{pack.caps > 0 && <span style={{ color: '#888', fontSize: 11 }}>+</span>}<span style={{ fontSize: pack.caps > 0 ? 13 : 20, fontWeight: 'bold', color: '#44ccff' }}>{pack.crystals}</span><img src={`${BASE}/nuka-cola.webp`} alt="" style={{ width: 14, height: 14, objectFit: 'contain' }} /></div>}
-                        <button onClick={() => { sound.purchaseCurrency(); setPlayerCaps(c => { const v = c + pack.caps; localStorage.setItem('wt_caps', v); return v; }); setPlayerCrystals(c => { const v = c + pack.crystals; localStorage.setItem('wt_crystals', v); return v; }); setCurrencyPopup(false); }} style={{ padding: '5px 18px', fontSize: 11, fontWeight: 'bold', background: 'linear-gradient(180deg, rgba(180,120,30,0.9) 0%, rgba(100,65,15,0.9) 100%)', border: '1px solid #c8942a', borderRadius: 4, color: '#fff8e0', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 1, marginTop: 6 }}>{pack.price}</button>
-                      </div>
-                    ))}
-                  </div>
-                  <button onClick={() => setCurrencyPopup(false)} style={{ marginTop: 16, width: '100%', padding: '8px', fontSize: 11, background: 'rgba(40,20,5,0.6)', border: '1px solid #664422', borderRadius: 4, color: '#aa8844', cursor: 'pointer', fontFamily: 'inherit' }}>CLOSE</button>
+                <div role="dialog" aria-modal="true" aria-labelledby="wt-currency-title" aria-describedby="wt-currency-copy" onClick={e => e.stopPropagation()} style={{ background: 'linear-gradient(180deg, rgba(30,18,5,0.98) 0%, rgba(15,8,2,0.98) 100%)', border: '2px solid var(--ui-primary)', borderRadius: 8, padding: 28, maxWidth: 420, boxShadow: '0 0 40px var(--ui-glow)' }}>
+                  <div id="wt-currency-title" style={{ fontSize: 18, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 12, letterSpacing: 2 }}>GET CURRENCY</div>
+                  <p id="wt-currency-copy" style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ui-text-dim)', margin: '0 0 16px' }}>
+                    Paid bottlecap and Nuka-Cola packs are not available yet. Cosmetics still unlock with locally stored caps or crystals earned in-game — no fake checkout runs in this build.
+                  </p>
+                  <button onClick={() => setCurrencyPopup(false)} style={{ width: '100%', padding: '8px', fontSize: 11, background: 'rgba(40,20,5,0.6)', border: '1px solid #664422', borderRadius: 4, color: '#aa8844', cursor: 'pointer', fontFamily: 'inherit' }}>CLOSE</button>
                 </div>
               </div>
             )}
@@ -2364,15 +2235,15 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
                         <button onClick={() => { sound.terminalTab(); try { const data = JSON.stringify({ settings, save: localStorage.getItem('wt_save') }); navigator.clipboard.writeText(data); } catch(e){} }} style={{
                           flex: 1, padding: '8px', fontSize: 11, background: 'rgba(40,25,5,0.5)', border: '1px solid #c8942a', borderRadius: 4, color: '#e8c060', cursor: 'pointer', fontFamily: 'inherit',
                         }}>EXPORT SAVE</button>
-                        <button onClick={() => { sound.terminalTab(); try { const data = prompt('Paste exported save data:'); if (data) { const parsed = JSON.parse(data); if (parsed.save) localStorage.setItem('wt_save', parsed.save); if (parsed.settings) { localStorage.setItem('wt_settings', JSON.stringify(parsed.settings)); setSettings(s => ({ ...s, ...parsed.settings })); } setHasSave(!!parsed.save); } } catch(e) { alert('Invalid save data'); } }} style={{
+                        <button onClick={() => { sound.terminalTab(); setDataDialog('import'); }} style={{
                           flex: 1, padding: '8px', fontSize: 11, background: 'rgba(40,25,5,0.5)', border: '1px solid #c8942a', borderRadius: 4, color: '#e8c060', cursor: 'pointer', fontFamily: 'inherit',
                         }}>IMPORT SAVE</button>
                       </div>
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={() => { sound.terminalTab(); if (confirm('Reset shop purchases only? Game saves will be kept.')) { localStorage.removeItem('wt_caps'); localStorage.removeItem('wt_crystals'); localStorage.removeItem('wt_owned'); setPlayerCaps(0); setPlayerCrystals(0); setOwnedItems([]); } }} style={{
+                        <button onClick={() => { sound.terminalTab(); setDataDialog('reset-shop'); }} style={{
                           flex: 1, padding: '8px', fontSize: 11, background: 'rgba(60,30,5,0.4)', border: '1px solid #aa6622', borderRadius: 4, color: '#cc8844', cursor: 'pointer', fontFamily: 'inherit',
                         }}>RESET SHOP ONLY</button>
-                        <button onClick={() => { sound.terminalTab(); if (confirm('This will delete ALL saved data including purchases. Are you sure?')) { localStorage.removeItem('wt_save'); localStorage.removeItem('wt_settings'); localStorage.removeItem('wt_tutorial_seen'); localStorage.removeItem('wt_caps'); localStorage.removeItem('wt_crystals'); localStorage.removeItem('wt_owned'); setHasSave(false); setPlayerCaps(0); setPlayerCrystals(0); setOwnedItems([]); } }} style={{
+                        <button onClick={() => { sound.terminalTab(); setDataDialog('reset-all'); }} style={{
                           flex: 1, padding: '8px', fontSize: 11, background: 'rgba(60,10,5,0.4)', border: '1px solid #aa4422', borderRadius: 4, color: '#ff6644', cursor: 'pointer', fontFamily: 'inherit',
                         }}>RESET ALL DATA</button>
                       </div>
@@ -2539,6 +2410,42 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
         </div>
       )}
 
+      <ConfirmDialog
+        open={menuExitPending}
+        title="Return to menu?"
+        message="Your saved checkpoint will be kept. Progress since your last save will be lost."
+        cancelLabel="Keep playing"
+        confirmLabel="Return to menu"
+        danger
+        onCancel={() => { setMenuExitPending(false); menuExitTriggerRef.current?.focus({ preventScroll: true }); }}
+        onConfirm={() => { sound.terminalTab(); restart({ preserveSave: true }); }}
+      />
+      <ConfirmDialog
+        open={dataDialog === 'reset-shop'}
+        title="Reset shop purchases?"
+        message="This clears bottlecaps, Nuka-Cola crystals, and owned cosmetics only. Campaign saves stay intact."
+        cancelLabel="Keep purchases"
+        confirmLabel="Reset shop"
+        danger
+        onCancel={() => setDataDialog(null)}
+        onConfirm={() => { sound.terminalTab(); resetShopPurchases(); }}
+      />
+      <ConfirmDialog
+        open={dataDialog === 'reset-all'}
+        title="Delete all saved data?"
+        message="This permanently removes campaign saves, settings, tutorial progress, and shop purchases stored in this browser."
+        cancelLabel="Keep data"
+        confirmLabel="Delete everything"
+        danger
+        onCancel={() => setDataDialog(null)}
+        onConfirm={() => { sound.terminalTab(); resetAllData(); }}
+      />
+      <ImportSaveDialog
+        open={dataDialog === 'import'}
+        onCancel={() => setDataDialog(null)}
+        onImport={applyImportedSave}
+      />
+
       {/* Transition overlay removed — using initial loading screen only */}
 
       {/* ═══ GAME UI (only when not on menu) ═══ */}
@@ -2661,29 +2568,6 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
                 <button onClick={() => { setSettingsOpen(false); setDevToolsActivate(true); }} style={{ width: '100%', padding: '10px 16px', fontSize: 11, fontWeight: 'bold', background: 'rgba(80,20,0,0.2)', border: '1px solid #ff6600', borderRadius: 4, color: '#ff8844', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 2, transition: 'all 0.15s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(120,40,0,0.3)'; e.currentTarget.style.boxShadow = '0 0 12px rgba(255,102,0,0.2)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'rgba(80,20,0,0.2)'; e.currentTarget.style.boxShadow = 'none'; }}>DEV TOOLS</button>
                 <div style={{ fontSize: 8, color: '#885533', marginTop: 4, textAlign: 'center' }}>Visual element inspector — select and adjust any UI element</div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {menuExitPending && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 3200, background: 'rgba(0,0,0,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <div role="alertdialog" aria-modal="true" aria-labelledby="wt-menu-exit-title" aria-describedby="wt-menu-exit-message"
-            onKeyDown={event => {
-              if (event.key === 'Escape') { event.preventDefault(); setMenuExitPending(false); menuExitTriggerRef.current?.focus({ preventScroll: true }); }
-              if (event.key === 'Tab') {
-                const buttons = [...event.currentTarget.querySelectorAll('button')];
-                const first = buttons[0], last = buttons[buttons.length - 1];
-                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-              }
-            }}
-            style={{ maxWidth: 420, width: '100%', padding: 24, border: '2px solid var(--ui-border)', borderRadius: 8, background: 'var(--ui-panel, #102018)', boxShadow: '0 12px 48px #000', color: 'var(--ui-text)' }}>
-            <h2 id="wt-menu-exit-title" style={{ fontSize: 20, margin: '0 0 12px', color: 'var(--ui-primary)' }}>Return to menu?</h2>
-            <p id="wt-menu-exit-message" style={{ fontSize: 14, lineHeight: 1.5, margin: '0 0 20px' }}>Your saved checkpoint will be kept. Progress since your last save will be lost.</p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button type="button" autoFocus onClick={() => { setMenuExitPending(false); menuExitTriggerRef.current?.focus({ preventScroll: true }); }} style={{ flex: 1, padding: '10px 14px', minHeight: 42, borderRadius: 4, border: '1px solid var(--ui-border)', background: 'var(--ui-hover)', color: 'var(--ui-primary)', font: 'inherit', cursor: 'pointer' }}>Keep playing</button>
-              <button type="button" onClick={() => { sound.terminalTab(); restart({ preserveSave: true }); }} style={{ flex: 1, padding: '10px 14px', minHeight: 42, borderRadius: 4, border: '1px solid #c59464', background: '#633f26', color: '#fff1d1', font: 'inherit', cursor: 'pointer' }}>Return to menu</button>
             </div>
           </div>
         </div>
@@ -3269,914 +3153,898 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
 
       {/* Overseer Terminal — fixed above the bottom HUD bar */}
       <div className="wt-overseer-dock" style={{ position: 'fixed', bottom: 36, left: 0, right: 0, zIndex: 1050, display: 'flex', flexDirection: 'column', alignItems: 'stretch', pointerEvents: 'none' }}>
-        {/* Terminal panel — expands upward */}
-        {cheatSheetOpen && (
-          <div className="wt-terminal" style={{
-            maxHeight: '50vh', overflowY: 'auto',
-            background: 'radial-gradient(ellipse at 50% 50%, rgba(0,30,0,0.98) 0%, rgba(0,10,0,0.99) 70%, rgba(0,5,0,1) 100%)',
-            border: '3px solid var(--ui-border-dim)', borderBottom: 'none',
-            borderRadius: '6px 6px 0 0',
-            padding: 0,
-            boxShadow: '0 -4px 30px var(--ui-glow), inset 0 0 60px rgba(0,255,0,0.05)',
-            overflow: 'hidden',
-            pointerEvents: 'auto',
-          }}>
-            {/* Terminal Header */}
-            <div style={{
-              padding: '10px 16px 8px',
-              borderBottom: '1px solid var(--ui-border-dim)',
-              background: 'rgba(0,40,0,0.3)',
-            }}>
-              <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.7, letterSpacing: 1 }}>ROBCO INDUSTRIES (TM) TERMLINK</div>
-              <div style={{ fontSize: 10, color: 'var(--ui-text-dim)', opacity: 0.5, marginTop: 2 }}>VAULT-TEC OVERSEER WORKSTATION v4.2.77</div>
-              <div style={{ fontSize: 13, color: 'var(--ui-primary)', marginTop: 6, textShadow: '0 0 10px var(--ui-glow)' }}>
-                {'>'} WELCOME, OVERSEER<span className="wt-terminal-cursor"></span>
-              </div>
-            </div>
-
-            {/* Terminal Navigation */}
-            <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--ui-border-dim)', padding: '6px 16px', background: 'rgba(0,30,0,0.2)', alignItems: 'center' }}>
-              {[
-                { id: 'items', label: '[1] SCHEMATICS' },
-                { id: 'pool', label: '[2] FIELD INTEL' },
-                { id: 'odds', label: '[3] SHOP ODDS' },
-                { id: 'synergies', label: '[4] SYNERGY CODEX' },
-                { id: 'scout', label: '[5] SCOUTING' },
-                { id: 'history', label: '[6] MATCH LOG' },
-                { id: 'damage', label: '[7] DAMAGE STATS' },
-                { id: 'leaderboard', label: '[8] STANDINGS' },
-                { id: 'encyclopedia', label: '[9] DOSSIERS' },
-                { id: 'economy', label: '[10] ECON SIM' },
-              ].map(tab => (
-                <button key={tab.id}
-                  className={`wt-terminal-tab ${terminalTab === tab.id ? 'wt-terminal-tab-active' : ''}`}
-                  onClick={() => { setTerminalTab(tab.id); setTerminalSearch(''); sound.terminalTab(); }}
-                >
-                  {'>'} {tab.label}
-                </button>
-              ))}
-              <div style={{ marginLeft: 'auto' }}>
-                <button
-                  onClick={() => setPaused(p => !p)}
-                  style={{
-                    padding: '5px 16px', cursor: 'pointer',
-                    background: paused ? 'rgba(255,0,0,0.2)' : 'rgba(0,255,0,0.1)',
-                    border: `1px solid ${paused ? '#ff4444' : 'var(--ui-border)'}`,
-                    borderRadius: 2, fontFamily: 'inherit', fontSize: 11, letterSpacing: 1,
-                    color: paused ? '#ff4444' : 'var(--ui-primary)',
-                    textShadow: paused ? '0 0 8px rgba(255,0,0,0.5)' : '0 0 8px var(--ui-glow)',
-                  }}
-                >
-                  {paused ? '▶ RESUME' : '⏸ PAUSE'}
-                </button>
-              </div>
-            </div>
-
-            {/* Terminal Content */}
-            <div style={{ padding: 16, minHeight: 200 }}>
-              {/* SCHEMATICS TAB — Item Combos */}
-              {terminalTab === 'items' && (() => {
-                const pick = schematicPick;
-                const togglePick = (key) => {
-                  setSchematicPick(prev => {
-                    if (prev.includes(key)) return prev.filter(k => k !== key);
-                    if (prev.length >= 2) return [prev[1], key];
-                    return [...prev, key];
-                  });
-                };
-                const resultItem = pick.length === 2
-                  ? Object.entries(COMPLETED_ITEMS).find(([_, item]) =>
-                      (item.recipe[0] === pick[0] && item.recipe[1] === pick[1]) ||
-                      (item.recipe[0] === pick[1] && item.recipe[1] === pick[0])
-                    )
-                  : null;
-                return (
-                <div>
-                  <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                    {'>'} SELECT TWO COMPONENTS TO VIEW SCHEMATIC:
-                  </div>
-                  {/* Clickable component selector */}
-                  <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 12 }}>
-                    {Object.entries(ITEM_COMPONENTS).map(([key, comp]) => {
-                      const isSelected = pick.includes(key);
-                      const selIdx = pick.indexOf(key);
-                      return (
-                        <div key={key} onClick={() => togglePick(key)} style={{
-                          width: 70, padding: '8px 4px', textAlign: 'center', cursor: 'pointer',
-                          background: isSelected ? 'rgba(0,255,0,0.15)' : 'rgba(0,20,0,0.4)',
-                          border: `2px solid ${isSelected ? 'var(--ui-border)' : 'var(--ui-border-dim)'}`,
-                          borderRadius: 4, transition: 'all 0.15s',
-                          boxShadow: isSelected ? '0 0 10px rgba(0,255,0,0.3)' : 'none',
-                        }}>
-                          <div style={{ fontSize: 32 }}><GameIcon iconImg={comp.iconImg} icon={comp.icon} size={32} /></div>
-                          <div style={{ fontSize: 9, color: isSelected ? 'var(--ui-primary)' : 'var(--ui-secondary)', marginTop: 2 }}>{comp.name}</div>
-                          {isSelected && <div style={{ fontSize: 8, color: '#44ff44', fontWeight: 'bold', marginTop: 2 }}>#{selIdx + 1}</div>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {/* Result display */}
-                  <div style={{
-                    padding: 12, background: resultItem ? 'rgba(0,60,0,0.4)' : 'rgba(0,10,0,0.3)',
-                    border: `2px solid ${resultItem ? 'var(--ui-border)' : 'var(--ui-border-dim)'}`,
-                    borderRadius: 6, textAlign: 'center', minHeight: 60,
-                    transition: 'all 0.2s',
-                    boxShadow: resultItem ? '0 0 20px rgba(0,255,0,0.15)' : 'none',
-                  }}>
-                    {pick.length < 2 ? (
-                      <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>
-                        {pick.length === 0 ? 'Select first component...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> {ITEM_COMPONENTS[pick[0]]?.name} + ?</span>}
-                      </div>
-                    ) : resultItem ? (
-                      <div>
-                        <div style={{ fontSize: 14, color: 'var(--ui-primary)', marginBottom: 4 }}>
-                          <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={20} /> =
-                        </div>
-                        <div style={{ fontSize: 32, marginBottom: 4 }}><GameIcon iconImg={resultItem[1].iconImg} icon={resultItem[1].icon} size={32} /></div>
-                        <div style={{ fontSize: 16, fontWeight: 'bold', color: 'var(--ui-primary)', textShadow: '0 0 8px var(--ui-glow)' }}>{resultItem[1].name}</div>
-                        <div style={{ fontSize: 11, color: '#00cc00', marginTop: 4 }}>{resultItem[1].desc}</div>
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: 11, color: '#44ccff' }}>
-                        <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={20} /> = No known schematic
-                      </div>
-                    )}
-                  </div>
-                  {/* Combo Grid */}
-                  <div style={{ marginTop: 12, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 8, overflowX: 'auto' }}>
-                    <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 6, letterSpacing: 1 }}>{'>'} FULL COMBINATION GRID:</div>
-                    <div className="wt-item-combination-grid" style={{ display: 'grid', gridTemplateColumns: `100px repeat(${ITEM_COMPONENT_KEYS.length}, minmax(40px, 1fr))`, minWidth: 410, gap: 2, fontSize: 10 }}>
-                      <div style={{ color: 'var(--ui-secondary)', fontSize: 9, padding: 4 }}>COMPONENTS</div>
-                      {Object.entries(ITEM_COMPONENTS).map(([key, c]) => (
-                        <div key={key} onClick={() => togglePick(key)} style={{
-                          textAlign: 'center', padding: 3, borderBottom: '1px solid var(--ui-border-dim)', cursor: 'pointer',
-                          background: pick.includes(key) ? 'rgba(0,255,0,0.1)' : 'transparent',
-                        }}>
-                          <div style={{ fontSize: 24 }}><GameIcon iconImg={c.iconImg} icon={c.icon} size={24} /></div>
-                          <div style={{ fontSize: 7, color: '#00cc00', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
-                        </div>
-                      ))}
-                      {Object.entries(ITEM_COMPONENTS).map(([rowKey, rowComp]) => (
-                        <React.Fragment key={rowKey}>
-                          <div onClick={() => togglePick(rowKey)} style={{
-                            display: 'flex', alignItems: 'center', gap: 4, padding: '4px 4px',
-                            borderRight: '1px solid var(--ui-border-dim)', cursor: 'pointer',
-                            background: pick.includes(rowKey) ? 'rgba(0,255,0,0.1)' : 'transparent',
-                          }}>
-                            <span style={{ fontSize: 20 }}><GameIcon iconImg={rowComp.iconImg} icon={rowComp.icon} size={20} style={{ flexShrink: 0 }} /></span>
-                            <span style={{ fontSize: 8, color: '#00cc00', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rowComp.name}</span>
-                          </div>
-                          {Object.keys(ITEM_COMPONENTS).map(colKey => {
-                            const combo = Object.values(COMPLETED_ITEMS).find(item =>
-                              (item.recipe[0] === rowKey && item.recipe[1] === colKey) ||
-                              (item.recipe[0] === colKey && item.recipe[1] === rowKey)
-                            );
-                            const isHighlighted = pick.length === 2 && combo && resultItem && combo === resultItem[1];
-                            const isRowOrColSelected = pick.includes(rowKey) || pick.includes(colKey);
-                            return (
-                              <div key={colKey} title={combo ? `${combo.name}\n${combo.desc}` : ''} onClick={() => {
-                                if (combo) { setSchematicPick(combo.recipe.slice()); }
-                              }} style={{
-                                textAlign: 'center', padding: 4, fontSize: 15,
-                                background: isHighlighted ? 'rgba(0,255,0,0.35)' : isRowOrColSelected && combo ? 'rgba(0,80,0,0.3)' : combo ? 'rgba(0,40,0,0.25)' : 'rgba(0,0,0,0.3)',
-                                border: isHighlighted ? '2px solid var(--ui-border)' : '1px solid rgba(0,100,0,0.15)',
-                                borderRadius: 2, cursor: combo ? 'pointer' : 'default',
-                                transition: 'all 0.15s',
-                                boxShadow: isHighlighted ? '0 0 8px rgba(0,255,0,0.4)' : 'none',
-                              }}>
-                                {combo ? <GameIcon iconImg={combo.iconImg} icon={combo.icon} size={24} /> : <span style={{ color: '#003300' }}>·</span>}
-                              </div>
-                            );
-                          })}
-                        </React.Fragment>
-                      ))}
-                    </div>
+            {/* Terminal panel — expands upward */}
+            {cheatSheetOpen && (
+              <div className="wt-terminal" style={{
+                maxHeight: '50vh', overflowY: 'auto',
+                background: 'radial-gradient(ellipse at 50% 50%, rgba(0,30,0,0.98) 0%, rgba(0,10,0,0.99) 70%, rgba(0,5,0,1) 100%)',
+                border: '3px solid var(--ui-border-dim)', borderBottom: 'none',
+                borderRadius: '6px 6px 0 0',
+                padding: 0,
+                boxShadow: '0 -4px 30px var(--ui-glow), inset 0 0 60px rgba(0,255,0,0.05)',
+                overflow: 'hidden',
+                pointerEvents: 'auto',
+              }}>
+                {/* Terminal Header */}
+                <div style={{
+                  padding: '10px 16px 8px',
+                  borderBottom: '1px solid var(--ui-border-dim)',
+                  background: 'rgba(0,40,0,0.3)',
+                }}>
+                  <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.7, letterSpacing: 1 }}>ROBCO INDUSTRIES (TM) TERMLINK</div>
+                  <div style={{ fontSize: 10, color: 'var(--ui-text-dim)', opacity: 0.5, marginTop: 2 }}>VAULT-TEC OVERSEER WORKSTATION v4.2.77</div>
+                  <div style={{ fontSize: 13, color: 'var(--ui-primary)', marginTop: 6, textShadow: '0 0 10px var(--ui-glow)' }}>
+                    {'>'} WELCOME, OVERSEER<span className="wt-terminal-cursor"></span>
                   </div>
                 </div>
-                );
-              })()}
-
-              {/* FIELD INTEL TAB — Pool Tracker */}
-              {terminalTab === 'pool' && (
-                <div>
-                  <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                    {'>'} ACCESSING WASTELAND PERSONNEL DATABASE...
+                {/* Terminal Navigation */}
+                <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--ui-border-dim)', padding: '6px 16px', background: 'rgba(0,30,0,0.2)', alignItems: 'center' }}>
+                  {[
+                    { id: 'items', label: '[1] SCHEMATICS' },
+                    { id: 'pool', label: '[2] FIELD INTEL' },
+                    { id: 'odds', label: '[3] SHOP ODDS' },
+                    { id: 'synergies', label: '[4] SYNERGY CODEX' },
+                    { id: 'scout', label: '[5] SCOUTING' },
+                    { id: 'history', label: '[6] MATCH LOG' },
+                    { id: 'damage', label: '[7] DAMAGE STATS' },
+                    { id: 'leaderboard', label: '[8] STANDINGS' },
+                    { id: 'encyclopedia', label: '[9] DOSSIERS' },
+                    { id: 'economy', label: '[10] ECON SIM' },
+                  ].map(tab => (
+                    <button key={tab.id}
+                      className={`wt-terminal-tab ${terminalTab === tab.id ? 'wt-terminal-tab-active' : ''}`}
+                      onClick={() => { setTerminalTab(tab.id); setTerminalSearch(''); sound.terminalTab(); }}
+                    >
+                      {'>'} {tab.label}
+                    </button>
+                  ))}
+                  <div style={{ marginLeft: 'auto' }}>
+                    <button
+                      onClick={() => setPaused(p => !p)}
+                      style={{
+                        padding: '5px 16px', cursor: 'pointer',
+                        background: paused ? 'rgba(255,0,0,0.2)' : 'rgba(0,255,0,0.1)',
+                        border: `1px solid ${paused ? '#ff4444' : 'var(--ui-border)'}`,
+                        borderRadius: 2, fontFamily: 'inherit', fontSize: 11, letterSpacing: 1,
+                        color: paused ? '#ff4444' : 'var(--ui-primary)',
+                        textShadow: paused ? '0 0 8px rgba(255,0,0,0.5)' : '0 0 8px var(--ui-glow)',
+                      }}
+                    >
+                      {paused ? '▶ RESUME' : '⏸ PAUSE'}
+                    </button>
                   </div>
-                  <input
-                    type="text"
-                    value={terminalSearch}
-                    onChange={e => setTerminalSearch(e.target.value)}
-                    placeholder="Search units..."
-                    style={{ width: '100%', padding: '4px 8px', marginBottom: 8, background: 'rgba(0,20,0,0.6)', border: '1px solid var(--ui-secondary)', borderRadius: 3, color: 'var(--ui-primary)', fontFamily: 'inherit', fontSize: 11, boxSizing: 'border-box' }}
-                  />
-                  {[1, 2, 3, 4, 5].map(cost => {
-                    const units = UNIT_KEYS.filter(k => UNIT_DATABASE[k].cost === cost).filter(k => !terminalSearch || UNIT_DATABASE[k].name.toLowerCase().includes(terminalSearch.toLowerCase()));
-                    const maxPool = POOL_SIZES[cost];
-                    const tierColor = COST_COLORS[cost];
-                    const tierName = TIER_LABELS[cost];
+                </div>
+                {/* Terminal Content */}
+                <div style={{ padding: 16, minHeight: 200 }}>
+                  {/* SCHEMATICS TAB — Item Combos */}
+                  {terminalTab === 'items' && (() => {
+                    const pick = schematicPick;
+                    const togglePick = (key) => {
+                      setSchematicPick(prev => {
+                        if (prev.includes(key)) return prev.filter(k => k !== key);
+                        if (prev.length >= 2) return [prev[1], key];
+                        return [...prev, key];
+                      });
+                    };
+                    const resultItem = pick.length === 2
+                      ? Object.entries(COMPLETED_ITEMS).find(([_, item]) =>
+                          (item.recipe[0] === pick[0] && item.recipe[1] === pick[1]) ||
+                          (item.recipe[0] === pick[1] && item.recipe[1] === pick[0])
+                        )
+                      : null;
                     return (
-                      <div key={cost} style={{ marginBottom: 12 }}>
-                        <div style={{
-                          fontSize: 12, fontWeight: 'bold', marginBottom: 6,
-                          borderBottom: `2px solid ${tierColor}44`, paddingBottom: 4,
-                          display: 'flex', alignItems: 'center', gap: 8,
-                        }}>
-                          <span style={{
-                            padding: '2px 10px', borderRadius: 3, fontSize: 10, fontWeight: 'bold', letterSpacing: 1,
-                            background: `${tierColor}22`, border: `1px solid ${tierColor}66`, color: tierColor,
-                            textShadow: `0 0 8px ${tierColor}66`,
-                          }}>
-                            {tierName.toUpperCase()}
-                          </span>
-                          <span style={{ color: 'var(--ui-secondary)', fontSize: 10 }}>COST {cost} — {maxPool} PER UNIT IN POOL</span>
-                        </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 4 }}>
-                          {units.map(unitKey => {
-                            const remaining = poolRef.current[unitKey] ?? 0;
-                            const pct = remaining / maxPool;
-                            const barColor = pct > 0.5 ? tierColor : pct > 0.2 ? '#aaaa00' : pct > 0 ? '#ff6600' : '#ff0000';
-                            const unitImg = getUnitImage(unitKey, 1);
-                            return (
-                              <div key={unitKey} style={{
-                                padding: '6px 8px', background: 'rgba(0,15,0,0.5)',
-                                border: `1px solid ${tierColor}33`, borderRadius: 3,
-                                borderLeft: `3px solid ${tierColor}`,
-                                display: 'flex', alignItems: 'center', gap: 8,
+                    <div>
+                      <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                        {'>'} SELECT TWO COMPONENTS TO VIEW SCHEMATIC:
+                      </div>
+                      {/* Clickable component selector */}
+                      <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 12 }}>
+                        {Object.entries(ITEM_COMPONENTS).map(([key, comp]) => {
+                          const isSelected = pick.includes(key);
+                          const selIdx = pick.indexOf(key);
+                          return (
+                            <div key={key} onClick={() => togglePick(key)} style={{
+                              width: 70, padding: '8px 4px', textAlign: 'center', cursor: 'pointer',
+                              background: isSelected ? 'rgba(0,255,0,0.15)' : 'rgba(0,20,0,0.4)',
+                              border: `2px solid ${isSelected ? 'var(--ui-border)' : 'var(--ui-border-dim)'}`,
+                              borderRadius: 4, transition: 'all 0.15s',
+                              boxShadow: isSelected ? '0 0 10px rgba(0,255,0,0.3)' : 'none',
+                            }}>
+                              <div style={{ fontSize: 32 }}><GameIcon iconImg={comp.iconImg} icon={comp.icon} size={32} /></div>
+                              <div style={{ fontSize: 9, color: isSelected ? 'var(--ui-primary)' : 'var(--ui-secondary)', marginTop: 2 }}>{comp.name}</div>
+                              {isSelected && <div style={{ fontSize: 8, color: '#44ff44', fontWeight: 'bold', marginTop: 2 }}>#{selIdx + 1}</div>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {/* Result display */}
+                      <div style={{
+                        padding: 12, background: resultItem ? 'rgba(0,60,0,0.4)' : 'rgba(0,10,0,0.3)',
+                        border: `2px solid ${resultItem ? 'var(--ui-border)' : 'var(--ui-border-dim)'}`,
+                        borderRadius: 6, textAlign: 'center', minHeight: 60,
+                        transition: 'all 0.2s',
+                        boxShadow: resultItem ? '0 0 20px rgba(0,255,0,0.15)' : 'none',
+                      }}>
+                        {pick.length < 2 ? (
+                          <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>
+                            {pick.length === 0 ? 'Select first component...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> {ITEM_COMPONENTS[pick[0]]?.name} + ?</span>}
+                          </div>
+                        ) : resultItem ? (
+                          <div>
+                            <div style={{ fontSize: 14, color: 'var(--ui-primary)', marginBottom: 4 }}>
+                              <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={20} /> =
+                            </div>
+                            <div style={{ fontSize: 32, marginBottom: 4 }}><GameIcon iconImg={resultItem[1].iconImg} icon={resultItem[1].icon} size={32} /></div>
+                            <div style={{ fontSize: 16, fontWeight: 'bold', color: 'var(--ui-primary)', textShadow: '0 0 8px var(--ui-glow)' }}>{resultItem[1].name}</div>
+                            <div style={{ fontSize: 11, color: '#00cc00', marginTop: 4 }}>{resultItem[1].desc}</div>
+                          </div>
+                        ) : (
+                          <div style={{ fontSize: 11, color: '#44ccff' }}>
+                            <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={20} /> = No known schematic
+                          </div>
+                        )}
+                      </div>
+                      {/* Combo Grid */}
+                      <div style={{ marginTop: 12, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 8, overflowX: 'auto' }}>
+                        <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 6, letterSpacing: 1 }}>{'>'} FULL COMBINATION GRID:</div>
+                        <div className="wt-item-combination-grid" style={{ display: 'grid', gridTemplateColumns: `100px repeat(${ITEM_COMPONENT_KEYS.length}, minmax(40px, 1fr))`, minWidth: 410, gap: 2, fontSize: 10 }}>
+                          <div style={{ color: 'var(--ui-secondary)', fontSize: 9, padding: 4 }}>COMPONENTS</div>
+                          {Object.entries(ITEM_COMPONENTS).map(([key, c]) => (
+                            <div key={key} onClick={() => togglePick(key)} style={{
+                              textAlign: 'center', padding: 3, borderBottom: '1px solid var(--ui-border-dim)', cursor: 'pointer',
+                              background: pick.includes(key) ? 'rgba(0,255,0,0.1)' : 'transparent',
+                            }}>
+                              <div style={{ fontSize: 24 }}><GameIcon iconImg={c.iconImg} icon={c.icon} size={24} /></div>
+                              <div style={{ fontSize: 7, color: '#00cc00', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                            </div>
+                          ))}
+                          {Object.entries(ITEM_COMPONENTS).map(([rowKey, rowComp]) => (
+                            <React.Fragment key={rowKey}>
+                              <div onClick={() => togglePick(rowKey)} style={{
+                                display: 'flex', alignItems: 'center', gap: 4, padding: '4px 4px',
+                                borderRight: '1px solid var(--ui-border-dim)', cursor: 'pointer',
+                                background: pick.includes(rowKey) ? 'rgba(0,255,0,0.1)' : 'transparent',
                               }}>
-                                {/* Unit portrait */}
-                                {unitImg ? (
-                                  <img src={unitImg} alt={UNIT_DATABASE[unitKey].name} style={{
-                                    width: 36, height: 36, objectFit: 'contain', borderRadius: 3,
-                                    border: `1px solid ${tierColor}66`,
-                                    flexShrink: 0,
-                                  }} />
-                                ) : (
-                                  <div style={{
-                                    width: 36, height: 36, borderRadius: 3,
-                                    background: `linear-gradient(135deg, ${tierColor}33 0%, ${tierColor}11 100%)`,
-                                    border: `1px solid ${tierColor}66`,
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    fontSize: 16, fontWeight: 'bold', color: tierColor,
-                                    flexShrink: 0,
+                                <span style={{ fontSize: 20 }}><GameIcon iconImg={rowComp.iconImg} icon={rowComp.icon} size={20} style={{ flexShrink: 0 }} /></span>
+                                <span style={{ fontSize: 8, color: '#00cc00', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rowComp.name}</span>
+                              </div>
+                              {Object.keys(ITEM_COMPONENTS).map(colKey => {
+                                const combo = Object.values(COMPLETED_ITEMS).find(item =>
+                                  (item.recipe[0] === rowKey && item.recipe[1] === colKey) ||
+                                  (item.recipe[0] === colKey && item.recipe[1] === rowKey)
+                                );
+                                const isHighlighted = pick.length === 2 && combo && resultItem && combo === resultItem[1];
+                                const isRowOrColSelected = pick.includes(rowKey) || pick.includes(colKey);
+                                return (
+                                  <div key={colKey} title={combo ? `${combo.name}\n${combo.desc}` : ''} onClick={() => {
+                                    if (combo) { setSchematicPick(combo.recipe.slice()); }
+                                  }} style={{
+                                    textAlign: 'center', padding: 4, fontSize: 15,
+                                    background: isHighlighted ? 'rgba(0,255,0,0.35)' : isRowOrColSelected && combo ? 'rgba(0,80,0,0.3)' : combo ? 'rgba(0,40,0,0.25)' : 'rgba(0,0,0,0.3)',
+                                    border: isHighlighted ? '2px solid var(--ui-border)' : '1px solid rgba(0,100,0,0.15)',
+                                    borderRadius: 2, cursor: combo ? 'pointer' : 'default',
+                                    transition: 'all 0.15s',
+                                    boxShadow: isHighlighted ? '0 0 8px rgba(0,255,0,0.4)' : 'none',
                                   }}>
-                                    {UNIT_DATABASE[unitKey].name.charAt(0)}
+                                    {combo ? <GameIcon iconImg={combo.iconImg} icon={combo.icon} size={24} /> : <span style={{ color: '#003300' }}>·</span>}
                                   </div>
+                                );
+                              })}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    );
+                  })()}
+                  {/* FIELD INTEL TAB — Pool Tracker */}
+                  {terminalTab === 'pool' && (
+                    <div>
+                      <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                        {'>'} ACCESSING WASTELAND PERSONNEL DATABASE...
+                      </div>
+                      <input
+                        type="text"
+                        value={terminalSearch}
+                        onChange={e => setTerminalSearch(e.target.value)}
+                        placeholder="Search units..."
+                        style={{ width: '100%', padding: '4px 8px', marginBottom: 8, background: 'rgba(0,20,0,0.6)', border: '1px solid var(--ui-secondary)', borderRadius: 3, color: 'var(--ui-primary)', fontFamily: 'inherit', fontSize: 11, boxSizing: 'border-box' }}
+                      />
+                      {[1, 2, 3, 4, 5].map(cost => {
+                        const units = UNIT_KEYS.filter(k => UNIT_DATABASE[k].cost === cost).filter(k => !terminalSearch || UNIT_DATABASE[k].name.toLowerCase().includes(terminalSearch.toLowerCase()));
+                        const maxPool = POOL_SIZES[cost];
+                        const tierColor = COST_COLORS[cost];
+                        const tierName = TIER_LABELS[cost];
+                        return (
+                          <div key={cost} style={{ marginBottom: 12 }}>
+                            <div style={{
+                              fontSize: 12, fontWeight: 'bold', marginBottom: 6,
+                              borderBottom: `2px solid ${tierColor}44`, paddingBottom: 4,
+                              display: 'flex', alignItems: 'center', gap: 8,
+                            }}>
+                              <span style={{
+                                padding: '2px 10px', borderRadius: 3, fontSize: 10, fontWeight: 'bold', letterSpacing: 1,
+                                background: `${tierColor}22`, border: `1px solid ${tierColor}66`, color: tierColor,
+                                textShadow: `0 0 8px ${tierColor}66`,
+                              }}>
+                                {tierName.toUpperCase()}
+                              </span>
+                              <span style={{ color: 'var(--ui-secondary)', fontSize: 10 }}>COST {cost} — {maxPool} PER UNIT IN POOL</span>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 4 }}>
+                              {units.map(unitKey => {
+                                const remaining = poolRef.current[unitKey] ?? 0;
+                                const pct = remaining / maxPool;
+                                const barColor = pct > 0.5 ? tierColor : pct > 0.2 ? '#aaaa00' : pct > 0 ? '#ff6600' : '#ff0000';
+                                const unitImg = getUnitImage(unitKey, 1);
+                                return (
+                                  <div key={unitKey} style={{
+                                    padding: '6px 8px', background: 'rgba(0,15,0,0.5)',
+                                    border: `1px solid ${tierColor}33`, borderRadius: 3,
+                                    borderLeft: `3px solid ${tierColor}`,
+                                    display: 'flex', alignItems: 'center', gap: 8,
+                                  }}>
+                                    {/* Unit portrait */}
+                                    {unitImg ? (
+                                      <img src={unitImg} alt={UNIT_DATABASE[unitKey].name} style={{
+                                        width: 36, height: 36, objectFit: 'contain', borderRadius: 3,
+                                        border: `1px solid ${tierColor}66`,
+                                        flexShrink: 0,
+                                      }} />
+                                    ) : (
+                                      <div style={{
+                                        width: 36, height: 36, borderRadius: 3,
+                                        background: `linear-gradient(135deg, ${tierColor}33 0%, ${tierColor}11 100%)`,
+                                        border: `1px solid ${tierColor}66`,
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                        fontSize: 16, fontWeight: 'bold', color: tierColor,
+                                        flexShrink: 0,
+                                      }}>
+                                        {UNIT_DATABASE[unitKey].name.charAt(0)}
+                                      </div>
+                                    )}
+                                    {/* Unit info */}
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
+                                        <span style={{ fontSize: 10, color: tierColor, fontWeight: 'bold' }}>{UNIT_DATABASE[unitKey].name}</span>
+                                        <span style={{ fontSize: 10, fontWeight: 'bold', color: barColor }}>{remaining}/{maxPool}</span>
+                                      </div>
+                                      {/* Pool bar */}
+                                      <div style={{ width: '100%', height: 5, background: 'rgba(0,0,0,0.6)', borderRadius: 2, overflow: 'hidden' }}>
+                                        <div style={{
+                                          width: `${pct * 100}%`, height: '100%',
+                                          background: `linear-gradient(90deg, ${barColor}, ${barColor}aa)`,
+                                          borderRadius: 2, transition: 'width 0.3s',
+                                          boxShadow: `0 0 6px ${barColor}66`,
+                                        }} />
+                                      </div>
+                                      <div style={{ fontSize: 8, color: 'var(--ui-secondary)', opacity: 0.6, marginTop: 2 }}>
+                                        {UNIT_DATABASE[unitKey].traits.join(' · ')}
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                  {/* SHOP ODDS TAB */}
+                  {terminalTab === 'odds' && (
+                    <div>
+                      <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                        {'>'} ACCESSING PROCUREMENT PROBABILITY MATRIX...
+                      </div>
+                      <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 8 }}>
+                        {'>'} CURRENT LEVEL: <span style={{ color: 'var(--ui-primary)', fontWeight: 'bold', fontSize: 14 }}>LV.{level}</span> — Your odds are highlighted below.
+                      </div>
+                      <div style={{ overflowX: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+                          <thead>
+                            <tr style={{ borderBottom: '2px solid var(--ui-border-dim)' }}>
+                              <th style={{ padding: '6px 10px', textAlign: 'left', color: 'var(--ui-secondary)', fontSize: 10 }}>LEVEL</th>
+                              {[1, 2, 3, 4, 5].map(cost => (
+                                <th key={cost} style={{ padding: '6px 10px', textAlign: 'center', color: COST_COLORS[cost], fontSize: 10, textShadow: `0 0 6px ${COST_COLORS[cost]}44` }}>
+                                  {TIER_LABELS[cost].toUpperCase()}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {Object.entries(SHOP_ODDS).map(([lvl, odds]) => {
+                              const isCurrentLevel = +lvl === level;
+                              return (
+                                <tr key={lvl} style={{
+                                  background: isCurrentLevel ? 'rgba(0,255,0,0.1)' : 'transparent',
+                                  borderBottom: '1px solid var(--ui-border-dim)',
+                                }}>
+                                  <td style={{ padding: '5px 10px', color: isCurrentLevel ? 'var(--ui-primary)' : 'var(--ui-secondary)', fontWeight: isCurrentLevel ? 'bold' : 'normal', fontSize: isCurrentLevel ? 13 : 11 }}>
+                                    {isCurrentLevel ? '▶ ' : '  '}LV.{lvl}
+                                  </td>
+                                  {odds.map((pct, i) => (
+                                    <td key={i} style={{
+                                      padding: '5px 10px', textAlign: 'center',
+                                      color: pct === 0 ? '#333' : COST_COLORS[i + 1],
+                                      fontWeight: pct > 0 && isCurrentLevel ? 'bold' : 'normal',
+                                      fontSize: isCurrentLevel ? 13 : 11,
+                                      textShadow: pct > 0 && isCurrentLevel ? `0 0 6px ${COST_COLORS[i + 1]}66` : 'none',
+                                    }}>
+                                      {pct > 0 ? `${pct}%` : '—'}
+                                    </td>
+                                  ))}
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div style={{ marginTop: 12, padding: 8, background: 'rgba(0,20,0,0.4)', borderRadius: 3, border: '1px solid var(--ui-border-dim)' }}>
+                        <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 4, letterSpacing: 1 }}>{'>'} ECONOMY INTEL:</div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: 9, color: '#00cc00' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="#ffd700" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#ffd700" strokeWidth="2"/><text x="12" y="16" textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#ffd700">$</text></svg>
+                            <span><span style={{ color: 'var(--ui-primary)' }}>Interest:</span> +1 cap per 10 caps saved (max 5)</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#88ddff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 12 A8 8 0 0 1 18 7 L18 4 L22 8 L18 12 L18 9"/><path d="M20 12 A8 8 0 0 1 6 17 L6 20 L2 16 L6 12 L6 15"/></svg>
+                            <span><span style={{ color: 'var(--ui-primary)' }}>Reroll:</span> 2 caps to refresh shop</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#88ff88" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 18 L9 12 L13 16 L21 6"/><path d="M16 6 L21 6 L21 11"/></svg>
+                            <span><span style={{ color: 'var(--ui-primary)' }}>Buy XP:</span> 4 caps for 4 XP</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="#ff6600" aria-hidden="true"><path d="M12 2 C8 8 6 10 6 14 A6 6 0 0 0 18 14 C18 11 16 9 14 6 C14 9 13 10 12 10 C13 7 13 5 12 2 Z"/></svg>
+                            <span><span style={{ color: 'var(--ui-primary)' }}>Win streak:</span> +1/2/3 caps at 2/4/6+ wins</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="#ff4444" aria-hidden="true"><path d="M12 2 C7 2 4 5 4 10 C4 13 5 14 6 15 L6 18 L8 18 L8 20 L10 20 L10 18 L14 18 L14 20 L16 20 L16 18 L18 18 L18 15 C19 14 20 13 20 10 C20 5 17 2 12 2 Z M9 10 A1.5 1.5 0 1 1 9 10.001 Z M15 10 A1.5 1.5 0 1 1 15 10.001 Z"/></svg>
+                            <span><span style={{ color: 'var(--ui-primary)' }}>Loss streak:</span> +1/2/3 caps at 2/4/6+ losses</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <svg viewBox="0 0 24 24" width="11" height="11" fill="#ffd700" aria-hidden="true"><path d="M12 2 L14 9 L21 9 L15 13 L17 20 L12 16 L7 20 L9 13 L3 9 L10 9 Z"/></svg>
+                            <span><span style={{ color: 'var(--ui-primary)' }}>3-star:</span> 3x of 2-star (9 copies total)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {/* SYNERGY CODEX TAB */}
+                  {terminalTab === 'synergies' && (
+                    <div>
+                      <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                        {'>'} ACCESSING TACTICAL SYNERGY DATABASE...
+                      </div>
+                      <input
+                        type="text"
+                        value={terminalSearch}
+                        onChange={e => setTerminalSearch(e.target.value)}
+                        placeholder="Search synergies..."
+                        style={{ width: '100%', padding: '4px 8px', marginBottom: 8, background: 'rgba(0,20,0,0.6)', border: '1px solid var(--ui-secondary)', borderRadius: 3, color: 'var(--ui-primary)', fontFamily: 'inherit', fontSize: 11, boxSizing: 'border-box' }}
+                      />
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                        {Object.entries(TRAITS).filter(([key, trait]) => !terminalSearch || trait.name.toLowerCase().includes(terminalSearch.toLowerCase())).map(([traitKey, trait]) => {
+                          const traitUnits = UNIT_KEYS.filter(k => UNIT_DATABASE[k].traits.includes(traitKey));
+                          const activeSyn = synergies.find(s => s.trait === traitKey);
+                          const activeCount = activeSyn?.count || 0;
+                          const traitActive = Object.keys(trait.bonuses).some(threshold => activeCount >= Number(threshold));
+                          return (
+                            <div key={traitKey} style={{
+                              padding: 8, background: traitActive ? 'rgba(0,40,0,0.5)' : 'rgba(0,15,0,0.4)',
+                              border: `1px solid ${traitActive ? trait.color + '88' : 'var(--ui-border-dim)'}`,
+                              borderLeft: `3px solid ${trait.color}`,
+                              borderRadius: 3,
+                            }}>
+                              {/* Trait header */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                                <span style={{ fontSize: 18 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={34} /></span>
+                                <span style={{ fontSize: 13, fontWeight: 'bold', color: trait.color, textShadow: traitActive ? `0 0 8px ${trait.color}66` : 'none' }}>{trait.name}</span>
+                                {traitActive && (
+                                  <span style={{ marginLeft: 'auto', fontSize: 10, padding: '1px 6px', background: `${trait.color}33`, border: `1px solid ${trait.color}66`, borderRadius: 2, color: trait.color, fontWeight: 'bold' }}>
+                                    {activeCount} ACTIVE
+                                  </span>
                                 )}
-                                {/* Unit info */}
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
-                                    <span style={{ fontSize: 10, color: tierColor, fontWeight: 'bold' }}>{UNIT_DATABASE[unitKey].name}</span>
-                                    <span style={{ fontSize: 10, fontWeight: 'bold', color: barColor }}>{remaining}/{maxPool}</span>
+                              </div>
+                              {/* Breakpoints */}
+                              <div style={{ marginBottom: 6 }}>
+                                {Object.entries(trait.bonuses).map(([count, desc]) => (
+                                  <div key={count} style={{
+                                    fontSize: 9, padding: '2px 0',
+                                    color: activeCount >= +count ? 'var(--ui-primary)' : 'var(--ui-secondary)',
+                                    opacity: activeCount >= +count ? 1 : 0.6,
+                                  }}>
+                                    <span style={{ color: activeCount >= +count ? trait.color : '#666', fontWeight: 'bold' }}>({count})</span> {desc}
                                   </div>
-                                  {/* Pool bar */}
-                                  <div style={{ width: '100%', height: 5, background: 'rgba(0,0,0,0.6)', borderRadius: 2, overflow: 'hidden' }}>
+                                ))}
+                              </div>
+                              {/* Units in this trait */}
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                                {traitUnits.map(unitKey => {
+                                  const cost = UNIT_DATABASE[unitKey].cost;
+                                  return (
+                                    <span key={unitKey} style={{
+                                      fontSize: 8, padding: '1px 5px', borderRadius: 2,
+                                      background: 'rgba(0,0,0,0.3)', border: `1px solid ${COST_COLORS[cost]}44`,
+                                      color: COST_COLORS[cost],
+                                    }}>
+                                      {UNIT_DATABASE[unitKey].name}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {/* SCOUTING TAB */}
+                  {terminalTab === 'scout' && (
+                    <div>
+                      <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                        {'>'} ACCESSING OPPONENT SURVEILLANCE FEEDS...
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                        {ghostPlayersRef.current.map(ghost => (
+                          <div key={ghost.id} style={{
+                            padding: 10, background: ghost.alive ? 'rgba(0,20,0,0.4)' : 'rgba(30,0,0,0.3)',
+                            border: `1px solid ${ghost.alive ? 'var(--ui-border-dim)' : '#aa000044'}`,
+                            borderRadius: 4, opacity: ghost.alive ? 1 : 0.5,
+                          }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                              <span style={{ fontSize: 12, fontWeight: 'bold', color: ghost.alive ? 'var(--ui-primary)' : '#ff4444' }}>{ghost.name}</span>
+                              <div style={{ display: 'flex', gap: 8, fontSize: 10 }}>
+                                <span style={{ color: 'var(--ui-secondary)' }}>LV.{ghost.level}</span>
+                                <span style={{ color: ghost.hp > 50 ? '#00ff00' : ghost.hp > 25 ? '#ffff00' : '#ff4444' }}>{ghost.hp} HP</span>
+                                {!ghost.alive && <span style={{ color: '#44ccff', fontWeight: 'bold' }}>ELIMINATED</span>}
+                              </div>
+                            </div>
+                            {/* Preferred traits */}
+                            <div style={{ fontSize: 9, color: 'var(--ui-secondary)', marginBottom: 6 }}>
+                              Favors: {ghost.preferredTraits.map((t, i) => { const tr = TRAITS[t]; return tr ? <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>{i > 0 && ' \u00B7 '}<GameIcon iconImg={tr.iconImg} icon={tr.icon} size={16} /> {t}</span> : t; })}
+                            </div>
+                            {/* HP bar */}
+                            <div style={{ width: '100%', height: 4, background: 'rgba(0,0,0,0.5)', borderRadius: 2, overflow: 'hidden', marginBottom: 6 }}>
+                              <div style={{ width: `${ghost.hp}%`, height: '100%', background: ghost.hp > 50 ? '#00ff00' : ghost.hp > 25 ? '#ffff00' : '#ff4444', borderRadius: 2, transition: 'width 0.3s' }} />
+                            </div>
+                            {/* Board units */}
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                              {ghost.board.length === 0 ? (
+                                <div style={{ fontSize: 9, opacity: 0.4 }}>No units</div>
+                              ) : ghost.board.map((u, idx) => {
+                                const unitImg = getUnitImage(u.id, u.stars);
+                                const cost = UNIT_DATABASE[u.id]?.cost || 1;
+                                return (
+                                  <div key={idx} style={{
+                                    display: 'flex', flexDirection: 'column', alignItems: 'center',
+                                    padding: 2, background: 'rgba(0,0,0,0.3)',
+                                    border: `1px solid ${COST_COLORS[cost]}44`, borderRadius: 3, width: 44,
+                                  }}>
+                                    {unitImg ? (
+                                      <img src={unitImg} alt="" style={{ width: 26, height: 26, objectFit: 'contain' }} />
+                                    ) : (
+                                      <UnitPlaceholder name={UNIT_DATABASE[u.id]?.name} size={26} />
+                                    )}
+                                    <div style={{ fontSize: 7, color: COST_COLORS[cost] }}>{UNIT_DATABASE[u.id]?.name?.split(' ')[0]}</div>
+                                    <div style={{ fontSize: 7 }}>{stars(u.stars)}</div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {/* MATCH LOG TAB */}
+                  {terminalTab === 'history' && (
+                    <div>
+                      <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                        {'>'} COMBAT ENGAGEMENT LOG
+                      </div>
+                      {matchHistory.length === 0 ? (
+                        <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>No engagements recorded.</div>
+                      ) : (
+                        <div>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, fontFamily: 'inherit' }}>
+                            <thead>
+                              <tr style={{ borderBottom: '1px solid var(--ui-border-dim)' }}>
+                                {['RND', 'RESULT', 'OPPONENT', 'DMG TAKEN', 'UNITS ALIVE'].map(h => (
+                                  <th key={h} style={{ padding: '4px 6px', textAlign: 'left', color: '#00cc00', fontWeight: 'bold', fontSize: 10, letterSpacing: 1 }}>{h}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {matchHistory.map((entry, i) => (
+                                <tr key={i} style={{ borderBottom: '1px solid var(--ui-border-dim)' }}>
+                                  <td style={{ padding: '3px 6px', color: 'var(--ui-primary)' }}>{entry.round}</td>
+                                  <td style={{ padding: '3px 6px', color: entry.won ? 'var(--ui-primary)' : '#ff4444', fontWeight: 'bold' }}>{entry.won ? 'W' : 'L'}</td>
+                                  <td style={{ padding: '3px 6px', color: '#00cc00' }}>{entry.opponent}</td>
+                                  <td style={{ padding: '3px 6px', color: entry.damage > 0 ? '#ff4444' : 'var(--ui-primary)' }}>{entry.damage}</td>
+                                  <td style={{ padding: '3px 6px', color: 'var(--ui-secondary)' }}>{entry.unitsAlive}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                          <div style={{ marginTop: 10, padding: '6px 8px', background: 'rgba(0,20,0,0.4)', border: '1px solid var(--ui-border-dim)', borderRadius: 4, fontSize: 10, display: 'flex', gap: 16 }}>
+                            <span style={{ color: 'var(--ui-primary)' }}>WINS: {matchHistory.filter(e => e.won).length}</span>
+                            <span style={{ color: '#44ccff' }}>LOSSES: {matchHistory.filter(e => !e.won).length}</span>
+                            <span style={{ color: '#ffaa00' }}>TOTAL DMG TAKEN: {matchHistory.reduce((s, e) => s + e.damage, 0)}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {/* DAMAGE STATS TAB */}
+                  {terminalTab === 'damage' && (() => {
+                    const entries = Object.keys(damageStats)
+                      .filter(k => !k.endsWith('_name'))
+                      .map(uid => ({ uid, name: damageStats[uid + '_name'] || uid, damage: Math.round(damageStats[uid]) }))
+                      .sort((a, b) => b.damage - a.damage);
+                    const maxDmg = entries.length > 0 ? entries[0].damage : 1;
+                    return (
+                      <div>
+                        <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                          {'>'} LAST ENGAGEMENT — UNIT DAMAGE OUTPUT
+                        </div>
+                        {entries.length === 0 ? (
+                          <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>No combat data recorded.</div>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {entries.map(e => (
+                              <div key={e.uid} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <span style={{ width: 110, fontSize: 10, color: 'var(--ui-primary)', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
+                                <div style={{ flex: 1, height: 14, background: 'rgba(0,0,0,0.4)', borderRadius: 2, overflow: 'hidden', position: 'relative' }}>
+                                  <div style={{
+                                    width: `${Math.max(2, (e.damage / maxDmg) * 100)}%`, height: '100%',
+                                    background: 'linear-gradient(90deg, var(--ui-secondary), var(--ui-primary))',
+                                    borderRadius: 2, transition: 'width 0.3s',
+                                  }} />
+                                </div>
+                                <span style={{ width: 50, fontSize: 10, color: '#00cc00', textAlign: 'right', flexShrink: 0 }}>{e.damage}</span>
+                              </div>
+                            ))}
+                            <div style={{ marginTop: 8, fontSize: 10, color: 'var(--ui-secondary)', opacity: 0.7 }}>
+                              TOTAL: {entries.reduce((s, e) => s + e.damage, 0)} damage
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  {/* LEADERBOARD TAB */}
+                  {terminalTab === 'leaderboard' && (() => {
+                    const allPlayers = [
+                      { name: 'YOU (Overseer)', hp, level, unitCount: board.filter(u => u).length, alive: hp > 0, isPlayer: true },
+                      ...ghostPlayersRef.current.map(g => ({ name: g.name, hp: g.hp, level: g.level, unitCount: g.board.length, alive: g.alive, isPlayer: false }))
+                    ].sort((a, b) => b.alive - a.alive || b.hp - a.hp);
+                    return (
+                      <div>
+                        <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                          {'>'} WASTELAND STANDINGS — ROUND {round}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          {allPlayers.map((p, idx) => {
+                            const rank = idx + 1;
+                            const isEliminated = !p.alive;
+                            return (
+                              <div key={p.name + idx} style={{
+                                display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px',
+                                background: p.isPlayer ? 'rgba(0,60,0,0.5)' : isEliminated ? 'rgba(30,0,0,0.3)' : 'rgba(0,20,0,0.3)',
+                                border: `1px solid ${p.isPlayer ? 'var(--ui-border-dim)' : isEliminated ? '#aa000033' : 'var(--ui-border-dim)'}`,
+                                borderRadius: 4, opacity: isEliminated ? 0.5 : 1,
+                              }}>
+                                <span style={{ fontSize: 14, fontWeight: 'bold', color: rank <= 3 ? '#ffcc00' : 'var(--ui-secondary)', width: 28, textAlign: 'center' }}>
+                                  #{rank}
+                                </span>
+                                <span style={{ fontSize: 12, fontWeight: p.isPlayer ? 'bold' : 'normal', color: p.isPlayer ? '#44ff44' : isEliminated ? '#ff4444' : 'var(--ui-primary)', flex: 1 }}>
+                                  {p.name}
+                                </span>
+                                {/* HP Bar */}
+                                <div style={{ width: 120, display: 'flex', alignItems: 'center', gap: 6 }}>
+                                  <div style={{ flex: 1, height: 6, background: 'rgba(0,0,0,0.5)', borderRadius: 3, overflow: 'hidden' }}>
                                     <div style={{
-                                      width: `${pct * 100}%`, height: '100%',
-                                      background: `linear-gradient(90deg, ${barColor}, ${barColor}aa)`,
-                                      borderRadius: 2, transition: 'width 0.3s',
-                                      boxShadow: `0 0 6px ${barColor}66`,
+                                      width: `${Math.max(0, p.hp)}%`, height: '100%',
+                                      background: p.hp > 50 ? '#00ff00' : p.hp > 25 ? '#ffff00' : '#ff4444',
+                                      borderRadius: 3, transition: 'width 0.3s',
                                     }} />
                                   </div>
-                                  <div style={{ fontSize: 8, color: 'var(--ui-secondary)', opacity: 0.6, marginTop: 2 }}>
-                                    {UNIT_DATABASE[unitKey].traits.join(' · ')}
-                                  </div>
+                                  <span style={{ fontSize: 10, color: p.hp > 50 ? '#00ff00' : p.hp > 25 ? '#ffff00' : '#ff4444', width: 32, textAlign: 'right' }}>
+                                    {p.hp}
+                                  </span>
                                 </div>
+                                <span style={{ fontSize: 10, color: 'var(--ui-secondary)', width: 40, textAlign: 'center' }}>LV.{p.level}</span>
+                                <span style={{ fontSize: 10, color: 'var(--ui-secondary)', width: 50, textAlign: 'center' }}>{p.unitCount} units</span>
+                                {isEliminated && (
+                                  <span style={{ fontSize: 9, color: '#44ccff', fontWeight: 'bold', letterSpacing: 1, padding: '1px 6px', border: '1px solid #ff444466', borderRadius: 2 }}>
+                                    ELIMINATED
+                                  </span>
+                                )}
                               </div>
                             );
                           })}
                         </div>
                       </div>
                     );
-                  })}
-                </div>
-              )}
-            </div>
-
-              {/* SHOP ODDS TAB */}
-              {terminalTab === 'odds' && (
-                <div>
-                  <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                    {'>'} ACCESSING PROCUREMENT PROBABILITY MATRIX...
-                  </div>
-                  <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 8 }}>
-                    {'>'} CURRENT LEVEL: <span style={{ color: 'var(--ui-primary)', fontWeight: 'bold', fontSize: 14 }}>LV.{level}</span> — Your odds are highlighted below.
-                  </div>
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
-                      <thead>
-                        <tr style={{ borderBottom: '2px solid var(--ui-border-dim)' }}>
-                          <th style={{ padding: '6px 10px', textAlign: 'left', color: 'var(--ui-secondary)', fontSize: 10 }}>LEVEL</th>
-                          {[1, 2, 3, 4, 5].map(cost => (
-                            <th key={cost} style={{ padding: '6px 10px', textAlign: 'center', color: COST_COLORS[cost], fontSize: 10, textShadow: `0 0 6px ${COST_COLORS[cost]}44` }}>
-                              {TIER_LABELS[cost].toUpperCase()}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(SHOP_ODDS).map(([lvl, odds]) => {
-                          const isCurrentLevel = +lvl === level;
+                  })()}
+                  {/* ENCYCLOPEDIA TAB */}
+                  {terminalTab === 'encyclopedia' && (
+                    <div style={{ display: 'flex', gap: 12, height: 400 }}>
+                      {/* Left: Unit list grouped by cost */}
+                      <div style={{ width: 200, overflowY: 'auto', borderRight: '1px solid var(--ui-border-dim)', paddingRight: 10 }}>
+                        {[1, 2, 3, 4, 5].map(cost => {
+                          const unitsOfCost = Object.entries(UNIT_DATABASE).filter(([, u]) => u.cost === cost);
+                          if (unitsOfCost.length === 0) return null;
                           return (
-                            <tr key={lvl} style={{
-                              background: isCurrentLevel ? 'rgba(0,255,0,0.1)' : 'transparent',
-                              borderBottom: '1px solid var(--ui-border-dim)',
-                            }}>
-                              <td style={{ padding: '5px 10px', color: isCurrentLevel ? 'var(--ui-primary)' : 'var(--ui-secondary)', fontWeight: isCurrentLevel ? 'bold' : 'normal', fontSize: isCurrentLevel ? 13 : 11 }}>
-                                {isCurrentLevel ? '▶ ' : '  '}LV.{lvl}
-                              </td>
-                              {odds.map((pct, i) => (
-                                <td key={i} style={{
-                                  padding: '5px 10px', textAlign: 'center',
-                                  color: pct === 0 ? '#333' : COST_COLORS[i + 1],
-                                  fontWeight: pct > 0 && isCurrentLevel ? 'bold' : 'normal',
-                                  fontSize: isCurrentLevel ? 13 : 11,
-                                  textShadow: pct > 0 && isCurrentLevel ? `0 0 6px ${COST_COLORS[i + 1]}66` : 'none',
-                                }}>
-                                  {pct > 0 ? `${pct}%` : '—'}
-                                </td>
-                              ))}
-                            </tr>
+                            <div key={cost} style={{ marginBottom: 10 }}>
+                              <div style={{ fontSize: 10, fontWeight: 'bold', color: COST_COLORS[cost], letterSpacing: 1, marginBottom: 4, borderBottom: `1px solid ${COST_COLORS[cost]}44`, paddingBottom: 2 }}>
+                                {TIER_LABELS[cost]} — {cost} CAPS
+                              </div>
+                              {unitsOfCost.map(([key, unit]) => {
+                                const img = getUnitImage(key, 1);
+                                return (
+                                  <div key={key}
+                                    onClick={() => setEncyclopediaUnit(key)}
+                                    style={{
+                                      display: 'flex', alignItems: 'center', gap: 6, padding: '3px 6px', cursor: 'pointer',
+                                      background: encyclopediaUnit === key ? 'rgba(0,60,0,0.5)' : 'transparent',
+                                      border: encyclopediaUnit === key ? '1px solid var(--ui-border-dim)' : '1px solid transparent',
+                                      borderRadius: 3, marginBottom: 2,
+                                    }}
+                                  >
+                                    {img ? (
+                                      <img src={img} alt="" style={{ width: 22, height: 22, objectFit: 'contain' }} />
+                                    ) : (
+                                      <UnitPlaceholder name={unit.name} size={22} />
+                                    )}
+                                    <span style={{ fontSize: 10, color: COST_COLORS[cost] }}>{unit.name}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           );
                         })}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div style={{ marginTop: 12, padding: 8, background: 'rgba(0,20,0,0.4)', borderRadius: 3, border: '1px solid var(--ui-border-dim)' }}>
-                    <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 4, letterSpacing: 1 }}>{'>'} ECONOMY INTEL:</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: 9, color: '#00cc00' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="#ffd700" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#ffd700" strokeWidth="2"/><text x="12" y="16" textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#ffd700">$</text></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Interest:</span> +1 cap per 10 caps saved (max 5)</span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#88ddff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 12 A8 8 0 0 1 18 7 L18 4 L22 8 L18 12 L18 9"/><path d="M20 12 A8 8 0 0 1 6 17 L6 20 L2 16 L6 12 L6 15"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Reroll:</span> 2 caps to refresh shop</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#88ff88" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 18 L9 12 L13 16 L21 6"/><path d="M16 6 L21 6 L21 11"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Buy XP:</span> 4 caps for 4 XP</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="#ff6600" aria-hidden="true"><path d="M12 2 C8 8 6 10 6 14 A6 6 0 0 0 18 14 C18 11 16 9 14 6 C14 9 13 10 12 10 C13 7 13 5 12 2 Z"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Win streak:</span> +1/2/3 caps at 2/4/6+ wins</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="#ff4444" aria-hidden="true"><path d="M12 2 C7 2 4 5 4 10 C4 13 5 14 6 15 L6 18 L8 18 L8 20 L10 20 L10 18 L14 18 L14 20 L16 20 L16 18 L18 18 L18 15 C19 14 20 13 20 10 C20 5 17 2 12 2 Z M9 10 A1.5 1.5 0 1 1 9 10.001 Z M15 10 A1.5 1.5 0 1 1 15 10.001 Z"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Loss streak:</span> +1/2/3 caps at 2/4/6+ losses</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <svg viewBox="0 0 24 24" width="11" height="11" fill="#ffd700" aria-hidden="true"><path d="M12 2 L14 9 L21 9 L15 13 L17 20 L12 16 L7 20 L9 13 L3 9 L10 9 Z"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>3-star:</span> 3x of 2-star (9 copies total)</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* SYNERGY CODEX TAB */}
-              {terminalTab === 'synergies' && (
-                <div>
-                  <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                    {'>'} ACCESSING TACTICAL SYNERGY DATABASE...
-                  </div>
-                  <input
-                    type="text"
-                    value={terminalSearch}
-                    onChange={e => setTerminalSearch(e.target.value)}
-                    placeholder="Search synergies..."
-                    style={{ width: '100%', padding: '4px 8px', marginBottom: 8, background: 'rgba(0,20,0,0.6)', border: '1px solid var(--ui-secondary)', borderRadius: 3, color: 'var(--ui-primary)', fontFamily: 'inherit', fontSize: 11, boxSizing: 'border-box' }}
-                  />
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    {Object.entries(TRAITS).filter(([key, trait]) => !terminalSearch || trait.name.toLowerCase().includes(terminalSearch.toLowerCase())).map(([traitKey, trait]) => {
-                      const traitUnits = UNIT_KEYS.filter(k => UNIT_DATABASE[k].traits.includes(traitKey));
-                      const activeSyn = synergies.find(s => s.trait === traitKey);
-                      const activeCount = activeSyn?.count || 0;
-                      const traitActive = Object.keys(trait.bonuses).some(threshold => activeCount >= Number(threshold));
-                      return (
-                        <div key={traitKey} style={{
-                          padding: 8, background: traitActive ? 'rgba(0,40,0,0.5)' : 'rgba(0,15,0,0.4)',
-                          border: `1px solid ${traitActive ? trait.color + '88' : 'var(--ui-border-dim)'}`,
-                          borderLeft: `3px solid ${trait.color}`,
-                          borderRadius: 3,
-                        }}>
-                          {/* Trait header */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                            <span style={{ fontSize: 18 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={34} /></span>
-                            <span style={{ fontSize: 13, fontWeight: 'bold', color: trait.color, textShadow: traitActive ? `0 0 8px ${trait.color}66` : 'none' }}>{trait.name}</span>
-                            {traitActive && (
-                              <span style={{ marginLeft: 'auto', fontSize: 10, padding: '1px 6px', background: `${trait.color}33`, border: `1px solid ${trait.color}66`, borderRadius: 2, color: trait.color, fontWeight: 'bold' }}>
-                                {activeCount} ACTIVE
-                              </span>
-                            )}
+                      {/* Right: Unit dossier */}
+                      <div style={{ flex: 1, overflowY: 'auto' }}>
+                        {!encyclopediaUnit ? (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--ui-secondary)', opacity: 0.5, fontSize: 12 }}>
+                            {'>'} SELECT A UNIT TO VIEW DOSSIER
                           </div>
-                          {/* Breakpoints */}
-                          <div style={{ marginBottom: 6 }}>
-                            {Object.entries(trait.bonuses).map(([count, desc]) => (
-                              <div key={count} style={{
-                                fontSize: 9, padding: '2px 0',
-                                color: activeCount >= +count ? 'var(--ui-primary)' : 'var(--ui-secondary)',
-                                opacity: activeCount >= +count ? 1 : 0.6,
-                              }}>
-                                <span style={{ color: activeCount >= +count ? trait.color : '#666', fontWeight: 'bold' }}>({count})</span> {desc}
+                        ) : (() => {
+                          const unit = UNIT_DATABASE[encyclopediaUnit];
+                          const img = getUnitImage(encyclopediaUnit, 1);
+                          const cost = unit.cost;
+                          const unitTraits = unit.traits || [];
+                          // Find other units sharing traits
+                          const synergyUnits = {};
+                          unitTraits.forEach(t => {
+                            synergyUnits[t] = Object.entries(UNIT_DATABASE)
+                              .filter(([k, u]) => k !== encyclopediaUnit && u.traits?.includes(t))
+                              .map(([k, u]) => ({ key: k, name: u.name, cost: u.cost }));
+                          });
+                          return (
+                            <div>
+                              {/* Header */}
+                              <div style={{ display: 'flex', gap: 14, marginBottom: 14 }}>
+                                <div style={{ width: 80, height: 80, background: 'rgba(0,0,0,0.4)', border: `2px solid ${COST_COLORS[cost]}`, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                  {img ? (
+                                    <img src={img} alt="" style={{ width: 70, height: 70, objectFit: 'contain' }} />
+                                  ) : (
+                                    <UnitPlaceholder name={unit.name} size={70} />
+                                  )}
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                  <div style={{ fontSize: 16, fontWeight: 'bold', color: COST_COLORS[cost], letterSpacing: 1 }}>{unit.name}</div>
+                                  <div style={{ fontSize: 11, color: COST_COLORS[cost], opacity: 0.8, marginBottom: 6 }}>
+                                    {TIER_LABELS[cost]} — {cost} Caps
+                                  </div>
+                                  {/* Traits */}
+                                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                    {unitTraits.map(t => {
+                                      const trait = TRAITS[t];
+                                      return trait ? (
+                                        <span key={t} style={{ fontSize: 10, padding: '2px 8px', borderRadius: 3, background: `${trait.color}22`, border: `1px solid ${trait.color}66`, color: trait.color }}>
+                                          <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {t}
+                                        </span>
+                                      ) : null;
+                                    })}
+                                  </div>
+                                </div>
                               </div>
-                            ))}
-                          </div>
-                          {/* Units in this trait */}
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-                            {traitUnits.map(unitKey => {
-                              const cost = UNIT_DATABASE[unitKey].cost;
-                              return (
-                                <span key={unitKey} style={{
-                                  fontSize: 8, padding: '1px 5px', borderRadius: 2,
-                                  background: 'rgba(0,0,0,0.3)', border: `1px solid ${COST_COLORS[cost]}44`,
-                                  color: COST_COLORS[cost],
-                                }}>
-                                  {UNIT_DATABASE[unitKey].name}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* SCOUTING TAB */}
-              {terminalTab === 'scout' && (
-                <div>
-                  <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                    {'>'} ACCESSING OPPONENT SURVEILLANCE FEEDS...
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    {ghostPlayersRef.current.map(ghost => (
-                      <div key={ghost.id} style={{
-                        padding: 10, background: ghost.alive ? 'rgba(0,20,0,0.4)' : 'rgba(30,0,0,0.3)',
-                        border: `1px solid ${ghost.alive ? 'var(--ui-border-dim)' : '#aa000044'}`,
-                        borderRadius: 4, opacity: ghost.alive ? 1 : 0.5,
-                      }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <span style={{ fontSize: 12, fontWeight: 'bold', color: ghost.alive ? 'var(--ui-primary)' : '#ff4444' }}>{ghost.name}</span>
-                          <div style={{ display: 'flex', gap: 8, fontSize: 10 }}>
-                            <span style={{ color: 'var(--ui-secondary)' }}>LV.{ghost.level}</span>
-                            <span style={{ color: ghost.hp > 50 ? '#00ff00' : ghost.hp > 25 ? '#ffff00' : '#ff4444' }}>{ghost.hp} HP</span>
-                            {!ghost.alive && <span style={{ color: '#44ccff', fontWeight: 'bold' }}>ELIMINATED</span>}
-                          </div>
-                        </div>
-                        {/* Preferred traits */}
-                        <div style={{ fontSize: 9, color: 'var(--ui-secondary)', marginBottom: 6 }}>
-                          Favors: {ghost.preferredTraits.map((t, i) => { const tr = TRAITS[t]; return tr ? <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>{i > 0 && ' \u00B7 '}<GameIcon iconImg={tr.iconImg} icon={tr.icon} size={16} /> {t}</span> : t; })}
-                        </div>
-                        {/* HP bar */}
-                        <div style={{ width: '100%', height: 4, background: 'rgba(0,0,0,0.5)', borderRadius: 2, overflow: 'hidden', marginBottom: 6 }}>
-                          <div style={{ width: `${ghost.hp}%`, height: '100%', background: ghost.hp > 50 ? '#00ff00' : ghost.hp > 25 ? '#ffff00' : '#ff4444', borderRadius: 2, transition: 'width 0.3s' }} />
-                        </div>
-                        {/* Board units */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-                          {ghost.board.length === 0 ? (
-                            <div style={{ fontSize: 9, opacity: 0.4 }}>No units</div>
-                          ) : ghost.board.map((u, idx) => {
-                            const unitImg = getUnitImage(u.id, u.stars);
-                            const cost = UNIT_DATABASE[u.id]?.cost || 1;
-                            return (
-                              <div key={idx} style={{
-                                display: 'flex', flexDirection: 'column', alignItems: 'center',
-                                padding: 2, background: 'rgba(0,0,0,0.3)',
-                                border: `1px solid ${COST_COLORS[cost]}44`, borderRadius: 3, width: 44,
-                              }}>
-                                {unitImg ? (
-                                  <img src={unitImg} alt="" style={{ width: 26, height: 26, objectFit: 'contain' }} />
-                                ) : (
-                                  <UnitPlaceholder name={UNIT_DATABASE[u.id]?.name} size={26} />
-                                )}
-                                <div style={{ fontSize: 7, color: COST_COLORS[cost] }}>{UNIT_DATABASE[u.id]?.name?.split(' ')[0]}</div>
-                                <div style={{ fontSize: 7 }}>{stars(u.stars)}</div>
+                              {/* Stats */}
+                              <div style={{ marginBottom: 12, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid var(--ui-border-dim)', borderRadius: 4 }}>
+                                <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>COMBAT STATISTICS</div>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
+                                  {[
+                                    { label: 'HP', value: unit.hp, color: '#44ff44' },
+                                    { label: 'ATK', value: unit.atk, color: '#ff6644' },
+                                    { label: 'DEF', value: unit.def, color: '#6699ff' },
+                                    { label: 'Range', value: unit.range, color: '#ffcc44' },
+                                    { label: 'ATK Speed', value: unit.attackSpeed ? `${unit.attackSpeed}s` : 'N/A', color: '#ffcc44' },
+                                    { label: 'AP Cost', value: unit.apMax || 'N/A', color: '#cc66ff' },
+                                  ].map(s => (
+                                    <div key={s.label} style={{ fontSize: 10 }}>
+                                      <span style={{ color: 'var(--ui-secondary)' }}>{s.label}: </span>
+                                      <span style={{ color: s.color, fontWeight: 'bold' }}>{s.value}</span>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* MATCH LOG TAB */}
-              {terminalTab === 'history' && (
-                <div>
-                  <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                    {'>'} COMBAT ENGAGEMENT LOG
-                  </div>
-                  {matchHistory.length === 0 ? (
-                    <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>No engagements recorded.</div>
-                  ) : (
-                    <div>
-                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, fontFamily: 'inherit' }}>
-                        <thead>
-                          <tr style={{ borderBottom: '1px solid var(--ui-border-dim)' }}>
-                            {['RND', 'RESULT', 'OPPONENT', 'DMG TAKEN', 'UNITS ALIVE'].map(h => (
-                              <th key={h} style={{ padding: '4px 6px', textAlign: 'left', color: '#00cc00', fontWeight: 'bold', fontSize: 10, letterSpacing: 1 }}>{h}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {matchHistory.map((entry, i) => (
-                            <tr key={i} style={{ borderBottom: '1px solid var(--ui-border-dim)' }}>
-                              <td style={{ padding: '3px 6px', color: 'var(--ui-primary)' }}>{entry.round}</td>
-                              <td style={{ padding: '3px 6px', color: entry.won ? 'var(--ui-primary)' : '#ff4444', fontWeight: 'bold' }}>{entry.won ? 'W' : 'L'}</td>
-                              <td style={{ padding: '3px 6px', color: '#00cc00' }}>{entry.opponent}</td>
-                              <td style={{ padding: '3px 6px', color: entry.damage > 0 ? '#ff4444' : 'var(--ui-primary)' }}>{entry.damage}</td>
-                              <td style={{ padding: '3px 6px', color: 'var(--ui-secondary)' }}>{entry.unitsAlive}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <div style={{ marginTop: 10, padding: '6px 8px', background: 'rgba(0,20,0,0.4)', border: '1px solid var(--ui-border-dim)', borderRadius: 4, fontSize: 10, display: 'flex', gap: 16 }}>
-                        <span style={{ color: 'var(--ui-primary)' }}>WINS: {matchHistory.filter(e => e.won).length}</span>
-                        <span style={{ color: '#44ccff' }}>LOSSES: {matchHistory.filter(e => !e.won).length}</span>
-                        <span style={{ color: '#ffaa00' }}>TOTAL DMG TAKEN: {matchHistory.reduce((s, e) => s + e.damage, 0)}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* DAMAGE STATS TAB */}
-              {terminalTab === 'damage' && (() => {
-                const entries = Object.keys(damageStats)
-                  .filter(k => !k.endsWith('_name'))
-                  .map(uid => ({ uid, name: damageStats[uid + '_name'] || uid, damage: Math.round(damageStats[uid]) }))
-                  .sort((a, b) => b.damage - a.damage);
-                const maxDmg = entries.length > 0 ? entries[0].damage : 1;
-                return (
-                  <div>
-                    <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                      {'>'} LAST ENGAGEMENT — UNIT DAMAGE OUTPUT
-                    </div>
-                    {entries.length === 0 ? (
-                      <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>No combat data recorded.</div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {entries.map(e => (
-                          <div key={e.uid} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ width: 110, fontSize: 10, color: 'var(--ui-primary)', flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
-                            <div style={{ flex: 1, height: 14, background: 'rgba(0,0,0,0.4)', borderRadius: 2, overflow: 'hidden', position: 'relative' }}>
-                              <div style={{
-                                width: `${Math.max(2, (e.damage / maxDmg) * 100)}%`, height: '100%',
-                                background: 'linear-gradient(90deg, var(--ui-secondary), var(--ui-primary))',
-                                borderRadius: 2, transition: 'width 0.3s',
-                              }} />
-                            </div>
-                            <span style={{ width: 50, fontSize: 10, color: '#00cc00', textAlign: 'right', flexShrink: 0 }}>{e.damage}</span>
-                          </div>
-                        ))}
-                        <div style={{ marginTop: 8, fontSize: 10, color: 'var(--ui-secondary)', opacity: 0.7 }}>
-                          TOTAL: {entries.reduce((s, e) => s + e.damage, 0)} damage
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* LEADERBOARD TAB */}
-              {terminalTab === 'leaderboard' && (() => {
-                const allPlayers = [
-                  { name: 'YOU (Overseer)', hp, level, unitCount: board.filter(u => u).length, alive: hp > 0, isPlayer: true },
-                  ...ghostPlayersRef.current.map(g => ({ name: g.name, hp: g.hp, level: g.level, unitCount: g.board.length, alive: g.alive, isPlayer: false }))
-                ].sort((a, b) => b.alive - a.alive || b.hp - a.hp);
-                return (
-                  <div>
-                    <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                      {'>'} WASTELAND STANDINGS — ROUND {round}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      {allPlayers.map((p, idx) => {
-                        const rank = idx + 1;
-                        const isEliminated = !p.alive;
-                        return (
-                          <div key={p.name + idx} style={{
-                            display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px',
-                            background: p.isPlayer ? 'rgba(0,60,0,0.5)' : isEliminated ? 'rgba(30,0,0,0.3)' : 'rgba(0,20,0,0.3)',
-                            border: `1px solid ${p.isPlayer ? 'var(--ui-border-dim)' : isEliminated ? '#aa000033' : 'var(--ui-border-dim)'}`,
-                            borderRadius: 4, opacity: isEliminated ? 0.5 : 1,
-                          }}>
-                            <span style={{ fontSize: 14, fontWeight: 'bold', color: rank <= 3 ? '#ffcc00' : 'var(--ui-secondary)', width: 28, textAlign: 'center' }}>
-                              #{rank}
-                            </span>
-                            <span style={{ fontSize: 12, fontWeight: p.isPlayer ? 'bold' : 'normal', color: p.isPlayer ? '#44ff44' : isEliminated ? '#ff4444' : 'var(--ui-primary)', flex: 1 }}>
-                              {p.name}
-                            </span>
-                            {/* HP Bar */}
-                            <div style={{ width: 120, display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <div style={{ flex: 1, height: 6, background: 'rgba(0,0,0,0.5)', borderRadius: 3, overflow: 'hidden' }}>
-                                <div style={{
-                                  width: `${Math.max(0, p.hp)}%`, height: '100%',
-                                  background: p.hp > 50 ? '#00ff00' : p.hp > 25 ? '#ffff00' : '#ff4444',
-                                  borderRadius: 3, transition: 'width 0.3s',
-                                }} />
-                              </div>
-                              <span style={{ fontSize: 10, color: p.hp > 50 ? '#00ff00' : p.hp > 25 ? '#ffff00' : '#ff4444', width: 32, textAlign: 'right' }}>
-                                {p.hp}
-                              </span>
-                            </div>
-                            <span style={{ fontSize: 10, color: 'var(--ui-secondary)', width: 40, textAlign: 'center' }}>LV.{p.level}</span>
-                            <span style={{ fontSize: 10, color: 'var(--ui-secondary)', width: 50, textAlign: 'center' }}>{p.unitCount} units</span>
-                            {isEliminated && (
-                              <span style={{ fontSize: 9, color: '#44ccff', fontWeight: 'bold', letterSpacing: 1, padding: '1px 6px', border: '1px solid #ff444466', borderRadius: 2 }}>
-                                ELIMINATED
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* ENCYCLOPEDIA TAB */}
-              {terminalTab === 'encyclopedia' && (
-                <div style={{ display: 'flex', gap: 12, height: 400 }}>
-                  {/* Left: Unit list grouped by cost */}
-                  <div style={{ width: 200, overflowY: 'auto', borderRight: '1px solid var(--ui-border-dim)', paddingRight: 10 }}>
-                    {[1, 2, 3, 4, 5].map(cost => {
-                      const unitsOfCost = Object.entries(UNIT_DATABASE).filter(([, u]) => u.cost === cost);
-                      if (unitsOfCost.length === 0) return null;
-                      return (
-                        <div key={cost} style={{ marginBottom: 10 }}>
-                          <div style={{ fontSize: 10, fontWeight: 'bold', color: COST_COLORS[cost], letterSpacing: 1, marginBottom: 4, borderBottom: `1px solid ${COST_COLORS[cost]}44`, paddingBottom: 2 }}>
-                            {TIER_LABELS[cost]} — {cost} CAPS
-                          </div>
-                          {unitsOfCost.map(([key, unit]) => {
-                            const img = getUnitImage(key, 1);
-                            return (
-                              <div key={key}
-                                onClick={() => setEncyclopediaUnit(key)}
-                                style={{
-                                  display: 'flex', alignItems: 'center', gap: 6, padding: '3px 6px', cursor: 'pointer',
-                                  background: encyclopediaUnit === key ? 'rgba(0,60,0,0.5)' : 'transparent',
-                                  border: encyclopediaUnit === key ? '1px solid var(--ui-border-dim)' : '1px solid transparent',
-                                  borderRadius: 3, marginBottom: 2,
-                                }}
-                              >
-                                {img ? (
-                                  <img src={img} alt="" style={{ width: 22, height: 22, objectFit: 'contain' }} />
-                                ) : (
-                                  <UnitPlaceholder name={unit.name} size={22} />
-                                )}
-                                <span style={{ fontSize: 10, color: COST_COLORS[cost] }}>{unit.name}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {/* Right: Unit dossier */}
-                  <div style={{ flex: 1, overflowY: 'auto' }}>
-                    {!encyclopediaUnit ? (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--ui-secondary)', opacity: 0.5, fontSize: 12 }}>
-                        {'>'} SELECT A UNIT TO VIEW DOSSIER
-                      </div>
-                    ) : (() => {
-                      const unit = UNIT_DATABASE[encyclopediaUnit];
-                      const img = getUnitImage(encyclopediaUnit, 1);
-                      const cost = unit.cost;
-                      const unitTraits = unit.traits || [];
-                      // Find other units sharing traits
-                      const synergyUnits = {};
-                      unitTraits.forEach(t => {
-                        synergyUnits[t] = Object.entries(UNIT_DATABASE)
-                          .filter(([k, u]) => k !== encyclopediaUnit && u.traits?.includes(t))
-                          .map(([k, u]) => ({ key: k, name: u.name, cost: u.cost }));
-                      });
-                      return (
-                        <div>
-                          {/* Header */}
-                          <div style={{ display: 'flex', gap: 14, marginBottom: 14 }}>
-                            <div style={{ width: 80, height: 80, background: 'rgba(0,0,0,0.4)', border: `2px solid ${COST_COLORS[cost]}`, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                              {img ? (
-                                <img src={img} alt="" style={{ width: 70, height: 70, objectFit: 'contain' }} />
-                              ) : (
-                                <UnitPlaceholder name={unit.name} size={70} />
+                              {/* Ability */}
+                              {unit.ability && (
+                                <div style={{ marginBottom: 12, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #cc66ff33', borderRadius: 4 }}>
+                                  <div style={{ fontSize: 10, fontWeight: 'bold', color: '#cc66ff', letterSpacing: 1, marginBottom: 4 }}>ABILITY: {unit.ability}</div>
+                                  <div style={{ fontSize: 10, color: '#00cc00', lineHeight: 1.4 }}>{unit.abilityDesc || 'No description available.'}</div>
+                                </div>
                               )}
-                            </div>
-                            <div style={{ flex: 1 }}>
-                              <div style={{ fontSize: 16, fontWeight: 'bold', color: COST_COLORS[cost], letterSpacing: 1 }}>{unit.name}</div>
-                              <div style={{ fontSize: 11, color: COST_COLORS[cost], opacity: 0.8, marginBottom: 6 }}>
-                                {TIER_LABELS[cost]} — {cost} Caps
-                              </div>
-                              {/* Traits */}
-                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                              {/* Passive */}
+                              {unit.passiveDesc && (
+                                <div style={{ marginBottom: 12, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #ffaa0033', borderRadius: 4 }}>
+                                  <div style={{ fontSize: 10, fontWeight: 'bold', color: '#ffaa00', letterSpacing: 1, marginBottom: 4 }}>PASSIVE</div>
+                                  <div style={{ fontSize: 10, color: '#00cc00', lineHeight: 1.4 }}>{unit.passiveDesc}</div>
+                                </div>
+                              )}
+                              {/* Synergy tip */}
+                              <div style={{ padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid var(--ui-border-dim)', borderRadius: 4 }}>
+                                <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>SYNERGY INTEL</div>
                                 {unitTraits.map(t => {
                                   const trait = TRAITS[t];
-                                  return trait ? (
-                                    <span key={t} style={{ fontSize: 10, padding: '2px 8px', borderRadius: 3, background: `${trait.color}22`, border: `1px solid ${trait.color}66`, color: trait.color }}>
-                                      <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {t}
-                                    </span>
-                                  ) : null;
+                                  const others = synergyUnits[t] || [];
+                                  if (!trait || others.length === 0) return null;
+                                  return (
+                                    <div key={t} style={{ marginBottom: 6 }}>
+                                      <div style={{ fontSize: 10, color: trait.color, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {t} — shares trait with:</div>
+                                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                                        {others.map(o => (
+                                          <span key={o.key}
+                                            onClick={() => setEncyclopediaUnit(o.key)}
+                                            style={{ fontSize: 9, padding: '1px 6px', borderRadius: 2, cursor: 'pointer', background: 'rgba(0,0,0,0.3)', border: `1px solid ${COST_COLORS[o.cost]}44`, color: COST_COLORS[o.cost] }}
+                                          >
+                                            {o.name}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
                                 })}
                               </div>
                             </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  )}
+                  {/* ECONOMY SIMULATOR TAB */}
+                  {terminalTab === 'economy' && (() => {
+                    const baseIncome = round >= 5 ? 5 : round >= 4 ? 4 : round >= 3 ? 3 : 2;
+                    const interest = Math.min(Math.floor(gold / 10), 5);
+                    const absStreak = Math.abs(streak);
+                    const streakBonus = absStreak >= 6 ? 3 : absStreak >= 4 ? 2 : absStreak >= 2 ? 1 : 0;
+                    return (
+                      <div>
+                        <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
+                          {'>'} ECONOMY SIMULATION TERMINAL
+                        </div>
+                        {/* Current State */}
+                        <div style={{ marginBottom: 14, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid var(--ui-border-dim)', borderRadius: 4 }}>
+                          <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>CURRENT STATUS</div>
+                          <div style={{ display: 'flex', gap: 20, fontSize: 11 }}>
+                            <span>Level: <span style={{ color: '#44ff44', fontWeight: 'bold' }}>{level}</span></span>
+                            <span>Caps: <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>{gold}</span></span>
+                            <span>XP: <span style={{ color: '#cc66ff', fontWeight: 'bold' }}>{xp}/{xpNeeded}</span></span>
+                            <span>Round: <span style={{ color: '#44ff44', fontWeight: 'bold' }}>{round}</span></span>
+                            <span>Streak: <span style={{ color: streak > 0 ? '#44ff44' : streak < 0 ? '#ff6644' : 'var(--ui-secondary)', fontWeight: 'bold' }}>{streak}</span></span>
                           </div>
-                          {/* Stats */}
-                          <div style={{ marginBottom: 12, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid var(--ui-border-dim)', borderRadius: 4 }}>
-                            <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>COMBAT STATISTICS</div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-                              {[
-                                { label: 'HP', value: unit.hp, color: '#44ff44' },
-                                { label: 'ATK', value: unit.atk, color: '#ff6644' },
-                                { label: 'DEF', value: unit.def, color: '#6699ff' },
-                                { label: 'Range', value: unit.range, color: '#ffcc44' },
-                                { label: 'ATK Speed', value: unit.attackSpeed ? `${unit.attackSpeed}s` : 'N/A', color: '#ffcc44' },
-                                { label: 'AP Cost', value: unit.apMax || 'N/A', color: '#cc66ff' },
-                              ].map(s => (
-                                <div key={s.label} style={{ fontSize: 10 }}>
-                                  <span style={{ color: 'var(--ui-secondary)' }}>{s.label}: </span>
-                                  <span style={{ color: s.color, fontWeight: 'bold' }}>{s.value}</span>
-                                </div>
-                              ))}
-                            </div>
+                        </div>
+                        {/* Rounds to Level Calculator */}
+                        <div style={{ marginBottom: 14, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #cc66ff33', borderRadius: 4 }}>
+                          <div style={{ fontSize: 10, fontWeight: 'bold', color: '#cc66ff', letterSpacing: 1, marginBottom: 6 }}>ROUNDS TO LEVEL UP</div>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 4, fontSize: 10 }}>
+                            <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Target</div>
+                            <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>XP Needed</div>
+                            <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Natural (2/rnd)</div>
+                            <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Buying XP (4 caps)</div>
                           </div>
-                          {/* Ability */}
-                          {unit.ability && (
-                            <div style={{ marginBottom: 12, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #cc66ff33', borderRadius: 4 }}>
-                              <div style={{ fontSize: 10, fontWeight: 'bold', color: '#cc66ff', letterSpacing: 1, marginBottom: 4 }}>ABILITY: {unit.ability}</div>
-                              <div style={{ fontSize: 10, color: '#00cc00', lineHeight: 1.4 }}>{unit.abilityDesc || 'No description available.'}</div>
-                            </div>
-                          )}
-                          {/* Passive */}
-                          {unit.passiveDesc && (
-                            <div style={{ marginBottom: 12, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #ffaa0033', borderRadius: 4 }}>
-                              <div style={{ fontSize: 10, fontWeight: 'bold', color: '#ffaa00', letterSpacing: 1, marginBottom: 4 }}>PASSIVE</div>
-                              <div style={{ fontSize: 10, color: '#00cc00', lineHeight: 1.4 }}>{unit.passiveDesc}</div>
-                            </div>
-                          )}
-                          {/* Synergy tip */}
-                          <div style={{ padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid var(--ui-border-dim)', borderRadius: 4 }}>
-                            <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>SYNERGY INTEL</div>
-                            {unitTraits.map(t => {
-                              const trait = TRAITS[t];
-                              const others = synergyUnits[t] || [];
-                              if (!trait || others.length === 0) return null;
+                          {Array.from({ length: Math.max(0, 9 - level) }, (_, i) => {
+                            const targetLvl = level + 1 + i;
+                            // Calculate total XP needed from current state to target level
+                            let totalXpNeeded = xpNeeded - xp; // XP to next level first
+                            for (let lv = level + 1; lv < targetLvl; lv++) {
+                              totalXpNeeded += XP_TO_LEVEL[lv + 1] || 60;
+                            }
+                            const naturalRounds = Math.ceil(totalXpNeeded / 2);
+                            // Buying XP: 4g buys 4xp, so 6xp per round (2 natural + 4 bought)
+                            const buyingRounds = Math.ceil(totalXpNeeded / 6);
+                            return (
+                              <div key={targetLvl} style={{ display: 'contents' }}>
+                                <div style={{ padding: '2px 0', color: '#44ff44', fontSize: 10 }}>Level {targetLvl}</div>
+                                <div style={{ padding: '2px 0', color: '#ffcc00', fontSize: 10 }}>{totalXpNeeded} XP</div>
+                                <div style={{ padding: '2px 0', color: '#00cc00', fontSize: 10 }}>{naturalRounds} rounds</div>
+                                <div style={{ padding: '2px 0', color: '#cc66ff', fontSize: 10 }}>{buyingRounds} rounds</div>
+                              </div>
+                            );
+                          })}
+                          {level >= 9 && <div style={{ fontSize: 10, color: '#ffcc00', marginTop: 4 }}>MAX LEVEL REACHED</div>}
+                        </div>
+                        {/* Interest Breakpoints */}
+                        <div style={{ marginBottom: 14, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #ffcc0033', borderRadius: 4 }}>
+                          <div style={{ fontSize: 10, fontWeight: 'bold', color: '#ffcc00', letterSpacing: 1, marginBottom: 6 }}>INTEREST BREAKPOINTS</div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+                            {[10, 20, 30, 40, 50].map(threshold => {
+                              const intGold = Math.min(Math.floor(threshold / 10), 5);
+                              const isActive = gold >= threshold;
                               return (
-                                <div key={t} style={{ marginBottom: 6 }}>
-                                  <div style={{ fontSize: 10, color: trait.color, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {t} — shares trait with:</div>
-                                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-                                    {others.map(o => (
-                                      <span key={o.key}
-                                        onClick={() => setEncyclopediaUnit(o.key)}
-                                        style={{ fontSize: 9, padding: '1px 6px', borderRadius: 2, cursor: 'pointer', background: 'rgba(0,0,0,0.3)', border: `1px solid ${COST_COLORS[o.cost]}44`, color: COST_COLORS[o.cost] }}
-                                      >
-                                        {o.name}
-                                      </span>
-                                    ))}
-                                  </div>
+                                <div key={threshold} style={{
+                                  padding: '6px 8px', textAlign: 'center', borderRadius: 4,
+                                  background: isActive ? 'rgba(0,60,0,0.4)' : 'rgba(0,0,0,0.3)',
+                                  border: `1px solid ${isActive ? '#ffcc0066' : 'var(--ui-border-dim)'}`,
+                                }}>
+                                  <div style={{ fontSize: 12, fontWeight: 'bold', color: isActive ? '#ffcc00' : '#666' }}>{threshold} caps</div>
+                                  <div style={{ fontSize: 10, color: isActive ? '#44ff44' : '#555' }}>+{intGold} caps</div>
                                 </div>
                               );
                             })}
                           </div>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-              )}
-
-              {/* ECONOMY SIMULATOR TAB */}
-              {terminalTab === 'economy' && (() => {
-                const baseIncome = round >= 5 ? 5 : round >= 4 ? 4 : round >= 3 ? 3 : 2;
-                const interest = Math.min(Math.floor(gold / 10), 5);
-                const absStreak = Math.abs(streak);
-                const streakBonus = absStreak >= 6 ? 3 : absStreak >= 4 ? 2 : absStreak >= 2 ? 1 : 0;
-                return (
-                  <div>
-                    <div style={{ fontSize: 11, color: '#00cc00', marginBottom: 10, letterSpacing: 1 }}>
-                      {'>'} ECONOMY SIMULATION TERMINAL
-                    </div>
-
-                    {/* Current State */}
-                    <div style={{ marginBottom: 14, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid var(--ui-border-dim)', borderRadius: 4 }}>
-                      <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>CURRENT STATUS</div>
-                      <div style={{ display: 'flex', gap: 20, fontSize: 11 }}>
-                        <span>Level: <span style={{ color: '#44ff44', fontWeight: 'bold' }}>{level}</span></span>
-                        <span>Caps: <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>{gold}</span></span>
-                        <span>XP: <span style={{ color: '#cc66ff', fontWeight: 'bold' }}>{xp}/{xpNeeded}</span></span>
-                        <span>Round: <span style={{ color: '#44ff44', fontWeight: 'bold' }}>{round}</span></span>
-                        <span>Streak: <span style={{ color: streak > 0 ? '#44ff44' : streak < 0 ? '#ff6644' : 'var(--ui-secondary)', fontWeight: 'bold' }}>{streak}</span></span>
-                      </div>
-                    </div>
-
-                    {/* Rounds to Level Calculator */}
-                    <div style={{ marginBottom: 14, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #cc66ff33', borderRadius: 4 }}>
-                      <div style={{ fontSize: 10, fontWeight: 'bold', color: '#cc66ff', letterSpacing: 1, marginBottom: 6 }}>ROUNDS TO LEVEL UP</div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 4, fontSize: 10 }}>
-                        <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Target</div>
-                        <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>XP Needed</div>
-                        <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Natural (2/rnd)</div>
-                        <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Buying XP (4 caps)</div>
-                      </div>
-                      {Array.from({ length: Math.max(0, 9 - level) }, (_, i) => {
-                        const targetLvl = level + 1 + i;
-                        // Calculate total XP needed from current state to target level
-                        let totalXpNeeded = xpNeeded - xp; // XP to next level first
-                        for (let lv = level + 1; lv < targetLvl; lv++) {
-                          totalXpNeeded += XP_TO_LEVEL[lv + 1] || 60;
-                        }
-                        const naturalRounds = Math.ceil(totalXpNeeded / 2);
-                        // Buying XP: 4g buys 4xp, so 6xp per round (2 natural + 4 bought)
-                        const buyingRounds = Math.ceil(totalXpNeeded / 6);
-                        return (
-                          <div key={targetLvl} style={{ display: 'contents' }}>
-                            <div style={{ padding: '2px 0', color: '#44ff44', fontSize: 10 }}>Level {targetLvl}</div>
-                            <div style={{ padding: '2px 0', color: '#ffcc00', fontSize: 10 }}>{totalXpNeeded} XP</div>
-                            <div style={{ padding: '2px 0', color: '#00cc00', fontSize: 10 }}>{naturalRounds} rounds</div>
-                            <div style={{ padding: '2px 0', color: '#cc66ff', fontSize: 10 }}>{buyingRounds} rounds</div>
+                          <div style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.6, marginTop: 6 }}>
+                            Current caps: {gold} = +{interest} caps interest (max +5 caps at 50 caps)
                           </div>
-                        );
-                      })}
-                      {level >= 9 && <div style={{ fontSize: 10, color: '#ffcc00', marginTop: 4 }}>MAX LEVEL REACHED</div>}
-                    </div>
-
-                    {/* Interest Breakpoints */}
-                    <div style={{ marginBottom: 14, padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #ffcc0033', borderRadius: 4 }}>
-                      <div style={{ fontSize: 10, fontWeight: 'bold', color: '#ffcc00', letterSpacing: 1, marginBottom: 6 }}>INTEREST BREAKPOINTS</div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
-                        {[10, 20, 30, 40, 50].map(threshold => {
-                          const intGold = Math.min(Math.floor(threshold / 10), 5);
-                          const isActive = gold >= threshold;
-                          return (
-                            <div key={threshold} style={{
-                              padding: '6px 8px', textAlign: 'center', borderRadius: 4,
-                              background: isActive ? 'rgba(0,60,0,0.4)' : 'rgba(0,0,0,0.3)',
-                              border: `1px solid ${isActive ? '#ffcc0066' : 'var(--ui-border-dim)'}`,
-                            }}>
-                              <div style={{ fontSize: 12, fontWeight: 'bold', color: isActive ? '#ffcc00' : '#666' }}>{threshold} caps</div>
-                              <div style={{ fontSize: 10, color: isActive ? '#44ff44' : '#555' }}>+{intGold} caps</div>
+                        </div>
+                        {/* Income Projection */}
+                        <div style={{ padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #44ff4433', borderRadius: 4 }}>
+                          <div style={{ fontSize: 10, fontWeight: 'bold', color: '#44ff44', letterSpacing: 1, marginBottom: 6 }}>NEXT ROUND INCOME PROJECTION</div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: 'var(--ui-secondary)' }}>Base Income:</span>
+                              <span style={{ color: '#44ff44', fontWeight: 'bold' }}>+{baseIncome} caps</span>
                             </div>
-                          );
-                        })}
-                      </div>
-                      <div style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.6, marginTop: 6 }}>
-                        Current caps: {gold} = +{interest} caps interest (max +5 caps at 50 caps)
-                      </div>
-                    </div>
-
-                    {/* Income Projection */}
-                    <div style={{ padding: 10, background: 'rgba(0,20,0,0.3)', border: '1px solid #44ff4433', borderRadius: 4 }}>
-                      <div style={{ fontSize: 10, fontWeight: 'bold', color: '#44ff44', letterSpacing: 1, marginBottom: 6 }}>NEXT ROUND INCOME PROJECTION</div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span style={{ color: 'var(--ui-secondary)' }}>Base Income:</span>
-                          <span style={{ color: '#44ff44', fontWeight: 'bold' }}>+{baseIncome} caps</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span style={{ color: 'var(--ui-secondary)' }}>Interest ({gold} caps):</span>
-                          <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>+{interest} caps</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span style={{ color: 'var(--ui-secondary)' }}>Streak Bonus ({streak >= 0 ? '+' : ''}{streak}):</span>
-                          <span style={{ color: absStreak > 0 ? '#44ff44' : '#666', fontWeight: 'bold' }}>+{streakBonus} caps</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--ui-border-dim)', paddingTop: 4, marginTop: 2 }}>
-                          <span style={{ color: 'var(--ui-primary)', fontWeight: 'bold' }}>Projected Total:</span>
-                          <span style={{ color: '#44ff44', fontWeight: 'bold', fontSize: 13 }}>+{baseIncome + interest + streakBonus} caps</span>
-                        </div>
-                        <div style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5, marginTop: 4 }}>
-                          * Win bonus (+1 cap) not included. Augment bonuses calculated separately.
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: 'var(--ui-secondary)' }}>Interest ({gold} caps):</span>
+                              <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>+{interest} caps</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: 'var(--ui-secondary)' }}>Streak Bonus ({streak >= 0 ? '+' : ''}{streak}):</span>
+                              <span style={{ color: absStreak > 0 ? '#44ff44' : '#666', fontWeight: 'bold' }}>+{streakBonus} caps</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--ui-border-dim)', paddingTop: 4, marginTop: 2 }}>
+                              <span style={{ color: 'var(--ui-primary)', fontWeight: 'bold' }}>Projected Total:</span>
+                              <span style={{ color: '#44ff44', fontWeight: 'bold', fontSize: 13 }}>+{baseIncome + interest + streakBonus} caps</span>
+                            </div>
+                            <div style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5, marginTop: 4 }}>
+                              * Win bonus (+1 cap) not included. Augment bonuses calculated separately.
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-            {/* Terminal Footer */}
-            <div style={{ padding: '6px 16px', borderTop: '1px solid var(--ui-border-dim)', background: 'rgba(0,30,0,0.2)', display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5 }}>VAULT-TEC PROPRIETARY — AUTHORIZED ACCESS ONLY</span>
-              <span style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5 }}>ROUND {round} | LV.{level}</span>
-            </div>
+                    );
+                  })()}
+                {/* Terminal Footer */}
+                <div style={{ padding: '6px 16px', borderTop: '1px solid var(--ui-border-dim)', background: 'rgba(0,30,0,0.2)', display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5 }}>VAULT-TEC PROPRIETARY — AUTHORIZED ACCESS ONLY</span>
+                  <span style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5 }}>ROUND {round} | LV.{level}</span>
+                </div>
+              </div>
+            )}
+            {/* Terminal toggle button */}
+            <button onClick={() => { setCheatSheetOpen(o => { if (!o) sound.terminalOpen(); return !o; }); }} style={{
+              width: '100%', padding: '6px 16px', fontSize: 12,
+              background: cheatSheetOpen ? 'rgba(0,30,0,0.95)' : 'rgba(10,8,4,0.92)',
+              border: '1px solid var(--ui-border-dim)', borderBottom: 'none',
+              borderRadius: cheatSheetOpen ? '0' : '6px 6px 0 0',
+              color: 'var(--ui-primary)',
+              cursor: 'pointer', fontFamily: '"Share Tech Mono", monospace', textAlign: 'center',
+              textShadow: '0 0 8px var(--ui-glow)',
+              letterSpacing: 2,
+              pointerEvents: 'auto',
+              backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+              boxShadow: '0 -2px 10px rgba(0,0,0,0.4)',
+            }}>
+              {cheatSheetOpen ? '▼ CLOSE TERMINAL' : '▶ OVERSEER TERMINAL'}
+            </button>
           </div>
-        )}
-        {/* Terminal toggle button */}
-        <button onClick={() => { setCheatSheetOpen(o => { if (!o) sound.terminalOpen(); return !o; }); }} style={{
-          width: '100%', padding: '6px 16px', fontSize: 12,
-          background: cheatSheetOpen ? 'rgba(0,30,0,0.95)' : 'rgba(10,8,4,0.92)',
-          border: '1px solid var(--ui-border-dim)', borderBottom: 'none',
-          borderRadius: cheatSheetOpen ? '0' : '6px 6px 0 0',
-          color: 'var(--ui-primary)',
-          cursor: 'pointer', fontFamily: '"Share Tech Mono", monospace', textAlign: 'center',
-          textShadow: '0 0 8px var(--ui-glow)',
-          letterSpacing: 2,
-          pointerEvents: 'auto',
-          backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-          boxShadow: '0 -2px 10px rgba(0,0,0,0.4)',
-        }}>
-          {cheatSheetOpen ? '▼ CLOSE TERMINAL' : '▶ OVERSEER TERMINAL'}
-        </button>
-      </div>
 
       {/* Pointer drag preview — wider banner using the unit's header.png while dragging.
           Falls back to PortraitImg + UnitPlaceholder so the preview is never empty. */}
