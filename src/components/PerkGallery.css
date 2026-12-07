@@ -1,4 +1,4 @@
-.perk-gallery { min-height: 100dvh; background: linear-gradient(#102b33c9, #102b33ed), var(--perk-vault-backdrop) center/cover fixed; }
+.perk-gallery { min-height: 100dvh; background: linear-gradient(#f3e7c8d0, #d5dcbcd8), var(--perk-vault-backdrop) center/cover fixed; }
 .perk-gallery-stamp { align-self: center; padding: 9px 14px; color: #41606b; background: #ead9a1; border: 1px solid #9d8c58; border-radius: 3px; font: 800 10px 'Trebuchet MS', sans-serif; letter-spacing: 1.5px; }
 .perk-gallery .command-nav { min-width: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: thin; }
 .perk-gallery .command-nav > button { flex: 0 0 auto; }

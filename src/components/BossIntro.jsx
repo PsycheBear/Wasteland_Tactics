@@ -76,6 +76,7 @@ export default function BossIntro({ boss, frames, durationMs = 2000, onDone }) {
         {framesList.map((src, idx) => (
           <img
             key={idx}
+            className="wt-boss-intro-portrait"
             src={src}
             alt={`${boss.name} intro frame ${idx + 1}`}
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
@@ -97,9 +98,8 @@ export default function BossIntro({ boss, frames, durationMs = 2000, onDone }) {
   }
 
   // Single-frame: prefer the boss's portrait art (PNG/webp under public/images/bosses/)
-  // as a static banner. Falls back to SVG iconImg + glow ring when no portrait
-  // exists (Radscorpion, Deathclaw). The animated ring + dramatic spotlight
-  // makes the SVG-only path feel intentional instead of placeholder-y.
+  // as a static banner. Falls back to SVG iconImg on a cream Vault mat when no
+  // portrait exists (Radscorpion, Deathclaw).
   const hasPortrait = !!boss.portrait;
   const fallbackIcon = boss.iconImg;
   return (
@@ -107,37 +107,35 @@ export default function BossIntro({ boss, frames, durationMs = 2000, onDone }) {
       <div className="wt-boss-spotlight" />
       {hasPortrait && (
         <img
+          className="wt-boss-intro-portrait"
           src={boss.portrait}
           alt={boss.name}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
           style={{
             position: 'absolute', left: '50%', top: '40%', transform: 'translate(-50%, -50%)',
             maxWidth: '60%', maxHeight: '60%', objectFit: 'contain',
-            filter: 'drop-shadow(0 0 30px rgba(255,80,80,0.7)) drop-shadow(0 0 60px rgba(0,0,0,0.9))',
             animation: 'wt-boss-frame-fade 1800ms ease-in-out',
             zIndex: 51, pointerEvents: 'none',
           }}
         />
       )}
       {!hasPortrait && fallbackIcon && (
-        <div style={{
-          position: 'absolute', left: '50%', top: '40%', transform: 'translate(-50%, -50%)',
-          width: 280, height: 280, zIndex: 51, pointerEvents: 'none',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          animation: 'wt-boss-frame-fade 1800ms ease-in-out',
-        }}>
-          {/* Pulsing red glow ring behind the SVG icon */}
-          <div style={{
+        <div
+          className="wt-boss-intro-fallback"
+          style={{
+            position: 'absolute', left: '50%', top: '40%', transform: 'translate(-50%, -50%)',
+            width: 280, height: 280, zIndex: 51, pointerEvents: 'none',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            animation: 'wt-boss-frame-fade 1800ms ease-in-out',
+          }}
+        >
+          <div className="wt-boss-glow" style={{
             position: 'absolute', inset: 0, borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255,40,40,0.45) 0%, rgba(120,0,0,0.25) 40%, transparent 70%)',
-            animation: 'wt-boss-pulse-ring 2s ease-in-out infinite',
-            filter: 'blur(8px)',
+            background: 'radial-gradient(circle, rgba(233,188,71,0.35) 0%, rgba(55,111,138,0.2) 45%, transparent 70%)',
           }} />
-          {/* Rotating outer rune ring */}
-          <div style={{
-            position: 'absolute', inset: '-20px', borderRadius: '50%',
-            border: '2px dashed rgba(255,80,80,0.6)', boxShadow: '0 0 24px rgba(255,40,40,0.4)',
-            animation: 'wt-boss-rune-spin 8s linear infinite',
+          <div className="wt-boss-rune" style={{
+            position: 'absolute', inset: '-16px', borderRadius: '50%',
+            border: '3px solid #e9bc47', boxShadow: '0 0 0 4px #376f8a55',
           }} />
           <img
             src={fallbackIcon}
@@ -145,7 +143,7 @@ export default function BossIntro({ boss, frames, durationMs = 2000, onDone }) {
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
             style={{
               width: 160, height: 160, objectFit: 'contain',
-              filter: 'drop-shadow(0 0 12px rgba(255,80,80,0.9)) drop-shadow(0 0 30px rgba(120,0,0,0.7))',
+              filter: 'drop-shadow(0 2px 0 #254e65)',
               position: 'relative', zIndex: 1,
             }}
           />

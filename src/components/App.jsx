@@ -46,7 +46,7 @@ export default function App() {
     navigate('lab');
   };
   const openBenchmark = unit => { setBenchmarkUnit(unit || null); navigate('benchmark'); };
-  return <Suspense fallback={<div role="status" style={{ minHeight: '100vh', background: '#0a1118', color: '#d4ad67', padding: 40, fontFamily: 'monospace', fontSize: 18 }}>Opening command terminal…</div>}>
+  return <Suspense fallback={<div role="status" className="wt-shelter-fallback">Opening Vault 38…</div>}>
     {mode === 'menu' && <MainMenu onNavigate={navigate} />}
     {mode === 'item-review' && <ItemGallery onNavigate={navigate} />}
     {mode === 'trait-review' && <TraitGallery onNavigate={navigate} />}

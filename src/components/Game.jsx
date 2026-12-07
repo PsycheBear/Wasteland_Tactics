@@ -1333,19 +1333,19 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
       {playTransition && <LoadingScreen onComplete={onPlayTransitionComplete} />}
       {/* ═══ MAIN MENU — TFT Launcher Style ═══ */}
       {phase === 'menu' && (
-        <div onMouseMove={e => { setMousePos({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight }); }} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative', animation: 'wt-menu-flicker 8s ease-in-out infinite' }}>
-          {/* Background — theme-specific, mouse parallax */}
+        <div className="wt-campaign-menu" onMouseMove={e => { setMousePos({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight }); }}>
+          {/* Background — Shelter mural / Vault paper; Pip-Boy CRT only for the legacy green theme */}
           {(() => {
             const t = settings.uiTheme || 'tactical';
             const bgs = {
-              tactical: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(10,6,2,0.6) 0px, rgba(10,6,2,0.3) 600px, rgba(5,3,1,0.15) 1000px, rgba(5,3,1,0.1) 100%)' },
-              default: { img: `${BASE}/pipboy-bg.jpg`, overlay: 'none' },
-              vault: { grad: 'radial-gradient(ellipse at 60% 40%, #0a0a22 0%, #050518 40%, #020210 70%, #010108 100%)', overlay: 'linear-gradient(90deg, rgba(0,0,12,0.7) 0px, rgba(0,0,12,0.4) 600px, transparent 1000px)' },
-              nuka: { grad: 'radial-gradient(ellipse at 60% 40%, #1a0808 0%, #100404 40%, #080202 70%, #040101 100%)', overlay: 'linear-gradient(90deg, rgba(12,2,2,0.7) 0px, rgba(12,2,2,0.4) 600px, transparent 1000px)' },
+              tactical: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(246,233,202,0.88) 0px, rgba(246,233,202,0.55) 520px, rgba(203,210,185,0.22) 920px, rgba(203,210,185,0.08) 100%)' },
+              default: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(8,24,12,0.72) 0px, rgba(8,24,12,0.35) 560px, rgba(8,24,12,0.12) 100%)' },
+              vault: { img: `${BASE}/images/environments/vault-training-wall-v4.png`, overlay: 'linear-gradient(90deg, rgba(246,233,202,0.82) 0px, rgba(55,111,138,0.28) 640px, rgba(55,111,138,0.12) 100%)' },
+              nuka: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(246,220,200,0.85) 0px, rgba(167,73,54,0.28) 620px, rgba(167,73,54,0.12) 100%)' },
             };
             const bg = bgs[t] || bgs.tactical;
             return (<>
-              <div style={{ position: 'fixed', ...(t === 'default' ? { inset: 0, backgroundImage: `url(${bg.img})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#0a0a06' } : { inset: -20, ...(bg.img ? { backgroundImage: `url(${bg.img})`, backgroundSize: 'cover', backgroundPosition: 'center 30%' } : { background: bg.grad }), transform: `translate(${(mousePos.x - 0.5) * -15}px, ${(mousePos.y - 0.5) * -10}px)`, transition: 'transform 0.3s ease-out' }), zIndex: 0 }} />
+              <div style={{ position: 'fixed', inset: -20, backgroundImage: `url(${bg.img})`, backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundColor: '#cbd2b9', transform: `translate(${(mousePos.x - 0.5) * -12}px, ${(mousePos.y - 0.5) * -8}px)`, transition: 'transform 0.3s ease-out', zIndex: 0 }} />
               <div style={{ position: 'fixed', inset: 0, background: bg.overlay, zIndex: 1, transition: 'background 0.5s' }} />
             </>);
           })()}
@@ -1365,28 +1365,24 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
             <div key={i} style={{
               position: 'fixed', left: p.left, top: p.top,
               width: p.size, height: p.size, borderRadius: '50%',
-              background: 'rgba(200,160,100,0.6)',
+              background: 'rgba(55,111,138,0.45)',
               pointerEvents: 'none', zIndex: 7,
               animation: `${p.anim} ${p.dur} ease-in-out ${p.delay} infinite`,
             }} />
           ))}
 
-          {/* Warm amber glow from left where UI sits */}
-          <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 40% 60% at 20% 50%, rgba(40,25,5,0.3) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 8, animation: 'wt-menu-glow-pulse 4s ease-in-out infinite' }} />
-          {/* Soft scanlines */}
-          <div style={{ position: 'fixed', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px)', pointerEvents: 'none', zIndex: 10 }} />
-          {/* Moving scanline bar — warm tint */}
-          <div style={{ position: 'fixed', left: 0, right: 0, height: '6px', background: 'linear-gradient(180deg, transparent, rgba(255,180,60,0.04), transparent)', pointerEvents: 'none', zIndex: 10, animation: 'wt-menu-scanline-move 8s linear infinite' }} />
-          {/* Heavy vignette */}
-          <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 80% 75% at 50% 50%, transparent 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.85) 100%)', pointerEvents: 'none', zIndex: 9 }} />
-          {/* Noise texture */}
-          <div style={{ position: 'fixed', inset: 0, opacity: 0.015, background: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', pointerEvents: 'none', zIndex: 10, animation: 'wt-menu-noise 0.5s steps(4) infinite' }} />
+          {/* Soft enamel glow from the left UI column */}
+          <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 42% 58% at 18% 48%, rgba(55,111,138,0.18) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 8 }} />
+          {/* Legacy CRT layers — Shelter CSS hides them on .wt-campaign-menu */}
+          <div className="wt-menu-crt" style={{ position: 'fixed', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px)', pointerEvents: 'none', zIndex: 10 }} />
+          <div className="wt-menu-scanbar" style={{ position: 'fixed', left: 0, right: 0, height: '6px', background: 'linear-gradient(180deg, transparent, rgba(255,180,60,0.04), transparent)', pointerEvents: 'none', zIndex: 10 }} />
+          <div className="wt-menu-noise" style={{ position: 'fixed', inset: 0, opacity: 0.015, background: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', pointerEvents: 'none', zIndex: 10 }} />
 
           {/* ── Top Navigation Bar ── */}
-          <div style={{ display: 'flex', alignItems: 'center', padding: '0 24px', height: 60, background: 'linear-gradient(180deg, rgba(20,12,5,0.95) 0%, rgba(10,6,2,0.9) 100%)', borderBottom: '1px solid var(--ui-border-dim)', zIndex: 11, backdropFilter: 'blur(8px)', position: 'relative', width: '100vw', marginLeft: 'calc(-50vw + 50%)', paddingLeft: 'max(24px, calc(50vw - 50% + 24px))', paddingRight: 'max(24px, calc(50vw - 50% + 24px))' }}>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '0 24px', height: 60, background: 'linear-gradient(180deg, #477f96 0%, #32647f 100%)', borderBottom: '3px solid #e9bc47', zIndex: 11, position: 'relative', width: '100vw', marginLeft: 'calc(-50vw + 50%)', paddingLeft: 'max(24px, calc(50vw - 50% + 24px))', paddingRight: 'max(24px, calc(50vw - 50% + 24px))', boxShadow: 'inset 0 1px 0 #8caeb6, 0 3px 0 #254e6533' }}>
             {/* Logo */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 30 }}>
-              <img src={LOGO_IMG} alt="" style={{ height: 52, objectFit: 'contain', filter: 'drop-shadow(0 0 6px rgba(255,180,0,0.3))', mixBlendMode: 'lighten', opacity: menuFirstLoad ? 0 : 1, animation: menuFirstLoad ? 'wt-menu-fade-in 0.8s ease-out 0.1s forwards' : 'none' }} />
+              <img src={LOGO_IMG} alt="" style={{ height: 52, objectFit: 'contain', filter: 'drop-shadow(0 1px 0 #254e65)', opacity: menuFirstLoad ? 0 : 1, animation: menuFirstLoad ? 'wt-menu-fade-in 0.8s ease-out 0.1s forwards' : 'none' }} />
             </div>
             {/* Nav tabs */}
             {[

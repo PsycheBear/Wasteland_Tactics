@@ -5,6 +5,7 @@ import { WtErrorBoundary } from './components/UiComponents.jsx';
 import { logError } from './lib/logger.js';
 import './styles.css';
 import './generatedTextures.css';
+import './shelterPass.css';
 
 // Global error listeners — catch anything that escapes React's error boundary
 // (resource loads, async tasks, promise rejections) and route it through the
