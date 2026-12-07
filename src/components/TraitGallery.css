@@ -1,0 +1,31 @@
+.command-page.trait-gallery { --command-line: #7c9c96; --command-text: #2c5360; --command-muted: #607b71; --command-panel: #e7e3c8; min-height: 100dvh; background: #cad1bb; color: #2c5360; padding: 0 24px 24px; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+.trait-gallery .command-header { min-height: 68px; border-bottom-color: #819b8d; gap: 16px; }
+.trait-gallery .command-brand { color: #315f6f; }
+.trait-gallery .command-brand small { color: #647b6e; }
+.trait-gallery .command-nav > button { color: #38606a; }
+.trait-gallery .command-nav > button.is-active { color: #284f5c; background: #ede2b3; border-color: #8b9c7d; }
+.trait-gallery .command-nav { flex-wrap: wrap; height: auto; min-height: 40px; row-gap: 6px; }
+.trait-gallery .command-nav > button { min-height: 34px; }
+.trait-gallery .command-btn { color: #2c5967; background: #f1e5be; border-color: #8b9e8a; }
+.trait-gallery .command-btn.primary { color: #fff0c6; background: #32677a; border-color: #235064; }
+.trait-gallery-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1100px; margin: 24px auto; }
+.trait-gallery-intro p { color: #5c786f; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; margin: 0 0 5px; }
+.trait-gallery-intro h1 { font-size: 32px; letter-spacing: -.6px; }
+.trait-gallery-intro > span { padding: 8px 12px; border: 1px solid #9ca881; border-radius: 3px; color: #526b61; background: #e4dcaf; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; white-space: nowrap; }
+.trait-gallery-groups { max-width: 1100px; margin: auto; }
+.trait-gallery-group { margin-bottom: 22px; }
+.trait-gallery-group > header { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; padding: 0 2px 7px; border-bottom: 1px solid #94a78f; }
+.trait-gallery-group > header h2 { font-size: 15px; letter-spacing: .4px; }
+.trait-gallery-group > header p { color: #607a6d; font-size: 11px; }
+.trait-gallery-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.trait-gallery-card { min-width: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 3px 10px; padding: 12px 10px; border: 1px solid #99a78b; border-radius: 4px; background: #e7e4cb; box-shadow: 0 2px 0 #67858022; }
+.trait-gallery-emblem { grid-row: 1 / 3; display: block; width: 64px; height: 64px; object-fit: contain; }
+.trait-gallery-card h3 { align-self: end; color: #2e5563; font-size: 12px; font-weight: 800; line-height: 1.2; }
+.trait-gallery-details { align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.trait-gallery-levels { color: #6e7d60; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.trait-gallery-small { display: flex; align-items: center; gap: 3px; }
+.trait-gallery-small img { display: block; object-fit: contain; }
+.trait-gallery-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1100px; margin: 28px auto 0; padding-top: 16px; border-top: 1px solid #94a78f; color: #5c766a; font-size: 12px; }
+.trait-gallery-footer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1100px) { .trait-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }.trait-gallery .command-header { flex-wrap: wrap; padding: 12px 0; }.trait-gallery .command-actions { display: none; } }
+@media (max-width: 600px) { .command-page.trait-gallery { padding: 0 12px 24px; }.trait-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }.trait-gallery-card { display: flex; flex-direction: column; padding: 12px 7px; gap: 6px; text-align: center; }.trait-gallery-card h3,.trait-gallery-details { align-self: center; }.trait-gallery-details { justify-content: center; }.trait-gallery-intro { margin: 20px auto; }.trait-gallery-intro h1 { font-size: 26px; }.trait-gallery-intro > span { display: none; }.trait-gallery-group > header { align-items: start; flex-direction: column; gap: 3px; }.trait-gallery-footer { flex-direction: column; align-items: start; } }

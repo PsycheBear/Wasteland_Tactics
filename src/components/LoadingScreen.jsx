@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { UNIT_DATABASE } from '../data/units.js';
 
 const BOOT_SEQUENCE = [
   { text: '', delay: 200 },
@@ -12,7 +13,7 @@ const BOOT_SEQUENCE = [
   { text: '  [OK] Core modules loaded', delay: 180, style: 'success' },
   { text: '> Initializing combat subsystems...', delay: 200 },
   { text: '  ├─ V.A.T.S. targeting matrix............ ONLINE', delay: 150, style: 'sub' },
-  { text: '  ├─ Unit database (22 records)........... LOADED', delay: 120, style: 'sub' },
+  { text: `  ├─ Unit database (${Object.keys(UNIT_DATABASE).length} records)........... LOADED`, delay: 120, style: 'sub' },
   { text: '  ├─ Synergy algorithm v3.1............... COMPILED', delay: 130, style: 'sub' },
   { text: '  ├─ Lucky 38 casino protocols............ LINKED', delay: 140, style: 'sub' },
   { text: '  └─ Pip-Boy frequency calibration........ LOCKED', delay: 120, style: 'sub' },
@@ -39,9 +40,9 @@ const TIPS = [
   "Place melee units in front, ranged units in back.",
   "Save your caps and earn interest — up to +5 per round.",
   "High Roller augment gives you a free re-spin at the Lucky 38.",
-  "Raider synergy turns your crits into devastating blows.",
-  "Ghoul units regenerate health and resist poison.",
-  "Scout synergy grants attack speed and dodge chance.",
+  "Select a reserve and click a highlighted hex to deploy it.",
+  "Use Deploy to board to place the selected reserve automatically.",
+  "Buy XP to increase the number of units you can deploy.",
 ];
 
 export default function LoadingScreen({ onComplete }) {
@@ -49,6 +50,11 @@ export default function LoadingScreen({ onComplete }) {
   const [phase, setPhase] = useState('boot'); // 'boot' | 'ready'
   const [tipIndex] = useState(() => Math.floor(Math.random() * TIPS.length));
   const doneRef = useRef(false);
+  const complete = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onComplete?.();
+  }, [onComplete]);
 
   // Boot sequence — type lines one by one
   useEffect(() => {
@@ -66,25 +72,22 @@ export default function LoadingScreen({ onComplete }) {
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  // Listen for any key/click once ready
+  // The cinematic never blocks entry: Enter, Space, Escape and the visible
+  // button work immediately. Once ready, any key/click also enters the game.
   useEffect(() => {
-    if (phase !== 'ready') return;
-    const handler = () => {
-      if (doneRef.current) return;
-      doneRef.current = true;
-      onComplete?.();
+    const handler = event => {
+      if (event.type === 'click' && phase !== 'ready') return;
+      if (phase !== 'ready' && !['Enter', ' ', 'Escape'].includes(event.key)) return;
+      event.preventDefault();
+      complete();
     };
-    // Small delay so the "press any key" is visible before accepting input
-    const t = setTimeout(() => {
-      document.addEventListener('click', handler);
-      document.addEventListener('keydown', handler);
-    }, 300);
+    document.addEventListener('click', handler);
+    document.addEventListener('keydown', handler);
     return () => {
-      clearTimeout(t);
       document.removeEventListener('click', handler);
       document.removeEventListener('keydown', handler);
     };
-  }, [phase, onComplete]);
+  }, [phase, complete]);
 
   const getLineStyle = (style) => {
     switch (style) {
@@ -99,7 +102,7 @@ export default function LoadingScreen({ onComplete }) {
   };
 
   return (
-    <div style={{
+    <div role="dialog" aria-modal="true" aria-label="Entering the Wasteland" style={{
       position: 'fixed', inset: 0, zIndex: 99999,
       background: '#0a0a06',
       display: 'flex', flexDirection: 'column',
@@ -155,6 +158,7 @@ export default function LoadingScreen({ onComplete }) {
       </div>
 
       {/* Bottom bar */}
+      <button type="button" onClick={complete} autoFocus style={{ position: 'absolute', right: 24, top: 20, zIndex: 5, minHeight: 44, padding: '10px 18px', border: '1px solid #d4ad67', borderRadius: 5, background: '#1b2b2e', color: '#fff0cf', font: '600 15px/1.3 sans-serif', cursor: 'pointer' }}>Enter the Wasteland</button>
       <div style={{
         position: 'relative', zIndex: 3,
         padding: '12px 60px',

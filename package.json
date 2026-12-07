@@ -23,6 +23,8 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@babylonjs/core": "9.37.1",
+    "@babylonjs/loaders": "9.37.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

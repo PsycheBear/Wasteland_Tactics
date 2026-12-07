@@ -1,0 +1,13 @@
+{
+  "version": 14,
+  "tool": "built-in image_gen.imagegen",
+  "purpose": "Correct Minutemen trait emblem using user-supplied canonical flag",
+  "original": "C:/Users/Psyche/.codex/generated_images/01a1f756-cea8-7c83-a0da-4c1d754ddc3c/exec-a341f32d-9b61-4413-ab83-275fbc2b5b58.png",
+  "source": "public/images/traits/v14/minutemen.png",
+  "prompt": "Use case: logo-brand. Asset type: corrected Minutemen faction trait badge for Wasteland Tactics. Generate ONE square badge on a genuinely transparent canvas. Input Image1 is the user's canonical Minutemen FLAG and is the exact symbol-design reference; Input Image2 is style and hexagonal framing only, DO NOT copy its winged sword. The central mark MUST faithfully use the flag's design: a white long musket running diagonally lower-left to upper-right, crossed by a large bold angular lightning bolt running upper-left to lower-right, with EXACTLY THREE white five-point stars, one at top-center, one middle-left, one middle-right. Match that distinctive flag composition, not a single star behind a generic rifle. Put this large graphic on a flat navy/petrol-blue point-up hexagonal enamel face with one slender muted brass rim, using warm ivory-white ink and thick clean silhouette edges. The badge fills85%canvas with transparent outer corners. Preserve generous negative spaces and readable shapes at24px. Flat hand-inked Fallout Shelter retro game icon, restrained 2D paint with one broad subtle shade only. No lettering, numbers, watermark, scenery, weapon closeup texture, photorealism, glossy3D, bevels, extra symbols, extra stars, or extra badges. New final image only; leave both reference files unchanged.",
+  "referenced_image_paths": [
+    "C:/Users/Psyche/AppData/Local/Temp/codex-clipboard-96d04156-9e7a-4a19-9bdc-be47d7a000ba.png",
+    "public/images/traits/v13/brotherhood.png"
+  ],
+  "inspection": "Three stars, diagonal musket and opposing lightning bolt match supplied flag. Transparent corners, navy face and brass rim match badge family. Original generated PNG unchanged."
+}

@@ -1,0 +1,91 @@
+{
+  "version": 13,
+  "batch": "b",
+  "tool": "Built-in image_gen.imagegen",
+  "intent": "generate",
+  "calls": 4,
+  "transparent_background": true,
+  "art_direction": "Single flat 2D hex enamel trait badge: midnight petrol blue fill, muted brass rim, oversized warm ivory silhouette, thick ink contours. Fallout Shelter retro sign language with TFT-inspired small-glyph legibility.",
+  "requested_palette": {
+    "petrol": "#224653",
+    "brass": "#AE9562",
+    "ivory": "#F2E1BA"
+  },
+  "assets": [
+    {
+      "id": "goodneighbor",
+      "subject": "Tricorne hat above two broad chevrons; no face.",
+      "prompt": "Use case: stylized-concept. Asset: one finished production trait glyph for a Fallout Shelter-style autobattler, designed for TFT-like 20-pixel trait readability. A SQUARE canvas with a truly TRANSPARENT background. Exactly ONE centered flat 2D die-cut hexagonal enamel badge, point-up hexagon, filling 85% of the canvas width and height. Uniform midnight petrol blue #224653 badge fill, one slender muted brass #AE9562 rim, one large solid warm ivory #F2E1BA emblem filling about 70% of the badge. Clean thick dark ink contours; the emblem is a bold graphic silhouette with only the few major negative-space openings needed for recognition. Fallout Shelter retro painted Vault signage, polished professional atomic-age print artwork. Flat color, matte, exceptionally simple confident geometry; high contrast at tiny sizes. No writing, letters, numbers, extra symbols, tiny filigree, hairline details, fantasy ornament, background objects, realistic lighting, cast shadow, glow, bevel, gloss, reflections, volumetric metal, photo texture, 3D rendering, mascot face, decorative poster design. Preserve generous transparent clearance around the complete badge; do not crop the rim.\nSubject, Goodneighbor faction: one unmistakable broad Hancock-style TRICORNE HAT silhouette, with three bold upturned corners and a wide compact crown, placed over two compact stacked chevrons that radiate outward beneath the hat like a faction insignia. Ivory hat and two ivory chevrons, petrol negative spaces. No skull, no face, no hair, no portrait, no eyes. The hat remains the dominant large readable shape. Only the hex badge and its hat-and-chevrons emblem.",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-bc680ca3-2de0-45ee-9e81-4e8988647a12.png",
+      "png": "public/images/traits/v13/goodneighbor.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "png_bytes": 1106067,
+      "png_sha256": "583def5efed64a021f2d4737cdd28557d9ba36a1ce139f080cc1e312bc061ce9"
+    },
+    {
+      "id": "cabot",
+      "subject": "Erlenmeyer serum flask and prominent four-point psychic sparkle.",
+      "prompt": "Use case: stylized-concept. Asset: one finished production trait glyph for a Fallout Shelter-style autobattler, designed for TFT-like 20-pixel trait readability. A SQUARE canvas with a truly TRANSPARENT background. Exactly ONE centered flat 2D die-cut hexagonal enamel badge, point-up hexagon, filling 85% of the canvas width and height. Uniform midnight petrol blue #224653 badge fill, one slender muted brass #AE9562 rim, one large solid warm ivory #F2E1BA emblem filling about 70% of the badge. Clean thick dark ink contours; the emblem is a bold graphic silhouette with only the few major negative-space openings needed for recognition. Fallout Shelter retro painted Vault signage, polished professional atomic-age print artwork. Flat color, matte, exceptionally simple confident geometry; high contrast at tiny sizes. No writing, letters, numbers, extra symbols, tiny filigree, hairline details, fantasy ornament, background objects, realistic lighting, cast shadow, glow, bevel, gloss, reflections, volumetric metal, photo texture, 3D rendering, mascot face, decorative poster design. Preserve generous transparent clearance around the complete badge; do not crop the rim.\nSubject, Cabot family trait: one large unmistakable ERLENMEYER SERUM FLASK, broad triangular base, stout narrow neck and flat open lip. Warm ivory flask silhouette with one bold petrol negative-space liquid line, no measuring marks. One prominent simple FOUR-POINT PSYCHIC SPARKLE attached to the upper-right of the flask, with four broad tapered rays and generous separation from the flask neck. No extra stars, no molecules, no bubbling tiny dots, no letters, no glass reflections. The flask-and-sparkle group is the single large readable emblem.",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-b70043e2-691c-41fe-a622-78722795ada2.png",
+      "png": "public/images/traits/v13/cabot.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "png_bytes": 1053472,
+      "png_sha256": "b2dc6e9270c78d54e55fc8d96afb8eb8be466ec1f303390a77c1e99063bbac4c"
+    },
+    {
+      "id": "wastelander",
+      "subject": "Chunky gas mask with two large round eye lenses and central breathing filter.",
+      "prompt": "Use case: stylized-concept. Asset: one finished production trait glyph for a Fallout Shelter-style autobattler, designed for TFT-like 20-pixel trait readability. A SQUARE canvas with a truly TRANSPARENT background. Exactly ONE centered flat 2D die-cut hexagonal enamel badge, point-up hexagon, filling 85% of the canvas width and height. Uniform midnight petrol blue #224653 badge fill, one slender muted brass #AE9562 rim, one large solid warm ivory #F2E1BA emblem filling about 70% of the badge. Clean thick dark ink contours; the emblem is a bold graphic silhouette with only the few major negative-space openings needed for recognition. Fallout Shelter retro painted Vault signage, polished professional atomic-age print artwork. Flat color, matte, exceptionally simple confident geometry; high contrast at tiny sizes. No writing, letters, numbers, extra symbols, tiny filigree, hairline details, fantasy ornament, background objects, realistic lighting, cast shadow, glow, bevel, gloss, reflections, volumetric metal, photo texture, 3D rendering, mascot face, decorative poster design. Preserve generous transparent clearance around the complete badge; do not crop the rim.\nSubject, Wastelander trait: a chunky unmistakable FRONT-FACING WASTELAND GAS MASK emblem, warm ivory silhouette with TWO very large round petrol-blue eye-lens openings side by side, a compact broad nose bridge and a stout circular breathing-filter housing below. Only three major openings, thick connected shapes, no straps, no head, no face, no skull, no hair, no tubes or small mechanical details. The mask should read instantly at twenty pixels, like a Vault safety-sign pictogram. Two big round lenses are the dominant identifying feature.",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-ec4e1d97-d968-493b-b4b6-62c990fe501f.png",
+      "png": "public/images/traits/v13/wastelander.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "png_bytes": 1128423,
+      "png_sha256": "9b1420d24d3d30babbee0f940604d7bc7096c0179e06024124025a478f496c24"
+    },
+    {
+      "id": "vault-dweller",
+      "subject": "Eight-tooth cog Vault door with four broad spokes and large central hub; no number.",
+      "prompt": "Use case: stylized-concept. Asset: one finished production trait glyph for a Fallout Shelter-style autobattler, designed for TFT-like 20-pixel trait readability. A SQUARE canvas with a truly TRANSPARENT background. Exactly ONE centered flat 2D die-cut hexagonal enamel badge, point-up hexagon, filling 85% of the canvas width and height. Uniform midnight petrol blue #224653 badge fill, one slender muted brass #AE9562 rim, one large solid warm ivory #F2E1BA emblem filling about 70% of the badge. Clean thick dark ink contours; the emblem is a bold graphic silhouette with only the few major negative-space openings needed for recognition. Fallout Shelter retro painted Vault signage, polished professional atomic-age print artwork. Flat color, matte, exceptionally simple confident geometry; high contrast at tiny sizes. No writing, letters, numbers, extra symbols, tiny filigree, hairline details, fantasy ornament, background objects, realistic lighting, cast shadow, glow, bevel, gloss, reflections, volumetric metal, photo texture, 3D rendering, mascot face, decorative poster design. Preserve generous transparent clearance around the complete badge; do not crop the rim.\nSubject, Vault Dweller trait: one unmistakable heavy GEAR-SHAPED VAULT DOOR silhouette in warm ivory, eight broad chunky gear teeth around a circular body, a BIG SIMPLE CENTRAL ROUND HUB connected by four broad short radial spokes with petrol negative-space openings between them. A mechanical Vault door icon, not a steering wheel, not a sun or flower. Keep the central hub large and solid, without number, lettering, symbol or small bolts. The entire cog-door silhouette must read instantly at twenty pixels.",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-1ef9f347-8eb1-4625-84c8-1439ea011985.png",
+      "png": "public/images/traits/v13/vault-dweller.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "png_bytes": 961061,
+      "png_sha256": "48db9b1aea9333361a892e6b59ca341a1170584b3a194ffa322acfb40449b1c5"
+    }
+  ],
+  "processing": "Each generated original was copied unchanged into the workspace. No image editing, resizing, color alteration, alpha cleanup or compositing was applied to these PNG files. Runtime WebP optimization is handled separately by the integrating agent.",
+  "visual_audit": {
+    "inspected_all_results": true,
+    "findings": [
+      "All four subjects match their assigned traits and are centered on separate square transparent canvases.",
+      "Large ivory silhouettes, thick contours and major negative-space openings avoid hairline mechanical details.",
+      "No letters, numbers, captions, faces, tiny filigree, fantasy ornaments, reflections or 3D bevels.",
+      "Each badge has a complete hexagonal brass rim with transparent space around it.",
+      "Goodneighbor direction approved by the integrating agent before remaining assets were delivered."
+    ]
+  }
+}

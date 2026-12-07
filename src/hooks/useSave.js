@@ -51,7 +51,7 @@ function writeJSON(key, value) {
 
 // Bump this whenever the run-save shape changes, and add an explicit step in
 // migrateSave so saves written by older builds keep loading.
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 // Migrate a parsed run-save to the current schema. Returns the migrated
 // state, or null when the blob is unusable (wrong type, or written by a
@@ -78,6 +78,10 @@ export function migrateSave(state) {
   out.pool = out.pool && typeof out.pool === 'object' && !Array.isArray(out.pool) ? out.pool : null;
   out.itemInventory = Array.isArray(out.itemInventory) ? out.itemInventory : [];
   out.augments = Array.isArray(out.augments) ? out.augments : [];
+  // v2 → v3: per-card locks become one complete-shop lock. Only literal true
+  // values migrate; malformed values must not silently freeze future shops.
+  out.shopLocked = Array.isArray(out.shopLocked)
+    ? out.shopLocked.some(locked => locked === true) : out.shopLocked === true;
   return out;
 }
 

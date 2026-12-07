@@ -10,6 +10,7 @@ import { COST_COLORS, POOL_SIZES, UNIT_KEYS, XP_TO_LEVEL, CAROUSEL_ROUNDS, isCar
 import { sound, WT_SETTINGS } from './audio.js';
 import { FO4_COMPANIONS } from '../data/fo4Companions.js';
 import { logError } from '../lib/logger.js';
+import { CAMPAIGN_STEP_SECONDS, CAMPAIGN_COMBAT_SECONDS, getStarMultiplier, mitigateDamage, gainMana, getCombatTiming, createCombatClock, advanceCombatClock, beginAttackWindup, finishAttackWindup, beginCastTiming, finishCastTiming } from './combatRules.js';
 
 // ── FO4 Companion roster ─────────────────────────────────────────────
 // Used by Sole Survivor's "Survivor's Bond" passive (each adjacent FO4
@@ -214,7 +215,10 @@ export const getActiveSynergies = (board) => {
     const unit = UNIT_DATABASE[unitId];
     unit.traits.forEach(trait => { traitCounts[trait] = (traitCounts[trait] || 0) + 1; });
   });
-  return Object.entries(traitCounts).filter(([trait, count]) => count >= 2).map(([trait, count]) => ({ trait, count, ...TRAITS[trait] }));
+  return Object.entries(traitCounts).filter(([trait, count]) => {
+    const firstThreshold = Math.min(...Object.keys(TRAITS[trait].bonuses).map(Number));
+    return count >= firstThreshold;
+  }).map(([trait, count]) => ({ trait, count, ...TRAITS[trait] }));
 };
 
 // ── Ghost Player System ─────────────────────────────────────────────
@@ -335,7 +339,7 @@ export const ghostEquipItem = (ghost, itemId) => {
     const u = ghost.board[i];
     const base = UNIT_DATABASE[u?.id];
     if (!base) continue;
-    const starMult = u.stars === 3 ? 2.5 : u.stars === 2 ? 1.8 : 1;
+    const starMult = getStarMultiplier(u.stars);
     const hp = base.hp * starMult;
     if (hp > bestHp) { bestHp = hp; bestIdx = i; }
   }
@@ -359,7 +363,7 @@ export const ghostPlayerBoard = (ghost, round) => {
     if (i >= 7) return;
     const unit = UNIT_DATABASE[u.id];
     const stars = u.stars;
-    const mult = stars === 3 ? 2.5 : stars === 2 ? 1.8 : 1;
+    const mult = getStarMultiplier(stars);
     const roundScale = 1 + round * 0.05;
     const baseAtk = unit.atk * mult * roundScale;
     const attackSpeed = unit.attackSpeed ?? 1.0;
@@ -378,7 +382,7 @@ export const ghostPlayerBoard = (ghost, round) => {
     if (i >= 7) return;
     const unit = UNIT_DATABASE[u.id];
     const stars = u.stars;
-    const mult = stars === 3 ? 2.5 : stars === 2 ? 1.8 : 1;
+    const mult = getStarMultiplier(stars);
     const roundScale = 1 + round * 0.05;
     const baseAtk = unit.atk * mult * roundScale;
     const attackSpeed = unit.attackSpeed ?? 1.0;
@@ -504,7 +508,7 @@ export const generateEnemies = (round, difficultyId = DEFAULT_DIFFICULTY_ID) => 
     const starRoll = Math.random();
     const stars = round >= 12 ? (starRoll > 0.7 ? 3 : starRoll > 0.4 ? 2 : 1) :
                   round >= 5 ? (starRoll > 0.6 ? 2 : 1) : 1;
-    const mult = stars === 3 ? 2.5 : stars === 2 ? 1.8 : 1;
+    const mult = getStarMultiplier(stars);
     const roundScale = 1 + round * 0.06;
     const baseAtk = unit.atk * mult * roundScale * atkMult;
     const baseHp = unit.hp * mult * (1 + round * 0.08) * hpMult;
@@ -530,10 +534,19 @@ export const generateEnemies = (round, difficultyId = DEFAULT_DIFFICULTY_ID) => 
 };
 
 // ── spawnFloat ──────────────────────────────────────────────────────
+export function getVisibleUnitElement(uid) {
+  return [...document.querySelectorAll('[data-unit-uid]')].find(element => {
+    if (element.getAttribute('data-unit-uid') !== uid || element.closest('.arena-accessible-grid, [hidden], [aria-hidden="true"]')) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 2 && rect.height > 2 && getComputedStyle(element).visibility !== 'hidden';
+  }) || null;
+}
+
 export const spawnFloat = (damage, isCrit, targetUid, isEnemyHit = false, setFloatingNumbers) => {
   const id = `float_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
   requestAnimationFrame(() => { try {
-    const el = document.querySelector(`[data-unit-uid="${targetUid}"]`);
+    const el = getVisibleUnitElement(targetUid);
+    if (!el) return;
     let x = window.innerWidth / 2, y = window.innerHeight / 2;
     if (el) {
       const rect = el.getBoundingClientRect();
@@ -549,6 +562,11 @@ export const spawnFloat = (damage, isCrit, targetUid, isEnemyHit = false, setFlo
 };
 
 // ── triggerAbility ──────────────────────────────────────────────────
+const campaignAbilityDamage = (target, amount, type, source) => mitigateDamage(amount, {
+  type, defense: target.def || 0, armorPierce: source?.defPierce || 0,
+  energyResist: target.abilityResist || 0, damageReduction: target.damageResist || 0,
+});
+
 export const triggerAbility = (unit, allies, enemies, logs, abilityMult, abilityUnits) => {
   const starMult = unit.stars;
   // For targeted abilities, filter out untargetable units (Deacon stealth)
@@ -655,6 +673,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       for (let ri = 0; ri < reviveCount; ri++) {
         const reviveTarget = deadAllies[ri];
         reviveTarget.currentHp = Math.max(1, Math.floor(reviveTarget.maxHp * revivePct));
+        interruptCampaignCast(reviveTarget);
         if (unit.stars >= 3) reviveTarget.mana = reviveTarget.manaMax;
         logs.unshift(`[PSI] ${unit.name} recalls ${reviveTarget.name}! Revived with ${Math.round(reviveTarget.currentHp)} HP${unit.stars >= 3 ? ' + full AP!' : '!'}`);
       }
@@ -685,7 +704,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       const laserDmg = 150 * starMult * abilityMult;
       aliveEnemies.forEach(e => {
         const dmg = laserDmg * (0.85 + Math.random() * 0.3);
-        e.currentHp -= applyShroudMultiplier(e, dmg, true);
+        e.currentHp -= applyShroudMultiplier(e, campaignAbilityDamage(e, dmg, 'energy', unit), true);
       });
       logs.unshift(`[ZAP] ${unit.name}: AD VICTORIAM! Laser blast hits ${aliveEnemies.length} enemies for ~${Math.round(laserDmg)} each!`);
       abilityUnits.push(unit.uid);
@@ -700,7 +719,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       aliveEnemies.sort((a, b) => b.atk - a.atk);
       const prey = aliveEnemies[0];
       const strikeDmg = unit.atk * 3 * abilityMult;
-      prey.currentHp -= strikeDmg;
+      prey.currentHp -= campaignAbilityDamage(prey, strikeDmg, 'true', unit);
       logs.unshift(`[CLAW] ${unit.name} SAVAGE STRIKE on ${prey.name}! ${Math.round(strikeDmg)} true damage!`);
       abilityUnits.push(unit.uid);
       try { sound.abilityAoe?.(); } catch(_) { sound.ability(); }
@@ -744,7 +763,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       if (aliveEnemies.length === 0) return false;
       const radDmg = 100 * starMult * abilityMult;
       aliveEnemies.forEach(e => {
-        e.currentHp -= applyShroudMultiplier(e, radDmg * (0.85 + Math.random() * 0.3), true);
+        e.currentHp -= applyShroudMultiplier(e, campaignAbilityDamage(e, radDmg * (0.85 + Math.random() * 0.3), 'energy', unit), true);
       });
       logs.unshift(`[RAD] ${unit.name}'s Ghoulish Fury! ${Math.round(radDmg)} radiation damage to ${aliveEnemies.length} enemies!`);
       abilityUnits.push(unit.uid);
@@ -760,7 +779,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       aliveEnemies.sort((a, b) => a.currentHp - b.currentHp);
       const executeTarget = aliveEnemies[0];
       const execDmg = unit.atk * 4 * abilityMult;
-      executeTarget.currentHp -= execDmg;
+      executeTarget.currentHp -= campaignAbilityDamage(executeTarget, execDmg, 'physical', unit);
       logs.unshift(`[AIM] ${unit.name} HEADSHOT on ${executeTarget.name}! ${Math.round(execDmg)} damage!`);
       abilityUnits.push(unit.uid);
       try { sound.abilityAoe?.(); } catch(_) { sound.ability(); }
@@ -797,7 +816,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
           // 3★ Passive: Medical Marvels — healed allies gain +15% attack speed for 3s (6 ticks)
           if (unit.stars >= 3) {
             ally._preCurieAttackSpeed = ally.attackSpeed;
-            ally.attackSpeed = ally.attackSpeed / 1.15;
+            ally.attackSpeed = ally.attackSpeed * 1.15;
             ally._curieAsBuff = 6;
           }
           healed++;
@@ -923,7 +942,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       if (aliveEnemies.length === 0) return false;
       const target = aliveEnemies.sort((a, b) => b.currentHp - a.currentHp)[0];
       const dmg = unit.atk * 3 * starMult * abilityMult;
-      target.currentHp -= applyShroudMultiplier(target, dmg, false);
+      target.currentHp -= applyShroudMultiplier(target, campaignAbilityDamage(target, dmg, 'energy', unit), false);
       logs.unshift(`[ATK] ${unit.name}'s Laser Musket Volley blasts ${target.name} for ${Math.round(dmg)}!`);
       abilityUnits.push(unit.uid);
       try { sound.abilityShot?.(); } catch(_) { sound.ability(); }
@@ -1143,7 +1162,7 @@ export const triggerAbility = (unit, allies, enemies, logs, abilityMult, ability
       if (aliveEnemies.length === 0) return false;
       const target = aliveEnemies.sort((a, b) => a.currentHp - b.currentHp)[0];
       const dmg = unit.atk * 5 * starMult * abilityMult;
-      target.currentHp -= applyShroudMultiplier(target, dmg, false);
+      target.currentHp -= applyShroudMultiplier(target, campaignAbilityDamage(target, dmg, 'true', unit), false);
       logs.unshift(`[INST] ${unit.name}'s Coordinated Strike executes ${target.name} for ${Math.round(dmg)}!`);
       abilityUnits.push(unit.uid);
       try { sound.abilityShot?.(); } catch(_) { sound.ability(); }
@@ -1175,6 +1194,45 @@ export const sanitizeCombatUnit = (u) => {
   u.attackSpeed = as > 0 ? as : 1;
   return u;
 };
+
+// Campaign adapter for the same second-based clock used by the lab. Existing
+// attackCooldown remains a display/compatibility field; saves do not store clocks.
+export function advanceCampaignAttack(unit, time, speedMultiplier = 1) {
+  unit._combatTiming ||= getCombatTiming({ ...UNIT_DATABASE[unit.id], ...unit, attackRange: unit._effectiveAttackRange || UNIT_DATABASE[unit.id]?.attackRange });
+  unit._combatClock ||= createCombatClock();
+  unit._combatClock = advanceCombatClock(unit._combatClock, time, unit.attackSpeed * speedMultiplier, unit.stunDuration > 0);
+  if (unit._combatRecovering && time + 1e-9 >= unit._combatClock.castUntil) {
+    unit._combatClock = finishCastTiming(unit._combatClock, time);
+    unit._combatRecovering = false;
+  }
+  const clock = unit._combatClock;
+  if (unit.stunDuration > 0 || time + 1e-9 < clock.recoveryUntil || time + 1e-9 < clock.castUntil) return false;
+  if (clock.windupUntil === null) {
+    unit._combatClock = beginAttackWindup(clock, time, unit._combatTiming);
+    unit.attackCooldown = Math.max(0, 1 - unit._combatClock.attackProgress) * 10;
+    return false;
+  }
+  const swing = finishAttackWindup(clock, time);
+  unit._combatClock = swing.clock;
+  unit.attackCooldown = Math.max(0, 1 - swing.clock.attackProgress) * 10;
+  return swing.ready;
+}
+
+export function lockCampaignCast(unit, time) {
+  unit._combatTiming ||= getCombatTiming({ ...UNIT_DATABASE[unit.id], ...unit });
+  unit._combatClock = beginCastTiming(unit._combatClock || createCombatClock(time), time, unit._combatTiming);
+  unit._combatRecovering = true;
+}
+
+export function interruptCampaignCast(unit, time = unit._combatClock?.lastUpdate || 0) {
+  unit._combatTiming ||= getCombatTiming({ ...UNIT_DATABASE[unit.id], ...unit });
+  unit._pendingCast = null;
+  unit._combatRecovering = false;
+  unit._combatClock = {
+    ...finishCastTiming(unit._combatClock || createCombatClock(time), time),
+    castUntil: time, manaLockedUntil: time, recoveryUntil: time + unit._combatTiming.recovery,
+  };
+}
 
 // ── runCombat ───────────────────────────────────────────────────────
 export const runCombat = (playerUnits, enemyUnits, callbacks) => {
@@ -1214,6 +1272,8 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     setCarouselActive,
   } = callbacks;
 
+  if (callbacks.signal?.aborted) return { stop() {} };
+
   if (combatRef.current) {
     clearInterval(combatRef.current);
     combatRef.current = null;
@@ -1230,6 +1290,13 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
 
   pUnits.forEach(sanitizeCombatUnit);
   enemyUnits.forEach(u => { if (u) sanitizeCombatUnit(u); });
+  [...pUnits, ...enemyUnits.filter(Boolean)].forEach(unit => {
+    unit._combatClock = createCombatClock();
+    unit._combatTiming = getCombatTiming({ ...UNIT_DATABASE[unit.id], ...unit, attackRange: unit._effectiveAttackRange || UNIT_DATABASE[unit.id]?.attackRange });
+    unit._combatRecovering = false;
+    unit._pendingCast = null;
+    unit._castCount = 0;
+  });
 
   // ── Sole Survivor: combat-start bookkeeping ───────────────────────
   // (a) Merge the player's persistent per-round scaling bonus into the
@@ -1267,9 +1334,41 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
   // Timer-based animation tracking — animations persist for their full CSS duration
   const ANIM_DURATIONS = { attacking: 450, hit: 450, ability: 550, dying: 600 };
   const animTimers = { attacking: {}, hit: {}, dying: {}, ability: {} };
+  const lifecycleTimers = new Set();
+  let combatInterval = null;
+  let stopped = false;
+  const maxTicks = Math.round(CAMPAIGN_COMBAT_SECONDS / CAMPAIGN_STEP_SECONDS);
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (combatInterval !== null) clearInterval(combatInterval);
+    if (combatRef.current === combatInterval) combatRef.current = null;
+    for (const timer of lifecycleTimers) clearTimeout(timer);
+    lifecycleTimers.clear();
+    Object.values(animTimers).forEach(group => Object.values(group).forEach(clearTimeout));
+    callbacks.signal?.removeEventListener('abort', stop);
+  };
+  callbacks.signal?.addEventListener('abort', stop, { once: true });
+  const scheduleLifecycle = (action, delay) => {
+    let remaining = delay;
+    let previous = Date.now();
+    let handle;
+    const advance = () => {
+      lifecycleTimers.delete(handle);
+      if (stopped || callbacks.signal?.aborted) return;
+      const now = Date.now();
+      if (!callbacks.isPaused?.()) remaining -= now - previous;
+      previous = now;
+      if (remaining <= 0) { action(); return; }
+      handle = setTimeout(advance, Math.min(100, remaining)); lifecycleTimers.add(handle);
+    };
+    handle = setTimeout(advance, Math.min(100, delay)); lifecycleTimers.add(handle);
+  };
   const scheduleAnim = (type, uid) => {
+    if (stopped) return;
     if (animTimers[type][uid]) clearTimeout(animTimers[type][uid]);
     animTimers[type][uid] = setTimeout(() => {
+      if (stopped) return;
       delete animTimers[type][uid];
       setAnimations({
         attacking: Object.keys(animTimers.attacking),
@@ -1280,6 +1379,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     }, ANIM_DURATIONS[type]);
   };
   const flushAnimState = () => {
+    if (stopped) return;
     setAnimations({
       attacking: Object.keys(animTimers.attacking),
       hit: Object.keys(animTimers.hit),
@@ -1291,7 +1391,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
   let lastLogSnap = '';
 
   const getRect = (uid) => {
-    const el = document.querySelector(`[data-unit-uid="${uid}"]`);
+    const el = getVisibleUnitElement(uid);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, el };
@@ -1321,7 +1421,28 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     setTimeout(() => el.remove(), 2500);
   };
 
+  // Read the existing combat range lock for presentation only. Never alter the
+  // targeting range, damage or shared attack clock while choosing sound/VFX.
+  const visualAttackMode = unit => {
+    if (!unit) return undefined;
+    if (['melee', 'ranged'].includes(unit._effectiveRange)) return unit._effectiveRange;
+    const definition = UNIT_DATABASE[unit.id];
+    const declared = unit.range ?? definition?.range;
+    if (declared === 'dual') return resolveDualRange({ ...definition, ...unit }, unit.position).range;
+    if (['melee', 'ranged'].includes(declared)) return declared;
+    const range = unit._effectiveAttackRange ?? (Number.isFinite(declared) ? declared : unit.attackRange ?? definition?.attackRange);
+    return Number.isFinite(range) ? range <= 1 ? 'melee' : 'ranged' : undefined;
+  };
   const spawnVFX = (type, opts, rectMap = {}) => {
+    if (stopped) return;
+    const sourceUid = opts.fromUid || opts.attackerUid || opts.sourceUid;
+    const source = sourceUid ? pUnits.find(unit => unit.uid === sourceUid) || eUnits.find(unit => unit.uid === sourceUid) : null;
+    const attackMode = visualAttackMode(source) || opts.attackMode;
+    const attackRange = source?._effectiveAttackRange ?? source?.attackRange ?? (Number.isFinite(source?.range) ? source.range : UNIT_DATABASE[source?.id]?.attackRange) ?? opts.attackRange;
+    opts = { ...opts, attackMode, attackRange: attackMode === 'melee' ? 1 : attackRange,
+      weaponType: source ? getWeaponType(source.id, attackMode) : opts.weaponType };
+    callbacks.onVisualEvent?.({ type, ...opts, time: tick * CAMPAIGN_STEP_SECONDS });
+    if (callbacks.is3D?.()) return;
     const getR = (uid) => rectMap[uid] || getRect(uid);
     requestAnimationFrame(() => { try {
       if (type === 'lunge') {
@@ -1372,7 +1493,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         const to = getR(toUid);
         if (!from || !to) return;
         const dist = Math.hypot(to.x - from.x, to.y - from.y);
-        const weaponType = getWeaponType(unitId);
+        const weaponType = opts.weaponType || getWeaponType(unitId, opts.attackMode);
         const wColors = WEAPON_COLORS[weaponType] || WEAPON_COLORS.ballistic;
         let color = wColors.primary, size = 8, travelMs = 180, glintBefore = 0, trail = false;
         if (unitId === 'preston') { color = '#4CAF50'; size = 10; travelMs = 280; }
@@ -1758,7 +1879,9 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
   // through the normal end-of-combat path (tick cap) so rewards still flow.
   let tickErrors = 0;
 
-  const combatInterval = setInterval(() => {
+  combatInterval = setInterval(() => {
+    if (stopped || callbacks.signal?.aborted) { stop(); return; }
+    if (callbacks.isPaused?.()) return;
     tick++;
     setCombatTick?.(tick);
     try {
@@ -1770,8 +1893,9 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     const rectMap = {};
     document.querySelectorAll('[data-unit-uid]').forEach((el) => {
       const uid = el.getAttribute('data-unit-uid');
-      if (!uid) return;
+      if (!uid || el.closest('.arena-accessible-grid, [hidden], [aria-hidden="true"]')) return;
       const box = el.getBoundingClientRect();
+      if (box.width <= 2 || box.height <= 2) return;
       rectMap[uid] = { x: box.left + box.width / 2, y: box.top + box.height / 2, el };
     });
 
@@ -1882,7 +2006,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     pUnits.forEach(u => {
       if (u.id === 'cait' && u.stars >= 3 && u.currentHp > 0) {
         const lowHp = u.currentHp / u.maxHp < 0.3;
-        u.attackSpeed = lowHp ? (UNIT_DATABASE.cait.attackSpeed * 0.5) : UNIT_DATABASE.cait.attackSpeed;
+        u.attackSpeed = lowHp ? (UNIT_DATABASE.cait.attackSpeed * 2) : UNIT_DATABASE.cait.attackSpeed;
       }
       // Scrap Armor expiry
       if (u.scrapArmorDuration > 0) { u.scrapArmorDuration--; if (u.scrapArmorDuration <= 0 && u.scrapArmorDef) { u.def = Math.max(0, u.def - u.scrapArmorDef); u.scrapArmorDef = 0; } }
@@ -2015,95 +2139,112 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       if ((p._frozenDuration || 0) > 0) p._frozenDuration--;
     });
 
-    // Tick down attack cooldowns — stunned units do NOT tick
-    pUnits.forEach(unit => {
-      if (unit.currentHp > 0 && unit.stunDuration <= 0) {
-        unit.attackCooldown = Math.max(0, (unit.attackCooldown || 0) - asMult);
-      }
-    });
-    eUnits.forEach(unit => {
-      if (unit.currentHp > 0 && unit.stunDuration <= 0) {
-        unit.attackCooldown = Math.max(0, (unit.attackCooldown || 0) - 1);
-      }
-    });
-
-    // Player units that are ready attack (cooldown reached 0)
-    pUnits.forEach(unit => {
-      if (unit.currentHp <= 0 || unit.stunDuration > 0) return;
-      if ((unit.attackCooldown || 0) > 0) return;
-      const aliveEnemies = eUnits.filter(e => e.currentHp > 0 && (e.deaconUntargetable || 0) <= 0);
-      if (aliveEnemies.length === 0) return;
-
-      unit.attackCooldown = (unit.attackSpeed ?? 1) * 10;
-
-      // Generate AP on attack (only when this unit attacks)
-      unit.mana = Math.min(unit.manaMax, (unit.mana || 0) + (unit.apGain || 0) * asMult);
-
-      // Check if ability should trigger (at full AP — active abilities only)
-      let abilityTarget = null;
-      let pAbilityTriggered = false;
-      if (unit.manaMax > 0 && unit.mana >= unit.manaMax && !unit.abilityUsed && !unit.suppressed) {
-        if (unit.id === 'dima') abilityTarget = pUnits.filter(a=>a.currentHp<=0).sort((a,b)=>a.position-b.position)[0];
-        pAbilityTriggered = triggerAbility(unit, pUnits, eUnits, logs, abilityMult, abilityUnits);
-        if (pAbilityTriggered) {
-          if (['sturges','curie'].includes(unit.id)) abilityTarget = pUnits.filter(a=>a.currentHp>0&&a.currentHp<a.maxHp).sort((a,b)=>(a.currentHp/a.maxHp)-(b.currentHp/b.maxHp))[0];
-          // VFX targeting buckets — keep in sync with the case handlers in triggerAbility.
-          // Removed: marcy, codsworth, liberty, wiseman (no longer in roster).
-          else if (['dogmeat','robot-dog','nick','deathclaw','magnolia','jack-cabot','tom','sarah-lyon','zeek','virgil'].includes(unit.id)) abilityTarget = eUnits.filter(e=>e.currentHp>0).sort((a,b)=>b.atk-a.atk)[0];
-          else if (['danse','moira','hancock','maxson','kellogg','fahrenheit','glory','mother-isolde','madison-li','shaun'].includes(unit.id)) abilityTarget = eUnits.filter(e=>e.currentHp>0)[0];
-          else if (unit.id === 'piper') abilityTarget = eUnits.filter(e=>e.currentHp>0).sort((a,b)=>b.def-a.def)[0];
-          else if (['maccready','x6-88'].includes(unit.id)) abilityTarget = eUnits.filter(e=>e.currentHp>0).sort((a,b)=>a.currentHp-b.currentHp)[0];
-          else if (['ronnie','pickman'].includes(unit.id)) abilityTarget = eUnits.filter(e=>e.currentHp>0).sort((a,b)=>b.currentHp-a.currentHp)[0];
-          else if (['cade','irma','ingram','silver-shroud'].includes(unit.id)) abilityTarget = pUnits.filter(a=>a.currentHp>0&&a.currentHp<a.maxHp).sort((a,b)=>(a.currentHp/a.maxHp)-(b.currentHp/b.maxHp))[0];
-          else if (['strong','preston','cait','deacon','desdemona','cross','sole-survivor'].includes(unit.id)) abilityTarget = { uid: unit.uid };
-          if (abilityTarget) {
-            spawnVFX('ability', { unitId: unit.id, fromUid: unit.uid, toUid: abilityTarget.uid }, rectMap);
-            // Heal VFX for sturges (single target) and curie (all allies)
-            if (unit.id === 'sturges') {
-              spawnVFX('heal', { targetUid: abilityTarget.uid }, rectMap);
-            } else if (unit.id === 'curie') {
-              pUnits.filter(a => a.currentHp > 0).forEach(a => spawnVFX('heal', { targetUid: a.uid }, rectMap));
-            }
+    const combatTime = tick * CAMPAIGN_STEP_SECONDS;
+    const resolvedThisTick = new Set();
+    const resolveCast = (unit, isEnemy) => {
+      const allies = isEnemy ? eUnits : pUnits;
+      const foes = isEnemy ? pUnits : eUnits;
+      let abilityTarget = unit.id === 'dima' ? allies.filter(ally => ally.currentHp <= 0).sort((a, b) => a.position - b.position)[0] : null;
+      const castMultiplier = (isEnemy ? 1 : abilityMult) * (1 + (unit.itemAbilityPower || 0));
+      const triggered = triggerAbility(unit, allies, foes, logs, castMultiplier, abilityUnits);
+      if (triggered) {
+        unit._castCount = (unit._castCount || 0) + 1;
+        unit._lastCastTime = combatTime;
+        resolvedThisTick.add(unit.uid);
+        if (['sturges','curie'].includes(unit.id)) abilityTarget = allies.filter(a=>a.currentHp>0&&a.currentHp<a.maxHp).sort((a,b)=>(a.currentHp/a.maxHp)-(b.currentHp/b.maxHp))[0];
+        // VFX targeting buckets — keep in sync with the case handlers in triggerAbility.
+        // Removed: marcy, codsworth, liberty, wiseman (no longer in roster).
+        else if (['dogmeat','robot-dog','nick','deathclaw','magnolia','jack-cabot','tom','sarah-lyon','zeek','virgil'].includes(unit.id)) abilityTarget = foes.filter(e=>e.currentHp>0).sort((a,b)=>b.atk-a.atk)[0];
+        else if (['danse','moira','hancock','maxson','kellogg','fahrenheit','glory','mother-isolde','madison-li','shaun'].includes(unit.id)) abilityTarget = foes.filter(e=>e.currentHp>0)[0];
+        else if (unit.id === 'piper') abilityTarget = foes.filter(e=>e.currentHp>0).sort((a,b)=>b.def-a.def)[0];
+        else if (['maccready','x6-88'].includes(unit.id)) abilityTarget = foes.filter(e=>e.currentHp>0).sort((a,b)=>a.currentHp-b.currentHp)[0];
+        else if (['ronnie','pickman'].includes(unit.id)) abilityTarget = foes.filter(e=>e.currentHp>0).sort((a,b)=>b.currentHp-a.currentHp)[0];
+        else if (['cade','irma','ingram','silver-shroud'].includes(unit.id)) abilityTarget = allies.filter(a=>a.currentHp>0&&a.currentHp<a.maxHp).sort((a,b)=>(a.currentHp/a.maxHp)-(b.currentHp/b.maxHp))[0];
+        else if (['strong','preston','cait','deacon','desdemona','cross','sole-survivor'].includes(unit.id)) abilityTarget = { uid: unit.uid };
+        if (abilityTarget) {
+          spawnVFX('ability', { unitId: unit.id, fromUid: unit.uid, toUid: abilityTarget.uid }, rectMap);
+          // Heal VFX for sturges (single target) and curie (all allies)
+          if (unit.id === 'sturges') {
+            spawnVFX('heal', { targetUid: abilityTarget.uid }, rectMap);
+          } else if (unit.id === 'curie') {
+            allies.filter(a => a.currentHp > 0).forEach(a => spawnVFX('heal', { targetUid: a.uid }, rectMap));
           }
-          unit.mana = 0;
-          unit.abilityUsed = true;
-          // Item: Jet Injector — heal 15% max HP on ability cast
-          if (unit.itemAbilityHeal > 0) {
-            const healAmt = unit.maxHp * unit.itemAbilityHeal;
-            unit.currentHp = Math.min(unit.maxHp, unit.currentHp + healAmt);
-            logs.unshift(`[JET] Jet Injector: ${unit.name} heals ${Math.round(healAmt)}!`);
-          }
-          // Item: Nuka Grenade — ability deals 25% bonus AoE splash
-          if (unit.itemAbilitySplash > 0) {
-            const splashDmg = unit.atk * unit.itemAbilitySplash;
-            eUnits.filter(e => e.currentHp > 0).forEach(e => { e.currentHp -= splashDmg; });
-            logs.unshift(`[BOOM] Nuka Grenade splash: ${Math.round(splashDmg)} to all enemies!`);
-          }
-          // Item: Nuka-Nuke — burn on ability
-          if (unit.itemBurnOnAbility > 0) {
-            const burnPerTick = unit.itemBurnOnAbility / 6;
-            eUnits.filter(e => e.currentHp > 0).forEach(e => { e.burnDmg = (e.burnDmg || 0) + burnPerTick; e.burnTicks = Math.max(e.burnTicks || 0, 6); });
-            logs.unshift(`[RAD] Nuka-Nuke burns all enemies for ${Math.round(unit.itemBurnOnAbility)}!`);
-          }
-          // Item: Quantum Scope — crit on ability (applies to next attack)
-          if (unit.itemCritOnAbility > 0) {
-            unit._abilityCritReady = true;
-          }
-          // Item: Phantom Device — invisible after ability
-          if (unit.itemInvisOnAbility > 0) {
-            unit._invisibleTimer = Math.max(unit._invisibleTimer || 0, unit.itemInvisOnAbility);
-            logs.unshift(`[VOID] ${unit.name} vanishes after ability!`);
-          }
-          // Item: Combat Medic Kit — heal lowest ally on ability
-          if (unit.itemHealAllyOnAbility > 0) {
-            const lowestAlly = pUnits.filter(a => a.currentHp > 0 && a.uid !== unit.uid).sort((a, b) => (a.currentHp / a.maxHp) - (b.currentHp / b.maxHp))[0];
-            if (lowestAlly) {
-              lowestAlly.currentHp = Math.min(lowestAlly.maxHp, lowestAlly.currentHp + unit.itemHealAllyOnAbility);
-              logs.unshift(`[MED] Combat Medic: ${lowestAlly.name} heals ${unit.itemHealAllyOnAbility}!`);
-            }
+        }
+        // Item: Jet Injector — heal 15% max HP on ability cast
+        if (unit.itemAbilityHeal > 0) {
+          const healAmt = unit.maxHp * unit.itemAbilityHeal;
+          unit.currentHp = Math.min(unit.maxHp, unit.currentHp + healAmt);
+          logs.unshift(`[JET] Jet Injector: ${unit.name} heals ${Math.round(healAmt)}!`);
+        }
+        // Item: Nuka Grenade — ability deals 25% bonus AoE splash
+        if (unit.itemAbilitySplash > 0) {
+          const splashDmg = unit.atk * unit.itemAbilitySplash;
+          foes.filter(e => e.currentHp > 0).forEach(e => { e.currentHp -= splashDmg; });
+          logs.unshift(`[BOOM] Nuka Grenade splash: ${Math.round(splashDmg)} to all enemies!`);
+        }
+        // Item: Nuka-Nuke — burn on ability
+        if (unit.itemBurnOnAbility > 0) {
+          const burnPerTick = unit.itemBurnOnAbility / 6;
+          foes.filter(e => e.currentHp > 0).forEach(e => { e.burnDmg = (e.burnDmg || 0) + burnPerTick; e.burnTicks = Math.max(e.burnTicks || 0, 6); });
+          logs.unshift(`[RAD] Nuka-Nuke burns all enemies for ${Math.round(unit.itemBurnOnAbility)}!`);
+        }
+        // Item: Quantum Scope — crit on ability (applies to next attack)
+        if (unit.itemCritOnAbility > 0) {
+          unit._abilityCritReady = true;
+        }
+        // Item: Phantom Device — invisible after ability
+        if (unit.itemInvisOnAbility > 0) {
+          unit._invisibleTimer = Math.max(unit._invisibleTimer || 0, unit.itemInvisOnAbility);
+          logs.unshift(`[VOID] ${unit.name} vanishes after ability!`);
+        }
+        // Item: Combat Medic Kit — heal lowest ally on ability
+        if (unit.itemHealAllyOnAbility > 0) {
+          const lowestAlly = allies.filter(a => a.currentHp > 0 && a.uid !== unit.uid).sort((a, b) => (a.currentHp / a.maxHp) - (b.currentHp / b.maxHp))[0];
+          if (lowestAlly) {
+            lowestAlly.currentHp = Math.min(lowestAlly.maxHp, lowestAlly.currentHp + unit.itemHealAllyOnAbility);
+            logs.unshift(`[MED] Combat Medic: ${lowestAlly.name} heals ${unit.itemHealAllyOnAbility}!`);
           }
         }
       }
+    };
+    // Plain pending state is local to these combat clones: no wall-clock timers,
+    // save changes, or extra mana grant. Effects and item/VFX hooks run on resolve.
+    const updateCasting = (unit, isEnemy) => {
+      unit._combatClock ||= createCombatClock(combatTime);
+      unit._combatTiming ||= getCombatTiming({ ...UNIT_DATABASE[unit.id], ...unit });
+      if (unit._pendingCast) {
+        if (unit.currentHp <= 0 || unit.stunDuration > 0) {
+          logs.unshift(`[CAST] ${unit.name}'s cast interrupted (${unit.currentHp <= 0 ? 'defeated' : 'stunned'}).`);
+          interruptCampaignCast(unit, combatTime);
+          return;
+        }
+        if (combatTime + 1e-9 >= unit._pendingCast.resolveAt) {
+          unit._pendingCast = null;
+          resolveCast(unit, isEnemy);
+          unit._combatClock = finishCastTiming(unit._combatClock, combatTime);
+          unit._combatRecovering = false;
+        }
+        return;
+      }
+      if (unit.currentHp <= 0 || unit.stunDuration > 0 || unit.suppressed || unit.manaMax <= 0
+        || unit.mana < unit.manaMax || unit._combatClock.windupUntil !== null
+        || combatTime + 1e-9 < unit._combatClock.recoveryUntil) return;
+      lockCampaignCast(unit, combatTime);
+      unit._pendingCast = { startedAt: combatTime, resolveAt: unit._combatClock.castUntil };
+      unit.mana = 0;
+    };
+    pUnits.forEach(unit => updateCasting(unit, false));
+    eUnits.forEach(unit => updateCasting(unit, true));
+    // Shared clocks include windup, continuous attack progress and cast recovery.
+    pUnits.forEach(unit => {
+      if (unit.currentHp <= 0 || !advanceCampaignAttack(unit, combatTime, asMult)) return;
+      const aliveEnemies = eUnits.filter(e => e.currentHp > 0 && (e.deaconUntargetable || 0) <= 0);
+      if (aliveEnemies.length === 0) return;
+
+      // Generate AP on attack (only when this unit attacks)
+      unit.mana = gainMana(unit.mana, unit.manaMax, (unit.apGain || 0) * asMult, { kind: 'attack', time: combatTime, lockedUntil: unit._combatClock.manaLockedUntil });
+
+      const pAbilityTriggered = resolvedThisTick.has(unit.uid);
 
       // Proximity targeting: attack nearest enemy by grid distance
       aliveEnemies.sort((a, b) => gridDist(unit.position, a.position, true) - gridDist(unit.position, b.position, true) || a.position - b.position);
@@ -2155,8 +2296,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       if (target.marked) damage *= 1.2;
 
       // Item: DEF pierce (Gauss Rifle)
-      const effectiveDef = unit.defPierce ? (target.def || 0) * (1 - unit.defPierce) : (target.def || 0);
-      damage = Math.max(1, damage - effectiveDef * 0.5);
+      damage = mitigateDamage(damage, { type: 'physical', defense: target.def || 0, armorPierce: unit.defPierce || 0, damageReduction: target.damageResist || 0 });
       // Item: ability power bonus on ability attacks
       if (unit.itemAbilityPower > 0 && pAbilityTriggered) damage *= (1 + unit.itemAbilityPower);
       // Item: Combat Rifle triple hit
@@ -2174,7 +2314,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       damage = applyShroudMultiplier(target, damage, false);
       target.currentHp -= damage;
       // Enemy target gains AP when hit (apOnHit)
-      target.mana = Math.min(target.manaMax, (target.mana || 0) + (target.apOnHit || 0));
+      target.mana = gainMana(target.mana, target.manaMax, target.apOnHit || 0, { kind: 'hit', time: combatTime, lockedUntil: target._combatClock?.manaLockedUntil || 0 });
       damageStats[unit.uid] = (damageStats[unit.uid] || 0) + damage;
       if (!damageStats[unit.uid + '_name']) damageStats[unit.uid + '_name'] = unit.name;
 
@@ -2190,7 +2330,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
           cleaveDmg = applyShroudMultiplier(ct, cleaveDmg, true);
           ct.currentHp -= cleaveDmg;
           damageStats[unit.uid] = (damageStats[unit.uid] || 0) + cleaveDmg;
-          spawnVFX('impact', { targetUid: ct.uid, isCrit: false, unitId: unit.id }, rectMap);
+          spawnVFX('impact', { attackerUid: unit.uid, targetUid: ct.uid, isCrit: false, unitId: unit.id }, rectMap);
           spawnFloat(cleaveDmg, false, ct.uid, false, setFloatingNumbers);
           hitUnits.push(ct.uid);
           if (ct.currentHp <= 0) dyingUnits.push(ct.uid);
@@ -2206,9 +2346,9 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       const pIsMelee = isMeleeUnit(unit.id);
       spawnVFX('lunge', { attackerUid: unit.uid, targetUid: target.uid, unitId: unit.id, isAbilityAttack: pAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       if (!pIsMelee) spawnVFX('projectile', { fromUid: unit.uid, toUid: target.uid, unitId: unit.id, cost: UNIT_DATABASE[unit.id]?.cost }, rectMap);
-      spawnVFX('impact', { targetUid: target.uid, isCrit, unitId: unit.id, isAbilityAttack: pAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
+      spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, isCrit, unitId: unit.id, isAbilityAttack: pAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       spawnFloat(damage, isCrit, target.uid, false, setFloatingNumbers);
-      { const wType = getWeaponType(unit.id);
+      { const wType = getWeaponType(unit.id, visualAttackMode(unit));
         if (isCrit) { screenShake(4); try { if (sound.criticalHit) sound.criticalHit(); else sound.crit(); } catch(_) { sound.crit(); } }
         else if (wType === 'ballistic') { try { sound.gunshot?.(); } catch(_) {} if (!sound.gunshot) sound.hit(); }
         else if (wType === 'energy') { try { sound.laserZap?.(); } catch(_) {} if (!sound.laserZap) sound.hit(); }
@@ -2239,7 +2379,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       // Item: Ballistic Weave — reflect damage to attacker (handled on enemy side)
 
       if (target.currentHp <= 0) {
-        spawnVFX('death', { targetUid: target.uid, isPlayer: false, side: 'right', killerWeaponType: getWeaponType(unit.id) }, rectMap);
+        spawnVFX('death', { attackerUid: unit.uid, targetUid: target.uid, isPlayer: false, side: 'right', killerWeaponType: getWeaponType(unit.id, visualAttackMode(unit)) }, rectMap);
         spawnKillNotify(unit.name, target.name);
         try { sound.killConfirm?.(); } catch(_) {}
         sound.death();
@@ -2311,39 +2451,13 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
 
     // Enemy units that are ready attack
     eUnits.forEach(unit => {
-      if (unit.currentHp <= 0 || unit.stunDuration > 0) return;
-      if ((unit.attackCooldown || 0) > 0) return;
+      if (unit.currentHp <= 0 || !advanceCampaignAttack(unit, combatTime)) return;
       const alivePlayers = pUnits.filter(p => p.currentHp > 0 && (p.deaconUntargetable || 0) <= 0);
       if (alivePlayers.length === 0) return;
 
-      unit.attackCooldown = (unit.attackSpeed ?? 1) * 10;
+      unit.mana = gainMana(unit.mana, unit.manaMax, unit.apGain || 0, { kind: 'attack', time: combatTime, lockedUntil: unit._combatClock.manaLockedUntil });
 
-      unit.mana = Math.min(unit.manaMax, (unit.mana || 0) + (unit.apGain || 0));
-
-      let eAbilityTarget = null;
-      let eAbilityTriggered = false;
-      if (unit.manaMax > 0 && unit.mana >= unit.manaMax && !unit.abilityUsed && !unit.suppressed) {
-        if (unit.id === 'dima') eAbilityTarget = eUnits.filter(a=>a.currentHp<=0).sort((a,b)=>a.position-b.position)[0];
-        eAbilityTriggered = triggerAbility(unit, eUnits, pUnits, logs, 1, abilityUnits);
-        if (eAbilityTriggered) {
-          if (['sturges','curie','cade','irma','ingram','silver-shroud'].includes(unit.id)) eAbilityTarget = eUnits.filter(a=>a.currentHp>0&&a.currentHp<a.maxHp).sort((a,b)=>(a.currentHp/a.maxHp)-(b.currentHp/b.maxHp))[0];
-          else if (['dogmeat','robot-dog','nick','deathclaw','magnolia','jack-cabot','tom','sarah-lyon','zeek','virgil'].includes(unit.id)) eAbilityTarget = pUnits.filter(p=>p.currentHp>0).sort((a,b)=>b.atk-a.atk)[0];
-          else if (['danse','moira','hancock','maxson','kellogg','fahrenheit','glory','mother-isolde','madison-li','shaun'].includes(unit.id)) eAbilityTarget = pUnits.filter(p=>p.currentHp>0)[0];
-          else if (unit.id === 'piper') eAbilityTarget = pUnits.filter(p=>p.currentHp>0).sort((a,b)=>b.def-a.def)[0];
-          else if (['maccready','x6-88'].includes(unit.id)) eAbilityTarget = pUnits.filter(p=>p.currentHp>0).sort((a,b)=>a.currentHp-b.currentHp)[0];
-          else if (['ronnie','pickman'].includes(unit.id)) eAbilityTarget = pUnits.filter(p=>p.currentHp>0).sort((a,b)=>b.currentHp-a.currentHp)[0];
-          else if (['strong','preston','cait','deacon','desdemona','cross','sole-survivor'].includes(unit.id)) eAbilityTarget = { uid: unit.uid };
-          spawnVFX('ability', { unitId: unit.id, fromUid: unit.uid, toUid: eAbilityTarget?.uid }, rectMap);
-          // Heal VFX for enemy sturges/curie abilities
-          if (unit.id === 'sturges' && eAbilityTarget) {
-            spawnVFX('heal', { targetUid: eAbilityTarget.uid }, rectMap);
-          } else if (unit.id === 'curie') {
-            eUnits.filter(a => a.currentHp > 0).forEach(a => spawnVFX('heal', { targetUid: a.uid }, rectMap));
-          }
-          unit.mana = 0;
-          unit.abilityUsed = true;
-        }
-      }
+      const eAbilityTriggered = resolvedThisTick.has(unit.uid);
 
       // Filter out invisible player units
       const visiblePlayers = alivePlayers.filter(p => (p._invisibleTimer || 0) <= 0);
@@ -2375,9 +2489,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       }
 
       let damage = unit.atk * (unit.buffAtkMult || 1) * (0.8 + Math.random() * 0.4);
-      damage = Math.max(1, damage - (target.def || 0) * 0.5);
-      if (target.damageResist > 0) damage *= (1 - target.damageResist);
-      if (target.abilityResist > 0 && eAbilityTriggered) damage *= (1 - target.abilityResist);
+      damage = mitigateDamage(damage, { type: 'physical', defense: target.def || 0, armorPierce: unit.defPierce || 0, damageReduction: target.damageResist || 0 });
       target.currentHp -= damage;
       // Item: Ballistic Weave — reflect damage back to attacker
       if (target.itemReflectDamage > 0) {
@@ -2388,9 +2500,9 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       const eIsMelee = isMeleeUnit(unit.id);
       spawnVFX('lunge', { attackerUid: unit.uid, targetUid: target.uid, unitId: unit.id, isAbilityAttack: eAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       if (!eIsMelee) spawnVFX('projectile', { fromUid: unit.uid, toUid: target.uid, unitId: unit.id, cost: UNIT_DATABASE[unit.id]?.cost }, rectMap);
-      spawnVFX('impact', { targetUid: target.uid, isCrit: false, unitId: unit.id, isAbilityAttack: eAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
+      spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, isCrit: false, unitId: unit.id, isAbilityAttack: eAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       spawnFloat(damage, false, target.uid, true, setFloatingNumbers);
-      { const wType = getWeaponType(unit.id);
+      { const wType = getWeaponType(unit.id, visualAttackMode(unit));
         if (wType === 'ballistic') { try { sound.gunshot?.(); } catch(_) {} if (!sound.gunshot) sound.hit(); }
         else if (wType === 'energy') { try { sound.laserZap?.(); } catch(_) {} if (!sound.laserZap) sound.hit(); }
         else if (wType === 'melee') { try { sound.meleeHit?.(); } catch(_) {} if (!sound.meleeHit) sound.hit(); }
@@ -2399,13 +2511,13 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         else if (wType === 'stealth') { try { sound.stealthShimmer?.(); } catch(_) {} if (!sound.stealthShimmer) sound.hit(); }
         else { sound.hit(); }
       }
-      target.mana = Math.min(target.manaMax, (target.mana || 0) + (target.apOnHit || 0));
+      target.mana = gainMana(target.mana, target.manaMax, target.apOnHit || 0, { kind: 'hit', time: combatTime, lockedUntil: target._combatClock?.manaLockedUntil || 0 });
 
       attackingUnits.push(unit.uid);
       hitUnits.push(target.uid);
       logs.unshift(`${unit.name} hits ${target.name} for ${Math.round(damage)}`);
       if (target.currentHp <= 0) {
-        spawnVFX('death', { targetUid: target.uid, isPlayer: true, side: 'left', killerWeaponType: getWeaponType(unit.id) }, rectMap);
+        spawnVFX('death', { attackerUid: unit.uid, targetUid: target.uid, isPlayer: true, side: 'left', killerWeaponType: getWeaponType(unit.id, visualAttackMode(unit)) }, rectMap);
         spawnKillNotify(unit.name, target.name);
         try { sound.killConfirm?.(); } catch(_) {}
         sound.death();
@@ -2422,6 +2534,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         // Kellogg 3★: Immortal Synth — revive with 30% HP once
         if (target.id === 'kellogg' && target.stars >= 3 && !target.kelloggRevived) {
           target.currentHp = target.maxHp * 0.3;
+          interruptCampaignCast(target, combatTime);
           target.kelloggRevived = true;
           dyingUnits = dyingUnits.filter(uid => uid !== target.uid);
           logs.unshift(`[FIX] ${target.name}'s Immortal Synth! Revived with 30% HP!`);
@@ -2451,6 +2564,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         deadUnits.sort((a, b) => a.maxHp - b.maxHp);
         const reviveTarget = deadUnits[0];
         reviveTarget.currentHp = reviveTarget.maxHp * 0.3;
+        interruptCampaignCast(reviveTarget, combatTime);
         reviveUsed = true;
         logs.unshift(`[HEAL] Support revives ${reviveTarget.name} at 30% HP!`);
         sound.ability();
@@ -2464,7 +2578,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       tickErrors++;
       logError(e, { source: 'combat.tick', tick, round });
       if (tickErrors === 1) logs.unshift('[WARN] Combat glitch detected — recovering...');
-      if (tickErrors >= 3) tick = Math.max(tick, 150);
+      if (tickErrors >= 3) tick = Math.max(tick, maxTicks);
     }
 
     const logSlice = logs.slice(0, 10);
@@ -2485,7 +2599,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     const playerAlive = pUnits.some(u => u.currentHp > 0);
     const enemyAlive = eUnits.some(u => u.currentHp > 0);
 
-    if (!playerAlive || !enemyAlive || tick >= 150) {
+    if (!playerAlive || !enemyAlive || tick >= maxTicks) {
       clearInterval(combatInterval);
       combatRef.current = null;
       try {
@@ -2569,12 +2683,14 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       addMatchHistory?.({
         round,
         won,
+        result: won ? 'win' : 'loss',
+        log: [...logs],
         damage: dmg,
         opponent: isBossRound ? 'Boss' : isPvERound ? (pveWave?.name || 'PvE') : (callbacks.currentOpponent || 'Ghost'),
         unitsAlive: pUnits.filter(u => u.currentHp > 0).length,
       });
 
-      setTimeout(() => {
+      scheduleLifecycle(() => {
         try {
         const finalHp = won ? hpRef.current : Math.max(0, hpRef.current - dmg);
         setHp(finalHp);
@@ -2619,7 +2735,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
           if (streakBonus > 0) parts.push(`+${streakBonus} streak`);
           if (won && extraGold > 0) parts.push(`+${extraGold} bonus`);
           if (augScavenger > 0) parts.push(`+${augScavenger} aug`);
-          setLog?.(prev => [`[CAPS] Earned +${base + bonus} gold — ${parts.join(', ')}`, ...prev.slice(0, 9)]);
+          setLog?.(prev => [`[CAPS] Earned +${base + bonus} bottlecaps — ${parts.join(', ')}`, ...prev.slice(0, 9)]);
           return g + base + bonus;
         });
 
@@ -2687,7 +2803,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
           setTimer(callbacks.prepTimer || 30);
         }
         // Auto-save at start of each prep phase (delay to let React flush state)
-        setTimeout(() => { try { saveGame(); } catch(e) {} }, 500);
+        scheduleLifecycle(() => { try { saveGame(); } catch(e) {} }, 500);
         } catch (e) {
           // Post-round progression failed — still hand control back to the
           // player rather than leaving the game stuck on the combat screen.
@@ -2710,6 +2826,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         setTimer(callbacks.prepTimer || 30);
       }
     }
-  }, 100);
+  }, CAMPAIGN_STEP_SECONDS * 1000);
   combatRef.current = combatInterval;
+  return { stop };
 };

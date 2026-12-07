@@ -1,0 +1,14 @@
+{
+  "version": 14,
+  "tool": "built-in image_gen.imagegen",
+  "asset": "bottle_cap_mine",
+  "original": "C:/Users/Psyche/.codex/generated_images/01a1f756-cea8-7c83-a0da-4c1d754ddc3c/exec-560ba0a0-888c-473a-b7d1-4152e09971ea.png",
+  "source": "public/images/items/v14/bottle_cap_mine.png",
+  "prompt": "Use case: stylized-concept. Asset type: harmless non-operational inventory illustration for a Fallout Shelter-style fictional game. The item is named Bottle Cap Mine, but the image must depict ONLY its CLOSED collectible lunchbox exterior and three loose red bottle caps, with NO explosive parts or internal mechanisms. One large blue-and-yellow retro Vault-style metal lunchbox with a curved steel carry handle, closed hinged lid and a big simple yellow gear emblem, seen in three-quarter view. A few red bottlecaps with cream C marks sit beside the box as a clear inventory identity cue, matching reference Image2. Image1 is the approved thick-ink cartoon art style and petrol backdrop only; do not draw its syringe. Full-color Fallout Shelter hand-painted game prop, bold charcoal contours and broad flat shadow shapes, muted blue/yellow paint, very simple large details, unmistakable at24–32 pixels. Square image, opaque full-bleed deep petrol-blue #173947 backdrop, object group fills82% of the image, complete silhouette and handle within frame. No diagram, cutaway, interior, wiring, timer, fuse, detonator, active explosive, explosion, person, instructions, text, statistics, interface, border, hexagon, photorealism or 3D rendering. This is a closed souvenir-style container portrait only.",
+  "referenceImages": [
+    "public/images/items/v14/stimpak.png",
+    "public/images/icons/bottlecap.png"
+  ],
+  "inspection": "Closed blue/yellow Vault-style metal lunchbox and exactly three red C bottlecaps. No internals or active mechanism. Thick Shelter ink, full-bleed petrol backdrop. Original generated PNG unchanged.",
+  "note": "Earlier output rejections are recorded in item-generation-b-v14.json. Final depiction was simplified to a harmless closed container exterior with loose caps, retaining its in-game identity without mechanism details."
+}

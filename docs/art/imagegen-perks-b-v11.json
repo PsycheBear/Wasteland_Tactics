@@ -1,0 +1,204 @@
+{
+  "version": 11,
+  "skill": "C:/Users/Psyche/.codex/skills/.system/imagegen/SKILL.md",
+  "generationMode": "built-in image_gen.imagegen",
+  "generationDate": "2026-11-28",
+  "assetType": "illustration-story: Fallout Shelter perk atlas",
+  "transparentBackground": false,
+  "referenceImagesInspected": [
+    "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/tutorial/01-welcome-v8.webp",
+    "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+    "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/roster-a3-v7.png",
+    "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/roster-c3-v7.png",
+    "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/roster-c4-v7.png"
+  ],
+  "referenceUse": "Inspected locally to describe the approved style and Cait/Virgil/dog identities in the generation prompt. Brand-new assets generated without edit-image arguments.",
+  "atlasLayout": {
+    "columns": 3,
+    "rows": 2,
+    "width": 1536,
+    "height": 1024,
+    "cellWidth": 512,
+    "cellHeight": 512,
+    "order": "row-major, left to right then top to bottom",
+    "visibleFrames": false
+  },
+  "postProcessing": {
+    "png": "Original built-in generated PNG copied byte-for-byte; SHA-256 equality verified.",
+    "webp": "Pillow WEBP encoding only, quality=94, method=6. No painting, cropping, compositing or geometry edits."
+  },
+  "visualAudit": {
+    "inspected": true,
+    "style": "Consistent dark ink outlines, small black oval eyes, exaggerated adult cartoon heads, flat muted Vault blue/yellow and warm cream; readable expressive perk vignettes.",
+    "composition": "3-by-2 equal-cell landscape atlas. Distinct silhouettes and props stay within their intended square cells. No UI frames, labels or captions.",
+    "identity": "Cait has red ponytail, utility vest, supply crate and an inhaler held away from her face; no use depicted. Virgil has sage-green mutant skin, round glasses, white lab coat and sealed green sample vial. Dogmeat and friendly retro robot dog are side by side.",
+    "limitations": [
+      "Requested central-80-percent inset is approximate: some heads/props and bottom crops use about 90–96 percent of the square. Use full 512-by-512 cell crops without additional interior zoom.",
+      "The cream background has subtle generated tonal texture rather than exact mathematically flat #F1E3BE.",
+      "Atlas D's robot dog is seated in a friendly simplified pose; its hind legs are folded rather than standing."
+    ],
+    "lastCell": "Atlas D bottom-right is intentionally empty cream."
+  },
+  "atlases": [
+    {
+      "id": "perks-c-v11",
+      "originalPath": "C:/Users/Psyche/.codex/generated_images/01a2232c-6696-70d3-8ba2-cf88a45c6340/exec-3f9ace6e-5c08-4e37-a9c4-9521a2ae6915.png",
+      "pngPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/perks/perks-c-v11.png",
+      "webpPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/perks/perks-c-v11.webp",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024
+      },
+      "mode": "RGB",
+      "cells": [
+        {
+          "index": 0,
+          "perkId": "nuka_addict",
+          "empty": false,
+          "crop": [
+            0,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 1,
+          "perkId": "econ_scale",
+          "empty": false,
+          "crop": [
+            512,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 2,
+          "perkId": "lucky_find",
+          "empty": false,
+          "crop": [
+            1024,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 3,
+          "perkId": "high_roller",
+          "empty": false,
+          "crop": [
+            0,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 4,
+          "perkId": "mysterious_stranger",
+          "empty": false,
+          "crop": [
+            512,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 5,
+          "perkId": "hardened",
+          "empty": false,
+          "crop": [
+            1024,
+            512,
+            512,
+            512
+          ]
+        }
+      ],
+      "prompt": "Use case: illustration-story. Asset type: production game perk illustration atlas for Wasteland Tactics. Create original finished artwork in the Fallout Shelter cartoon art style: expressive ADULT Vault dwellers with oversized oval heads, tiny solid black ink oval eyes, simple angular cartoon noses, confident cheerful eyebrows and mouths, mature 1950s American instructional-comic charm, short compact bodies. Clean dark brown-black ink outlines, elegant flat muted color fills with just one simple cel shadow, no painterly texture, no plastic material, no 3D render, no anime. Core colors: Vault blue and mustard yellow, warm ivory cream, dusty brick red, muted sage green, brown leather. Wry optimistic Fallout Shelter perk-vignette storytelling. Polished and intentional hand-drawn shapes.\nEXACT COMPOSITION: landscape 3:2 canvas, ideally 1536 by 1024 pixels, divided into an INVISIBLE mathematically even grid of THREE columns and TWO rows; SIX equal SQUARE cells. No gaps between cells. Each specified vignette is wholly independent and centered within its own cell. All character silhouettes and props must stay inside the central 80 percent of that cell, with at least 10 percent blank margin on all four cell edges. Never cross the invisible x=one-third or two-thirds and y=one-half boundaries. Use an identical completely opaque FLAT warm cream background #F1E3BE across the WHOLE canvas. No visible grid, borders, frames, cards, UI, text, letters, captions, labels, signatures, numbers or watermark. Tiny dots on dice are permitted. Small coherent story vignettes, few large readable props. No environmental panorama. Each scene's people and props must be large enough for a game icon and fully readable as a square crop.\nSIX EXACT VIGNETTES IN THIS EXACT ROW-MAJOR ORDER:\nTOP LEFT: Nuka enthusiast. An adult blond blue-and-yellow Vault jumpsuit dweller enthusiastically drinks from a single red retro rocket-shaped cola bottle, elbow raised and pleased squint, other hand on hip. The red bottle is unlabelled and unmistakably a soda bottle. One small yellow sparkle.\nTOP CENTER: Economy of scale. An adult brown-haired Vault dweller behind a huge waist-high mound of red and brass bottle caps, balancing an overflowing pile of caps in one arm while holding a simple open ledger in the other, delighted businesslike grin. The ledger contains only simple blank blocks, no writing. Clear big cap silhouettes, no coins or currency symbols.\nTOP RIGHT: Lucky find. An adult dark-haired female Vault dweller kneels delightedly beside an opened low salvaged metal supply crate, lifts a large bright sage-green FOUR-leaf clover with one hand, a few cap treasures visible in the crate. Lucky clover is clear and readable, one warm yellow glint.\nBOTTOM LEFT: High roller. A suave adult male Vault dweller wearing a retro blue casino jacket with mustard lapels over his Vault outfit, confident grin, rolling a pair of large ivory dice onto a small surface with three big red casino chips. Simple dots on dice, no writing or symbols on chips.\nBOTTOM CENTER: Mysterious stranger. An adult mysterious Vault dweller in a muted tan trench coat and broad brown fedora, arriving in a theatrical confident stance, one eye winking, one hand makes a jaunty finger-gun pose, other hand tips the hat. No actual gun, no smoke, clean readable silhouette.\nBOTTOM RIGHT: Hardened. A sturdy adult Vault dweller in blue-and-yellow jumpsuit and mustard hardhat stands hands on hips, smiling unfazed as one dusty red brick bounces off the hardhat and two small pieces of rubble fall beside them. One clean comic bounce arc, no injury."
+    },
+    {
+      "id": "perks-d-v11",
+      "originalPath": "C:/Users/Psyche/.codex/generated_images/01a2232c-6696-70d3-8ba2-cf88a45c6340/exec-40bbd852-36f5-4450-a7c2-aa101a669eb8.png",
+      "pngPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/perks/perks-d-v11.png",
+      "webpPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/perks/perks-d-v11.webp",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024
+      },
+      "mode": "RGB",
+      "cells": [
+        {
+          "index": 0,
+          "perkId": "trigger_disc_2",
+          "empty": false,
+          "crop": [
+            0,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 1,
+          "perkId": "vault_resilience",
+          "empty": false,
+          "crop": [
+            512,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 2,
+          "perkId": "aug_cait_drug",
+          "empty": false,
+          "crop": [
+            1024,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 3,
+          "perkId": "aug_robot_dog",
+          "empty": false,
+          "crop": [
+            0,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 4,
+          "perkId": "aug_virgil_fev",
+          "empty": false,
+          "crop": [
+            512,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "index": 5,
+          "perkId": null,
+          "empty": true,
+          "crop": [
+            1024,
+            512,
+            512,
+            512
+          ]
+        }
+      ],
+      "prompt": "Use case: illustration-story. Asset type: production game perk illustration atlas for Wasteland Tactics. Create original finished artwork in the Fallout Shelter cartoon art style: expressive ADULT Vault dwellers with oversized oval heads, tiny solid black ink oval eyes, simple angular cartoon noses, confident cheerful eyebrows and mouths, mature 1950s American instructional-comic charm, short compact bodies. Clean dark brown-black ink outlines, elegant flat muted color fills with just one simple cel shadow, no painterly texture, no plastic material, no 3D render, no anime. Core colors: Vault blue and mustard yellow, warm ivory cream, dusty brick red, muted sage green, brown leather. Wry optimistic Fallout Shelter perk-vignette storytelling. Polished and intentional hand-drawn shapes.\nEXACT COMPOSITION: landscape 3:2 canvas, ideally 1536 by 1024 pixels, divided into an INVISIBLE mathematically even grid of THREE columns and TWO rows; SIX equal SQUARE cells. No gaps between cells. Each specified vignette is wholly independent and centered within its own cell. All character silhouettes and props must stay inside the central 80 percent of that cell, with at least 10 percent blank margin on all four cell edges. Never cross the invisible x=one-third or two-thirds and y=one-half boundaries. Use an identical completely opaque FLAT warm cream background #F1E3BE across the WHOLE canvas. No visible grid, borders, frames, cards, UI, text, letters, captions, labels, signatures, numbers or watermark. Tiny dots on dice are permitted. Small coherent story vignettes, few large readable props. No environmental panorama. Each scene's people and props must be large enough for a game icon and fully readable as a square crop.\nSIX EXACT CELL CONTENTS IN THIS EXACT ROW-MAJOR ORDER. The sixth cell MUST remain completely empty plain cream:\nTOP LEFT: Disciplined firing team. TWO adult blue-and-yellow Vault dwellers, one male and one female, conduct a careful precision training drill with compact retro ray pistols aimed toward a small round red-and-cream target on a short stand at the right of THIS SAME CELL. Their stances are confident and controlled, tiny neat yellow training beams connect to the target, no conflict or injury. All three silhouettes wholly inside the cell, no figures or beams cross cell edges.\nTOP CENTER: Vault resilience. A close group of THREE adult Vault dwellers with different hair and skin tones links arms, smiling determinedly, behind one simple protective mustard-gold arch curving above and around them like a reassuring shield. Blue jumpsuits with yellow trims. Bold unified teamwork composition, exactly three adults.\nTOP RIGHT: Cait's equipment. Cait from Fallout: recognizable adult pale Irish woman, red ponytail with loose red bangs, tan and rusty-brown fitted utility vest, tan trousers and brown wrist wraps. She stands confidently beside a small closed supply crate, holding up a small clean retro medical inhaler as equipment in her hand away from her face. Jaunty knowing grin. NO consumption or drug use. No needles. Her red ponytail and tan vest must read clearly.\nBOTTOM LEFT: Robot dog upgrade. A friendly tan-and-black German shepherd Dogmeat sits SIDE BY SIDE with a friendly retro robot dog. Dogmeat has pointed ears, black saddle marking, happy open mouth. Robot dog has a canine head, four articulated gray metal legs, warm mustard circular eyes and simple curved metal body panels with a red cable. One large wrench and a small golden upgrade bolt rest in front between them. Both dog silhouettes clear, no human, no humanoid robot, no weapon.\nBOTTOM CENTER: Virgil's research. Virgil from Fallout: a large adult sage-GREEN super mutant scientist, bald oversized head, strong jaw and friendly serious brow, small round brown glasses, broad shoulders, tattered WHITE laboratory coat over a muted blue shirt. He gently holds a sealed small glowing green sample vial upright with one large hand and studies it thoughtfully. Thick fingers, clear glasses, soft scientific glow, no writing or biohazard symbols.\nBOTTOM RIGHT: COMPLETELY EMPTY FLAT WARM CREAM. No figure, no prop, no ornament, no shadow. It must look identical to the blank cream margins elsewhere."
+    }
+  ]
+}

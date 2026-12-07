@@ -1,0 +1,170 @@
+{
+  "version": 11,
+  "asset_type": "perk-illustration-atlases",
+  "tool": "Built-in image_gen.imagegen",
+  "intent": "generate",
+  "transparent_background": false,
+  "art_direction": "Fallout Shelter / S.P.E.C.I.A.L. perk cartoons; adult Vault dwellers, black ink features, muted blue/mustard/cream palette, simple cel shadows.",
+  "inspected_style_references": [
+    "public/images/tutorial/01-welcome-v8.webp",
+    "public/models/illustrated/piper-v6.png"
+  ],
+  "reference_usage": "Viewed for art direction; generation used descriptive prompts, with no referenced image arguments.",
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "cell_width": 512,
+    "cell_height": 512,
+    "order": "row-major"
+  },
+  "atlases": [
+    {
+      "id": "a",
+      "prompt": "Use case: illustration-story.\nAsset type: production game perk illustration atlas A, six separate square vignettes for Wasteland Tactics card crops. Create one landscape raster sheet, exactly 1536 by 1024 composition (3:2 aspect), organized as an invisible even 3-column by 2-row grid: six equal 512 by 512 square cells. There are NO visible panel borders, NO card frames, NO text, NO captions, NO lettering, NO typography, NO watermark. Uniform fully opaque warm cream background across the whole sheet.\n\nArt direction: authentic Fallout Shelter / S.P.E.C.I.A.L. perk cartoon visual language, professional hand-drawn 1950s atomic-era instruction-book illustration. Adult Vault dwellers with oversized oval heads, tiny solid black ink oval eyes, simple angular noses, expressive brows and cheerful wry mouths, compact adult bodies and sturdy hands. Bold clean dark ink silhouette outlines, finer sparse interior ink lines, flat muted colors and only one simple cel shadow. Blue jumpsuits with mustard yellow collars/stripes, brown boots, warm skin; dark warm ink, cream, dusty Vault blue and mustard dominate. Diverse adult men and women. Retro optimism and dry visual humor. Mature cartoon chibi proportions, not babies, not toys. The finish should match carefully drawn Fallout Shelter character art rather than generic glossy game art. No 3D rendering, no plastic shine, no anime eyes, no painterly smudges, no photorealism, no complex backgrounds, no realistic weapon detailing.\n\nLayout is essential: each whole vignette fits entirely inside the central 78% of its own cell, leaving an even generous cream safety margin on all four sides, with nothing crossing a cell boundary. Each has one clear main silhouette and just 1–3 necessary props, recognizable at thumbnail size, consistent character scale and ink weight. Minimal small oval ground shadow; no scenic rectangular backgrounds. Six distinct illustrations, in this exact row-major order:\nTOP LEFT, vault_training: smiling adult male blue/yellow Vault dweller demonstrates a single dumbbell lift with proud bent arm; a tiny exercise instruction clipboard on a stand beside him shows only a simple dumbbell drawing, no letters.\nTOP MIDDLE, rad_resist: calm adult female dweller holds a broad protective umbrella as a few stylized green radiation droplets bounce harmlessly away; a small radiation trefoil on the umbrella is the only emblem.\nTOP RIGHT, scavenger: delighted adult male dweller crouches at a battered scrap crate, discovering and raising one shiny gold bottle cap; a few oversized bottle caps and a small scrap gear in the crate.\nBOTTOM LEFT, overclocked: focused adult female Vault technician turns a knob on a squat retro terminal, with a couple of sharp yellow sparks and a lively green screen waveform; one short cable, no screen text.\nBOTTOM MIDDLE, wasteland_hard: determined rugged adult dweller with a backpack strides confidently across a tiny patch of cracked earth, one low dead shrub, wind-tugged neck scarf; compact clear travel silhouette, no wide landscape.\nBOTTOM RIGHT, trigger_disc: composed adult female dweller stands side-on at careful target practice, both hands steadily holding a simplified small pistol aimed at a small circular bullseye target beside her; controlled safe practice stance, no blast or injury, no bullets or text.\n\nThe six images must have the same polished Fallout Shelter art direction and sparse cream negative space. This is an illustration atlas, not a screenshot, interface mockup, collage of cards, or advertising poster.",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-045d1e76-646c-4235-b628-d8380e925e1a.png",
+      "png": "public/images/perks/perks-a-v11.png",
+      "webp": "public/images/perks/perks-a-v11.webp",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "png_bytes": 1842710,
+      "webp_bytes": 217268,
+      "png_sha256": "6ddbdca132d1770516f8dc2145ce147640d8ebff245ff96cf799581a8c55c8ab",
+      "cells": [
+        {
+          "id": "vault_training",
+          "bounds": [
+            0,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "rad_resist",
+          "bounds": [
+            512,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "scavenger",
+          "bounds": [
+            1024,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "overclocked",
+          "bounds": [
+            0,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "wasteland_hard",
+          "bounds": [
+            512,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "trigger_disc",
+          "bounds": [
+            1024,
+            512,
+            512,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "prompt": "Use case: illustration-story.\nAsset type: production game perk illustration atlas B, six separate square vignettes for Wasteland Tactics card crops. Create one landscape raster sheet, exactly 1536 by 1024 composition (3:2 aspect), organized as an invisible even 3-column by 2-row grid: six equal 512 by 512 square cells. There are NO visible panel borders, NO card frames, NO text, NO captions, NO lettering, NO typography, NO watermark. Uniform fully opaque warm cream background across the whole sheet.\n\nArt direction: authentic Fallout Shelter / S.P.E.C.I.A.L. perk cartoon visual language, professional hand-drawn 1950s atomic-era instruction-book illustration. Adult Vault dwellers with oversized oval heads, tiny solid black ink oval eyes, simple angular noses, expressive brows and cheerful wry mouths, compact adult bodies and sturdy hands. Bold clean dark warm-brown ink silhouette outlines, finer sparse interior ink lines, flat muted colors and only one simple cel shadow. Dusty blue jumpsuits with mustard yellow collars/stripes, brown boots, warm skin; dark warm ink, cream, dusty Vault blue and mustard dominate. Diverse adult men and women. Retro optimism and dry visual humor. Mature cartoon chibi proportions, not babies, not toys. This sheet must be visually consistent across all six vignettes, like a polished Fallout Shelter perk illustration set. No 3D rendering, no plastic shine, no anime eyes, no painterly smudges, no photorealism, no complex backgrounds, no realistic weapon detailing.\n\nLayout is essential: each whole vignette fits ENTIRELY inside the central 78% of its own cell. Generous empty cream margin on all four sides, at least 10% of the square cell width/height, even above the tallest prop and under every foot. Nothing crosses a cell boundary. Each vignette has one clear main silhouette with 1–3 necessary props, readable at thumbnail size. Consistent character scale and ink weight; small oval ground shadows only, no scenic rectangular backgrounds. Six distinct illustrations, this exact row-major order:\nTOP LEFT, pack_rat: sheepishly proud adult male Vault dweller staggering a little beneath a comically enormous bulging supply backpack with rolled blanket, one dented cooking pot and a few neatly strapped boxes. Humorous but clear silhouette; all backpack contents stay inside cell.\nTOP MIDDLE, arms_dealer: smiling adult female Vault dweller proudly presents a small salvaged weapon workbench with open-palmed hand. One simplified vintage rifle and a few simple spare weapon parts on the bench, no detailed arsenal, no text, no injury.\nTOP RIGHT, fast_learner: eager adult male dweller leans over a gigantic open instruction manual held in both hands, one bright yellow lightbulb floating above his head; manual pages have only a couple of simple diagram shapes, absolutely no text.\nBOTTOM LEFT, field_medic: confident caring adult female Vault medic kneels beside a seated companion with a simple white forearm bandage, a compact open medical case with a green cross next to her; compassionate cheerful faces, no wound or blood. Keep this two-person vignette compact within its square.\nBOTTOM MIDDLE, guerrilla: clever adult female dweller peeks from behind a single small piece of ruined concrete cover, holding binoculars up to her eyes, a small rolled planning map at her belt. Wry cautious expression, no combat action or broad landscape.\nBOTTOM RIGHT, fortified: stalwart adult male Vault dweller stands reassuringly behind a low compact stack of sandbags with a small simple steel shield propped beside him; confident smile and one raised fist, defense silhouette, no enemies.\n\nThe six images must have the same clean polished Fallout Shelter art direction and sparse cream negative space. This is an illustration atlas, not a screenshot, interface mockup, collage of cards, or advertising poster.",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-55f325a1-533f-47ed-a671-d739acf73214.png",
+      "png": "public/images/perks/perks-b-v11.png",
+      "webp": "public/images/perks/perks-b-v11.webp",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "png_bytes": 1947539,
+      "webp_bytes": 240756,
+      "png_sha256": "6c9fee402bd81eff889b7f3539ba362c4bceeb480ac37a973dbeb5088a42eb83",
+      "cells": [
+        {
+          "id": "pack_rat",
+          "bounds": [
+            0,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "arms_dealer",
+          "bounds": [
+            512,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "fast_learner",
+          "bounds": [
+            1024,
+            0,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "field_medic",
+          "bounds": [
+            0,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "guerrilla",
+          "bounds": [
+            512,
+            512,
+            512,
+            512
+          ]
+        },
+        {
+          "id": "fortified",
+          "bounds": [
+            1024,
+            512,
+            512,
+            512
+          ]
+        }
+      ]
+    }
+  ],
+  "processing": "Generated PNG originals copied unchanged into the workspace. WebP encoded at quality 92, method 6, with no resize, recolor, cropping, or compositing.",
+  "visual_audit": {
+    "passed": [
+      "All twelve requested perk subjects in the correct row-major cells.",
+      "Consistent ink outline, small black eyes, expressive adult Vault dweller faces, blue/yellow costume palette.",
+      "Opaque warm cream backgrounds; no frames, text, captions, or watermarks.",
+      "Whole vignettes stay inside their own square cell; no adjacent-cell overlap."
+    ],
+    "integration_note": "The generator used more of each square than the requested central 78–80% safety area. Some outer props or feet have only about 2–6% padding. Crop each complete 512x512 cell, then use contain-style fitting; do not take a tighter center crop."
+  }
+}

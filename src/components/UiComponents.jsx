@@ -298,11 +298,15 @@ export function UnitTooltip({ unitTooltip, onClose }) {
 
   return (
     <>
-      {/* Backdrop to close on click */}
-      <div onClick={onClose} style={{
+      {/* Only an explicitly opened inspector owns an outside-dismiss surface.
+          A hover preview must never intercept the unit click underneath it. */}
+      {docked && <div data-unit-tooltip-backdrop aria-hidden="true" onClick={onClose} style={{
         position: 'fixed', inset: 0, zIndex: 3000, background: 'transparent',
-      }} />
+      }} />}
       <div
+        role="tooltip"
+        aria-label={`${displayName} details`}
+        data-unit-tooltip={docked ? 'sticky' : 'hover'}
         onTouchStart={startLongPress}
         onTouchEnd={cancelLongPress}
         onTouchCancel={cancelLongPress}
@@ -323,7 +327,7 @@ export function UnitTooltip({ unitTooltip, onClose }) {
           zIndex: 3001, background: 'rgba(20,20,20,0.95)', border: '2px solid #ffd700',
           borderRadius: 6, padding: 12, minWidth: 240, maxWidth: 300,
           color: '#eee', fontSize: 13, boxShadow: '0 0 20px rgba(255,215,0,0.3)',
-          pointerEvents: 'auto',
+          pointerEvents: 'none',
         }}>
         {/* Name + stars */}
         <div style={{ fontSize: 16, fontWeight: 'bold', color: getColor(unit.cost), marginBottom: 4 }}>
@@ -379,7 +383,7 @@ export function UnitTooltip({ unitTooltip, onClose }) {
             const trait = TRAITS[t];
             return trait ? (
               <span key={t} style={{ marginRight: 6, color: trait.color, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={12} /> {trait.name}
+                <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {trait.name}
               </span>
             ) : t;
           })}
@@ -416,8 +420,8 @@ export function UnitTooltip({ unitTooltip, onClose }) {
               const completed = COMPLETED_ITEMS[itemKey];
               const item = completed || comp;
               return item ? (
-                <div key={i} style={{ fontSize: 11, color: completed ? '#ffcc00' : '#ccc' }}>
-                  <GameIcon iconImg={item.iconImg} icon={item.icon} size={11} /> {item.name} — <span style={{ color: '#999' }}>{item.desc}</span>
+                <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, minHeight: 22, marginBottom: 3, fontSize: 11, color: completed ? '#ffcc00' : '#ccc' }}>
+                  <GameIcon iconImg={item.iconImg} icon={item.icon} size={20} style={{ flexShrink: 0, borderRadius: 2 }} /><span>{item.name} — <span style={{ color: '#999' }}>{item.desc}</span></span>
                 </div>
               ) : null;
             })}
@@ -590,12 +594,13 @@ function UnitCardImpl({
 
       {/* Star indicators */}
       <div style={{ fontSize: 9, lineHeight: 1 }}>{stars(unit.stars)}</div>
+      {small && location === 'bench' && <span className="wt-bench-unit-name" title={displayName} style={{ display: 'block', width: '100%', maxWidth: 76, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center', color: '#eef3e8', fontSize: 12, lineHeight: '16px', pointerEvents: 'none' }}>{displayName}</span>}
 
       {/* Item badges */}
       {equippedItems.length > 0 && (
         <div style={{
           position: 'absolute', bottom: inCombat ? 18 : 2, right: -2,
-          display: 'flex', gap: 1,
+          display: 'flex', gap: 2,
         }}>
           {equippedItems.map((itemKey, i) => {
             const comp = ITEM_COMPONENTS[itemKey];
@@ -603,10 +608,12 @@ function UnitCardImpl({
             const item = completed || comp;
             return item ? (
               <span key={i} style={{
-                fontSize: 10, background: 'rgba(0,0,0,0.7)', borderRadius: 2, padding: '0 1px',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 18px',
+                width: 18, height: 18, boxSizing: 'border-box', lineHeight: 0,
+                background: 'rgba(0,0,0,0.7)', borderRadius: 2, overflow: 'hidden',
                 border: completed ? '1px solid #ffaa00' : '1px solid #555',
               }}>
-                <GameIcon iconImg={item.iconImg} icon={item.icon} size={10} />
+                <GameIcon iconImg={item.iconImg} icon={item.icon} size={16} style={{ flexShrink: 0 }} />
               </span>
             ) : null;
           })}
@@ -629,15 +636,16 @@ function UnitCardImpl({
 
   return (
     <div
-      className={animClass}
+      className={`wt-unit-card ${small ? 'wt-unit-card-small' : ''} ${isSelected ? 'is-selected' : ''} ${animClass}`}
       data-unit-uid={unit.uid}
       role="button"
       tabIndex={0}
       aria-label={`${displayName}, ${unit.stars} star, cost ${unit.cost}`}
+      aria-pressed={!!isSelected}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(e, unit, location, index); } }}
       onPointerDown={(e) => onPointerDown?.(e, location, index, unit)}
       onContextMenu={(e) => { e.preventDefault(); onContextMenu?.(e, unit); }}
-      onClick={(e) => onClick?.(e, unit, location, index)}
+      onClick={(e) => { e.stopPropagation(); onClick?.(e, unit, location, index); }}
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         cursor: selectedItem ? 'crosshair' : 'pointer',

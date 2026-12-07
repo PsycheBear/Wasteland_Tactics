@@ -1,0 +1,87 @@
+{
+  "version": 13,
+  "asset_family": "trait badges",
+  "agent": "campaign_bench_v9",
+  "mode": "built-in image_gen",
+  "transparent_background": true,
+  "status": "complete; four originals inspected and copied",
+  "assets": [
+    {
+      "id": "brotherhood",
+      "file": "public/images/traits/v13/brotherhood.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-98e19ba6-29da-4dd5-9de6-117b4dc27674.png",
+      "prompt": "Use case: logo-brand\nAsset type: production trait icon for a Fallout Shelter-style auto-battler, designed to remain unmistakable at 20 pixels.\nPrimary request: ONE Brotherhood trait badge, square image on a genuinely transparent canvas. One centered flat 2D die-cut hexagonal enamel badge occupying about 85% of the canvas. Flat midnight petrol blue fill (#224653), a single slender muted brass rim, and one very large warm ivory silhouette occupying about 70% of the badge.\nSubject: a simplified upright sword with a broad, symmetrical pair of spread mechanical wings. The sword and wings must form a single bold, compact, instantly readable silhouette, with only a few broad wing lobes and generous negative-space separations. The sword tip points upward.\nStyle/medium: Fallout Shelter retro painted game icon clarity, hand-ink-clean contours and restrained flat poster colors; TFT-inspired bold trait-glyph discipline. Perfectly front-facing graphic, square balanced composition. Almost no surface texture.\nConstraints: preserve actual transparency outside the hexagon; crisp antialiased edges; no shadows outside the badge. No text, letters, numbers, watermarks, screws, tiny machinery, hairline detailing, gradients, photorealism, 3D, bevels, gloss, reflections, ornate fantasy ornament, scenery, extra badges or alternative designs.",
+      "inspection": "Centered upright sword with broad spread three-lobe wings; ivory silhouette, petrol blue hexagon and brass rim; no text or scene. Original PNG copied without editing.",
+      "pixel_size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_corners": true,
+      "sha256": "4660779deb26ef1a8c9b3aef06c73bc333fffbdb66663511392769364a7d94fe",
+      "postprocessing": "None. Original built-in output copied verbatim into the project; no image edits or resizing."
+    },
+    {
+      "id": "railroad",
+      "file": "public/images/traits/v13/railroad.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-b4e41404-7daf-4e98-bace-44c1c233e936.png",
+      "prompt": "Use case: logo-brand\nAsset type: production trait icon for a Fallout Shelter-style auto-battler, designed to remain unmistakable at 20 pixels.\nPrimary request: ONE Railroad trait badge, square image on a genuinely transparent canvas. One centered flat 2D die-cut hexagonal enamel badge occupying about 85% of the canvas. Flat midnight petrol blue fill (#224653), a single slender muted brass rim, and one very large warm ivory silhouette occupying about 70% of the badge.\nSubject: a chunky eight-point compass star crossed by two short, broad railway rails. Four bold long cardinal points and four shorter diagonal points surround one solid center. The rails are two short straight parallel strokes with only two broad cross-ties; merge them cleanly into the lower star silhouette. Keep every shape heavy, simple and well separated, with generous negative space. No thin spokes or tiny track details.\nStyle/medium: Fallout Shelter retro painted game icon clarity, hand-ink-clean contours and restrained flat poster colors; TFT-inspired bold trait-glyph discipline. Perfectly front-facing graphic, square balanced composition. Almost no surface texture.\nConstraints: preserve actual transparency outside the hexagon; crisp antialiased edges; no shadows outside the badge. No text, letters, numbers, watermarks, screws, tiny machinery, hairline detailing, gradients, photorealism, 3D, bevels, gloss, reflections, ornate fantasy ornament, scenery, extra badges or alternative designs.",
+      "inspection": "Large eight-point ivory compass star with a short broad two-cross-tie railway track; clean simple silhouette, petrol hexagon and brass rim; no text or scene.",
+      "pixel_size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_corners": true,
+      "sha256": "73fdfc51ebadb5af3ebd8f80bddda1d157986a4c8e23969489c45d5db2e67856",
+      "postprocessing": "None. Original built-in output copied verbatim into the project; no image edits or resizing."
+    },
+    {
+      "id": "minutemen",
+      "file": "public/images/traits/v13/minutemen.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-711b0de5-70a0-4155-8893-5a8ae672b4c9.png",
+      "prompt": "Use case: logo-brand\nAsset type: production trait icon for a Fallout Shelter-style auto-battler, designed to remain unmistakable at 20 pixels.\nPrimary request: ONE Minutemen trait badge, square image on a genuinely transparent canvas. One centered flat 2D die-cut hexagonal enamel badge occupying about 85% of the canvas. Flat midnight petrol blue fill (#224653), a single slender muted brass rim, and one very large warm ivory silhouette occupying about 70% of the badge.\nSubject: a broad five-point star combined with one diagonal laser-musket silhouette rising from the lower-left toward the upper-right. The musket is simplified to a broad angular rifle barrel, compact oversized stock, and one chunky retro energy chamber. Make the star and musket immediately recognizable with large negative-space openings; no mechanical fine detail, fingers, hand, or person.\nStyle/medium: Fallout Shelter retro painted game icon clarity, hand-ink-clean contours and restrained flat poster colors; TFT-inspired bold trait-glyph discipline. Perfectly front-facing graphic, square balanced composition. Almost no surface texture.\nConstraints: preserve actual transparency outside the hexagon; crisp antialiased edges; no shadows outside the badge. No text, letters, numbers, watermarks, screws, tiny machinery, hairline detailing, gradients, photorealism, 3D, bevels, gloss, reflections, ornate fantasy ornament, scenery, extra badges or alternative designs.",
+      "inspection": "Large ivory five-point star combined with a diagonal chunky laser musket, separated by clear petrol negative space; brass-rimmed hexagon; no text or scene.",
+      "pixel_size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_corners": true,
+      "sha256": "5bd870dd9b3d27c0e11f3109079bd82ca2e964b5e92c587a8c10d370eabaaa79",
+      "postprocessing": "None. Original built-in output copied verbatim into the project; no image edits or resizing."
+    },
+    {
+      "id": "institute",
+      "file": "public/images/traits/v13/institute.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-9f189e69-ac9a-4255-aab1-0f786cc67be4.png",
+      "prompt": "Use case: logo-brand\nAsset type: production trait icon for a Fallout Shelter-style auto-battler, designed to remain unmistakable at 20 pixels.\nPrimary request: ONE Institute trait badge, square image on a genuinely transparent canvas. One centered flat 2D die-cut hexagonal enamel badge occupying about 85% of the canvas. Flat midnight petrol blue fill (#224653), a single slender muted brass rim, and one very large warm ivory silhouette occupying about 70% of the badge.\nSubject: one simplified atom symbol, exactly three bold thick elliptical orbits around one large solid central dot. Center the dot and the symmetrical orbit arrangement inside the badge. The orbital bands must be heavy and clean, with generous dark blue openings so the atom remains obvious at 20 pixels. No outer electron dots, thin fine rings, glow, or extra machinery.\nStyle/medium: Fallout Shelter retro painted game icon clarity, hand-ink-clean contours and restrained flat poster colors; TFT-inspired bold trait-glyph discipline. Perfectly front-facing graphic, square balanced composition. Almost no surface texture.\nConstraints: preserve actual transparency outside the hexagon; crisp antialiased edges; no shadows outside the badge. No text, letters, numbers, watermarks, screws, tiny machinery, hairline detailing, gradients, photorealism, 3D, bevels, gloss, reflections, ornate fantasy ornament, scenery, extra badges or alternative designs.",
+      "inspection": "Three thick elliptical ivory orbits and a large central dot; generous petrol openings inside the brass-rimmed hexagon; no text, extra electrons, or scene.",
+      "pixel_size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_corners": true,
+      "sha256": "998cda3b85a1623d877aa86d080867dd1acada4de9db775f6300d03e6376f943",
+      "postprocessing": "None. Original built-in output copied verbatim into the project; no image edits or resizing."
+    }
+  ],
+  "review": "Root inspected and approved the Brotherhood direction before the three remaining assets were generated."
+}

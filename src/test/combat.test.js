@@ -105,6 +105,11 @@ describe('getActiveSynergies', () => {
     expect(synergies).toEqual([]);
   });
 
+  it('activates the Cabot and Atom Cats solo-faction thresholds without activating their two-member roles', () => {
+    const actual = ['jack-cabot', 'zeek'].map(id => getActiveSynergies([makeBoardSlot(id)]).map(({ trait, count }) => ({ trait, count })));
+    expect(actual).toEqual([[{ trait: 'cabot', count: 1 }], [{ trait: 'atom-cats', count: 1 }]]);
+  });
+
   it('activates a trait when 2 unique units share it', () => {
     // Preston (minutemen, sniper) + Ronnie (minutemen, sniper) -> both at count 2.
     const board = [makeBoardSlot('preston'), makeBoardSlot('ronnie')];

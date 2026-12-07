@@ -1,0 +1,143 @@
+{
+  "version": 13,
+  "generationMode": "built-in image_gen.imagegen",
+  "skill": "C:/Users/Psyche/.codex/skills/.system/imagegen/SKILL.md",
+  "useCase": "logo-brand",
+  "intent": "Five transparent raster trait-badge assets with TFT-inspired glyph readability and Fallout Shelter retro printed-sign styling.",
+  "assetIds": [
+    "atom-cats",
+    "vanguard",
+    "sniper",
+    "caster",
+    "medic"
+  ],
+  "calls": 5,
+  "transparentBackground": true,
+  "style": {
+    "badge": "Point-up die-cut hexagon, slender muted-brass rim",
+    "face": "#224653",
+    "rim": "#B69B61",
+    "glyph": "#F2E4BF",
+    "targetDisplayPixels": 20
+  },
+  "postProcessing": "None. Original generated PNGs copied into the project unchanged. No image edits, resizing, composition, CLI or fallback API used.",
+  "visualAudit": {
+    "inspected": true,
+    "noText": true,
+    "noPhotorealisticOrThreeDimensionalRender": true,
+    "consistency": "All five outputs use the same point-up petrol-blue hexagon, muted brass outline and large ivory glyph. Transparent exterior is genuine alpha, with all four canvas corners alpha zero.",
+    "limitation": "The model adds faint tonal texture to the large fills despite the requested perfectly flat colors; no glossy bevels or reflections are present. Actual output size is 1254 square, and badge fill/margins vary slightly from the requested 85 percent."
+  },
+  "assets": [
+    {
+      "id": "atom-cats",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v13/atom-cats.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1165173,
+      "sha256": "a77886f02c64aa127bd4e7e58f860f7ccc5ce25db545d6492ad2f10aea3f41b2",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-9af926a3-2f26-4637-bb65-2fb78d09e944.png",
+      "prompt": "Use case: logo-brand. Asset type: finished raster trait badge for the Wasteland Tactics game. Generate ONE single square badge asset, ideally 1024 by 1024, on a genuinely TRANSPARENT canvas. Center ONE flat die-cut regular HEXAGON with top and bottom points, occupying 85 percent of canvas height and width, with ample transparent margin. The hexagon has a completely flat solid midnight petrol-blue face #224653 and one slender muted-brass rim #B69B61. Inside the hexagon, ONE large bold flat warm-ivory #F2E4BF silhouette fills about 70 percent of the badge. Art direction: Fallout Shelter retro printed-sign illustration, clean confident dark ink contours, tactile graphic enamel-sign DESIGN rendered as FLAT 2D artwork. Prioritize TFT trait-glyph readability at just 20 pixels. Strong recognizable outer shape, broad filled areas, chunky simple geometry, clean blue negative-space cutouts. No text, no words, no letters, no numbers, no labels, no typography, no watermarks, no extra icons, no extra frames, no tiny details, no thin interior lines. NO photorealism, NO 3D render, NO bevel, NO glossy shine, NO reflections, NO gradients, NO shadows, NO fantasy ornament. The exterior of the die-cut hexagon must be fully transparent alpha; do not paint a background or checkerboard.\nCentral ivory glyph: a chunky CAT HEAD facing forward with two unmistakable pointed ears, rounded cheek tufts and a simple short muzzle. The head sits inside a single simple CURLING FLAME shape that rises along one side and curls above the ears. Keep cat and flame large and readable as one compact emblem, with a broad blue negative-space gap distinguishing the head from the flame. Two large simple blue eyes are allowed, but no whiskers or fine facial lines. Friendly tough retro Atom Cats energy, not a realistic animal portrait.",
+      "audit": "Recognizable two-pointed-ear cat head, rounded cheek tufts and curling flame. Broad continuous ivory areas and blue facial cutouts."
+    },
+    {
+      "id": "vanguard",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v13/vanguard.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 942661,
+      "sha256": "9468508123c8fcca3990970eede8214388f4521eef4f5e22139ad03532e2640d",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-99317ad5-e26d-40db-9139-906fb0305fe5.png",
+      "prompt": "Use case: logo-brand. Asset type: finished raster trait badge for the Wasteland Tactics game. Generate ONE single square badge asset, ideally 1024 by 1024, on a genuinely TRANSPARENT canvas. Center ONE flat die-cut regular HEXAGON with top and bottom points, occupying 85 percent of canvas height and width, with ample transparent margin. The hexagon has a completely flat solid midnight petrol-blue face #224653 and one slender muted-brass rim #B69B61. Inside the hexagon, ONE large bold flat warm-ivory #F2E4BF silhouette fills about 70 percent of the badge. Art direction: Fallout Shelter retro printed-sign illustration, clean confident dark ink contours, tactile graphic enamel-sign DESIGN rendered as FLAT 2D artwork. Prioritize TFT trait-glyph readability at just 20 pixels. Strong recognizable outer shape, broad filled areas, chunky simple geometry, clean blue negative-space cutouts. No text, no words, no letters, no numbers, no labels, no typography, no watermarks, no extra icons, no extra frames, no tiny details, no thin interior lines. NO photorealism, NO 3D render, NO bevel, NO glossy shine, NO reflections, NO gradients, NO shadows, NO fantasy ornament. The exterior of the die-cut hexagon must be fully transparent alpha; do not paint a background or checkerboard.\nCentral ivory glyph: a BROAD ANGULAR PROTECTIVE RIOT SHIELD, squat and sturdy, broad shoulders and tapered bottom, containing exactly ONE large simple petrol-blue downward chevron cutout in its center. The broad shield silhouette must be unmistakable. No sword, no blade, no wings, no star, no additional decorative crest.",
+      "audit": "Broad angular riot-shield silhouette with a single central downward blue chevron. No sword or wings."
+    },
+    {
+      "id": "sniper",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v13/sniper.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1094745,
+      "sha256": "94af3a7ea93f0394ba07baabe1d802b345f071e9b3a377a4e3464bec0fa59c1b",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-d2610302-98fd-4ecf-8389-9c317d682d2e.png",
+      "prompt": "Use case: logo-brand. Asset type: finished raster trait badge for the Wasteland Tactics game. Generate ONE single square badge asset, ideally 1024 by 1024, on a genuinely TRANSPARENT canvas. Center ONE flat die-cut regular HEXAGON with top and bottom points, occupying 85 percent of canvas height and width, with ample transparent margin. The hexagon has a completely flat solid midnight petrol-blue face #224653 and one slender muted-brass rim #B69B61. Inside the hexagon, ONE large bold flat warm-ivory #F2E4BF silhouette fills about 70 percent of the badge. Art direction: Fallout Shelter retro printed-sign illustration, clean confident dark ink contours, tactile graphic enamel-sign DESIGN rendered as FLAT 2D artwork. Prioritize TFT trait-glyph readability at just 20 pixels. Strong recognizable outer shape, broad filled areas, chunky simple geometry, clean blue negative-space cutouts. No text, no words, no letters, no numbers, no labels, no typography, no watermarks, no extra icons, no extra frames, no tiny details, no thin interior lines. NO photorealism, NO 3D render, NO bevel, NO glossy shine, NO reflections, NO gradients, NO shadows, NO fantasy ornament. The exterior of the die-cut hexagon must be fully transparent alpha; do not paint a background or checkerboard.\nCentral ivory glyph: a HEAVY CIRCULAR GUNSIGHT ring with exactly FOUR thick short crosshair ticks at the cardinal directions and one prominent solid central dot. Use broad warm-ivory strokes and very simple large negative-space gaps. The circle, four ticks and dot read together as one clean precision targeting emblem. No weapon illustration, no tiny scale marks, no sight numbers.",
+      "audit": "Heavy circular ring, four broad cardinal crosshair ticks, prominent center dot."
+    },
+    {
+      "id": "caster",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v13/caster.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1078968,
+      "sha256": "2f1649329c025a4f94d0bd5e66d759e0b0d79dde382ea4d6343ef2a0dcb29f8c",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-4a0b55ba-756e-4e26-8a20-d94b5d82568e.png",
+      "prompt": "Use case: logo-brand. Asset type: finished raster trait badge for the Wasteland Tactics game. Generate ONE single square badge asset, ideally 1024 by 1024, on a genuinely TRANSPARENT canvas. Center ONE flat die-cut regular HEXAGON with top and bottom points, occupying 85 percent of canvas height and width, with ample transparent margin. The hexagon has a completely flat solid midnight petrol-blue face #224653 and one slender muted-brass rim #B69B61. Inside the hexagon, ONE large bold flat warm-ivory #F2E4BF silhouette fills about 70 percent of the badge. Art direction: Fallout Shelter retro printed-sign illustration, clean confident dark ink contours, tactile graphic enamel-sign DESIGN rendered as FLAT 2D artwork. Prioritize TFT trait-glyph readability at just 20 pixels. Strong recognizable outer shape, broad filled areas, chunky simple geometry, clean blue negative-space cutouts. No text, no words, no letters, no numbers, no labels, no typography, no watermarks, no extra icons, no extra frames, no tiny details, no thin interior lines. NO photorealism, NO 3D render, NO bevel, NO glossy shine, NO reflections, NO gradients, NO shadows, NO fantasy ornament. The exterior of the die-cut hexagon must be fully transparent alpha; do not paint a background or checkerboard.\nCentral ivory glyph: one clear stylized HUMAN HAND holding ONE chunky ZIGZAG ENERGY BOLT. A short sturdy wrist rises from lower left, an open cupped palm with simplified thick fingers supports a large diagonal lightning bolt pointing upward right. Keep the hand and bolt physically connected as one compact bold silhouette. Atomic energy caster, Fallout retro science sign. No wizard hat, no wand, no stars, no magic circle, no tiny sparks.",
+      "audit": "Simplified hand supports a large diagonal zigzag energy bolt. No wizard or fantasy ornaments."
+    },
+    {
+      "id": "medic",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v13/medic.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1049511,
+      "sha256": "03e45070789b9511e5e740e6a5974de4c40841e12c4ce77d36a22d3a2cc3f1db",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-ed0d5f4e-0c0a-4659-857f-4dbe89d2ac53.png",
+      "prompt": "Use case: logo-brand. Asset type: finished raster trait badge for the Wasteland Tactics game. Generate ONE single square badge asset, ideally 1024 by 1024, on a genuinely TRANSPARENT canvas. Center ONE flat die-cut regular HEXAGON with top and bottom points, occupying 85 percent of canvas height and width, with ample transparent margin. The hexagon has a completely flat solid midnight petrol-blue face #224653 and one slender muted-brass rim #B69B61. Inside the hexagon, ONE large bold flat warm-ivory #F2E4BF silhouette fills about 70 percent of the badge. Art direction: Fallout Shelter retro printed-sign illustration, clean confident dark ink contours, tactile graphic enamel-sign DESIGN rendered as FLAT 2D artwork. Prioritize TFT trait-glyph readability at just 20 pixels. Strong recognizable outer shape, broad filled areas, chunky simple geometry, clean blue negative-space cutouts. No text, no words, no letters, no numbers, no labels, no typography, no watermarks, no extra icons, no extra frames, no tiny details, no thin interior lines. NO photorealism, NO 3D render, NO bevel, NO glossy shine, NO reflections, NO gradients, NO shadows, NO fantasy ornament. The exterior of the die-cut hexagon must be fully transparent alpha; do not paint a background or checkerboard.\nCentral ivory glyph: a LARGE CHUNKY MEDICAL PLUS SIGN with four equally broad arms, flanked by exactly TWO small simple stylized wing shapes, one on each side. The plus dominates the emblem. Wings are very broad flat tapered shapes with at most two large feather notches, keeping the mark readable at 20 pixels. No rod, no snake, no caduceus, no fine feather lines, no extra symbols.",
+      "audit": "Large broad-armed plus sign with one simple wing at each side. No rod or caduceus microdetails."
+    }
+  ]
+}

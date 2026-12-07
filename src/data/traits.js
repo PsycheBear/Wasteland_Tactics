@@ -4,8 +4,8 @@
 //   id        — kebab-case key on this object
 //   name      — display label (Title Case)
 //   color     — hex string used by the trait pill + glow
-//   icon      — unicode fallback rendered if the SVG fails
-//   iconImg   — SVG path under public/images/icons/ (UI uses <img onError> fallback)
+//   icon      — unicode fallback rendered if the image fails
+//   iconImg   — generated faction badges in v15; combat-role badges in v13
 //   bonuses   — { tier: 'human description' } shown in tooltips
 //   effect    — pure (count) => stat-modifier object; combat.js applies it
 //
@@ -22,7 +22,7 @@ export const TRAITS = {
   brotherhood: {
     name: 'Brotherhood',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-brotherhood.svg`,
+    iconImg: `${BASE}/images/traits/v15/brotherhood.webp`,
     color: '#3366CC',
     bonuses: {
       2: '+20 DEF',
@@ -38,7 +38,7 @@ export const TRAITS = {
   railroad: {
     name: 'Railroad',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-railroad.svg`,
+    iconImg: `${BASE}/images/traits/v15/railroad.webp`,
     color: '#888888',
     bonuses: {
       2: '+20% dodge',
@@ -52,11 +52,11 @@ export const TRAITS = {
   goodneighbor: {
     name: 'Goodneighbor',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-goodneighbor.svg`,
+    iconImg: `${BASE}/images/traits/v15/goodneighbor.webp`,
     color: '#9933CC',
     bonuses: {
       2: '+15% lifesteal',
-      4: '+30% lifesteal, +10% bonus gold on win',
+      4: '+30% lifesteal, +10% bonus bottlecaps on win',
     },
     effect: (count) => ({
       lifesteal: count >= 4 ? 0.3 : count >= 2 ? 0.15 : 0,
@@ -66,7 +66,7 @@ export const TRAITS = {
   minutemen: {
     name: 'Minutemen',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-minutemen.svg`,
+    iconImg: `${BASE}/images/traits/v15/minutemen.webp`,
     color: '#4A90D9',
     bonuses: {
       2: 'Allies adjacent to a Minuteman gain +15 ATK',
@@ -80,7 +80,7 @@ export const TRAITS = {
   institute: {
     name: 'Institute',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-institute.svg`,
+    iconImg: `${BASE}/images/traits/v15/institute.webp`,
     color: '#33CCCC',
     bonuses: {
       2: '+25% Ability Power',
@@ -94,7 +94,7 @@ export const TRAITS = {
   cabot: {
     name: 'Cabot',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-cabot.svg`,
+    iconImg: `${BASE}/images/traits/v15/cabot.webp`,
     color: '#CC0066',
     bonuses: {
       1: 'JackCabot starts with 100% AP',
@@ -106,7 +106,7 @@ export const TRAITS = {
   wastelander: {
     name: 'Wastelander',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-wastelander.svg`,
+    iconImg: `${BASE}/images/traits/v15/wastelander.webp`,
     color: '#8B4513',
     bonuses: {
       2: '+15% ATK',
@@ -121,7 +121,7 @@ export const TRAITS = {
   'vault-dweller': {
     name: 'Vault Dweller',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-vault-dweller.svg`,
+    iconImg: `${BASE}/images/traits/v15/vault-dweller.webp`,
     color: '#3399FF',
     bonuses: {
       2: 'Regen 3% max HP per 4s',
@@ -135,7 +135,7 @@ export const TRAITS = {
   'atom-cats': {
     name: 'Atom Cats',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-atom-cats.svg`,
+    iconImg: `${BASE}/images/traits/v15/atom-cats.webp`,
     color: '#FF9900',
     bonuses: {
       1: '+20% ATK, reflect 15% damage taken',
@@ -149,7 +149,7 @@ export const TRAITS = {
   vanguard: {
     name: 'Vanguard',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-vanguard.svg`,
+    iconImg: `${BASE}/images/traits/v13/vanguard.webp`,
     color: '#C0392B',
     bonuses: {
       2: '+20% HP',
@@ -165,7 +165,7 @@ export const TRAITS = {
   sniper: {
     name: 'Sniper',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-sniper.svg`,
+    iconImg: `${BASE}/images/traits/v13/sniper.webp`,
     color: '#556B2F',
     bonuses: {
       2: '+15% range, +20% long-range damage',
@@ -180,7 +180,7 @@ export const TRAITS = {
   caster: {
     name: 'Caster',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-caster.svg`,
+    iconImg: `${BASE}/images/traits/v13/caster.webp`,
     color: '#9B59B6',
     bonuses: {
       2: '+25% Ability Power',
@@ -195,7 +195,7 @@ export const TRAITS = {
   medic: {
     name: 'Medic',
     icon: '',
-    iconImg: `${BASE}/images/icons/trait-medic.svg`,
+    iconImg: `${BASE}/images/traits/v13/medic.webp`,
     color: '#2E8B57',
     bonuses: {
       2: 'Heal lowest-HP ally 5% per 4s',

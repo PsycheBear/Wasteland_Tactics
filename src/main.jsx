@@ -1,9 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import WastelandTactics from './components/Game.jsx';
+import App from './components/App.jsx';
 import { WtErrorBoundary } from './components/UiComponents.jsx';
 import { logError } from './lib/logger.js';
 import './styles.css';
+import './generatedTextures.css';
 
 // Global error listeners — catch anything that escapes React's error boundary
 // (resource loads, async tasks, promise rejections) and route it through the
@@ -23,7 +24,7 @@ if (rootEl) {
   root.render(
     <React.StrictMode>
       <WtErrorBoundary>
-        <WastelandTactics />
+        <App />
       </WtErrorBoundary>
     </React.StrictMode>
   );

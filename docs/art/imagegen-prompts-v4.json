@@ -1,0 +1,21 @@
+{
+  "created": "2026-11-20",
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "vault-wall-v4",
+      "prompt": "Use case: stylized-concept. Asset type: production illustrated back wall texture for an actual 3D Fallout Shelter-style auto-battler arena. Create a wide 16:9 image, straight-on orthographic elevation of a Vault-Tec underground training room wall, NO floor and NO perspective. It should look like Fallout Shelter environmental art: clean dark cartoon contour lines, broad cel-painted shapes, friendly chunky mid-century industrial shapes, warm desaturated cream walls, saturated but muted vault blue enamel and mustard yellow trim. Composition: a huge iconic circular cog-edged vault door in the CENTER with bold simple painted number '38' on its blue hub; arched cream structural beams spanning above, ribbed teal-blue pipes along the upper edge, small warm yellow caged worklights, low cabinets and a retro green terminal on the LEFT, electrical cabinet and several bundled conduits on the RIGHT. Objects all flush to the back wall; center door fills about one-third of image width and three-quarters height. Soft evenly painted light, deep blue-gray contact shadows, restrained edge chips, sparse large scuffs only. Wall fills the image edge to edge. No people, no weapons, no landscape, no foreground floor, no user-interface, no borders, no watermark. This is real scenery art to be mapped onto a vertical wall behind gameplay characters, not a game screenshot or mockup. Keep most detail broad and readable at small game scale. Avoid photographic realism, tiny grunge, gritty horror, neon, and glossy plastic.",
+      "path": "public/images/environments/vault-training-wall-v4.png"
+    },
+    {
+      "key": "shelter-panels-v4",
+      "prompt": "Use case: stylized-concept. Asset type: production game UI surface texture atlas, raw image not mockup. Create a square image with exactly 2 columns and 2 rows, 4 equal square cells, no gaps or grid borders. In the art style of Fallout Shelter, clean broad painted 1950s vault surfaces with low-contrast hand-painted variation. TOP LEFT: warm ivory paper/enamel #e7d6b3 with exceptionally subtle soft paper fibers. TOP RIGHT: Vault-Tec blue enamel #285d7e with broad restrained brush variation. BOTTOM LEFT: light sage painted steel #b7bca1 with subtle uniform wear, calm and clean. BOTTOM RIGHT: dark ink-blue rubberized metal #253b47 with almost invisible blue-gray strokes. Each cell fills its entire exact square edge to edge and is visually continuous. No frames, rivets, bolts, bevels, gradients to black, strong shadows, typography, symbols, logos, borders, photographs, objects or perspective. Low-contrast neutral lighting. Real game text will be placed on these surfaces by code, so keep all four unobtrusive and readable.",
+      "path": "public/images/textures/shelter-command-panels-v4.png"
+    },
+    {
+      "key": "shelter-material-v4",
+      "prompt": "Use case: stylized-concept. Asset type: raw production UV atlas for illustrated 3D characters in a Fallout Shelter-style auto-battler. Wide 2:1 image with exactly FOUR equal columns by TWO equal rows, eight equal square cells, no gutters or borders. TOP ROW, left to right: smooth woven jumpsuit cloth; smooth broad leather jacket panels; smooth brushed armor steel; smooth boot rubber. BOTTOM ROW, left to right: broad simplified fluffy coat fur; broad chunky creature scale skin; smooth synthetic lab-coat textile; smooth painted power-armor enamel. All cells NEUTRAL GRAYSCALE with the SAME medium-light base brightness about 65 percent, extremely restrained contrast, simple broad hand-painted cel-shaded surface detail. Fallout Shelter style: clean friendly cartoon paint, readable color masses, almost flat with light tactile texture, NOT realistic grain or grunge. No seams crossing an entire cell, no distinct objects, no preview spheres, no people, no clothing silhouettes, no shadows, no labels, no typography, no logos, no watermark, no alpha. Fill each of the precise eight square cells edge to edge. This is sampled and tinted by runtime costume colors, not displayed as an illustration. Keep tonal variation no more than about 10 percent around neutral gray, so bold faction palette colors remain dominant.",
+      "path": "public/models/textures/shelter-material-atlas-v4.png"
+    }
+  ]
+}

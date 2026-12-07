@@ -1,0 +1,164 @@
+{
+  "version": 15,
+  "generationMode": "built-in image_gen.imagegen",
+  "skill": "C:/Users/Psyche/.codex/skills/.system/imagegen/SKILL.md",
+  "useCase": "style-transfer",
+  "assetIds": [
+    "brotherhood",
+    "railroad",
+    "institute"
+  ],
+  "calls": 3,
+  "failedGenerationAttempts": [],
+  "sourceEdits": false,
+  "transparentBackground": true,
+  "inputImageRoles": [
+    {
+      "input": 1,
+      "role": "Verified canonical symbol shape reference; only its emblem structure is transferred."
+    },
+    {
+      "input": 2,
+      "role": "Existing project-owned Minutemen badge is the edit target/style template; preserve square alpha, point-up navy hex, slender brass rim and ivory printed-symbol finish.",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v14/minutemen.png"
+    }
+  ],
+  "referencePolicy": "Reference downloads remain only under docs/art/references/factions-v15. No downloaded third-party art is shipped under public.",
+  "officialBrotherhoodCorroboration": {
+    "pageUrl": "https://gear.bethesda.net/products/brotherhood-of-steel-faction-flag",
+    "imageUrl": "https://gear.bethesda.net/cdn/shop/files/GRID-1-FalloutBrotherhoodofSteelBanner.jpg?v=1726850270&width=1946",
+    "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/docs/art/references/factions-v15/brotherhood-official-flag.jpg",
+    "inspected": true,
+    "description": "Official Bethesda Gear product image corroborating the sword, three gears, circular enclosure and swept wings. The flag is shown hanging vertically, so its whole emblem is rotated relative to the upright game symbol reference."
+  },
+  "currentBadgeAudit": {
+    "brotherhood": "The v13 badge used a generic winged sword without the canonical gear circle or three gears.",
+    "railroad": "The v13 badge used a starburst above railway tracks instead of the actual lantern emblem.",
+    "institute": "The v13 badge used a generic atom instead of the Institute's Vitruvian human/circle.",
+    "minutemen": "The v14 badge's musket/lightning/three-star emblem and navy/brass/ivory finish were retained as the visual style target."
+  },
+  "postProcessing": "None. All generated original PNGs were copied unchanged to public/images/traits/v15. No WebP encoding, image edits, CLI or API fallback.",
+  "visualInspection": {
+    "allInputsSeenBeforeGeneration": true,
+    "allOutputsInspected": true,
+    "canonicalStructuresAccepted": true,
+    "alphaVerified": true,
+    "limitation": "The generated printed-color finish has slight tonal texture; no 3D bevel, reflection or glossy rendering is present. Fine details are reduced to retain readable openings."
+  },
+  "assets": [
+    {
+      "id": "brotherhood",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1165336,
+      "sha256": "2da950a12c5b9a7d2bf410f8102e1e19647be5c8b2dc0bd2a11cd429bd8aa4c5",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v15/brotherhood.png",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-fddf5e8c-afdd-4258-974c-a7a3bcabcbb9.png",
+      "prompt": "Use case: style-transfer. Make a precise faction-emblem replacement in Image 2, which is the EXISTING Wasteland Tactics Minutemen badge and the EDIT TARGET. Image 1 is ONLY the canonical Fallout faction-symbol SHAPE reference. Preserve Image 2's square transparent canvas, centered point-up hexagonal silhouette, navy petrol-blue face, slender muted brass perimeter, warm-ivory ink color, flat printed Fallout Shelter sign-art finish and generous readable negative spaces. The single hexagonal badge should fill about 90% of the square with fully transparent exterior. Change ONLY its interior symbol, replacing the Minutemen musket/lightning/stars completely with the specified authentic faction emblem from Image 1. Reproduce that canonical emblem's overall layout and distinctive structure, rather than inventing a generic thematic substitute. Render it in warm ivory, with the blue face showing through its interior openings. Keep enough space between symbol and brass rim. Use thick confident simple contours that stay legible at a 20–32px UI size; keep the actual symbol recognizably complete, not reduced to a super-abstract generic glyph. No words, letters, numbers, labels, extra stars, ornaments, new border, scenery, people outside the emblem, 3D bevel, shine or gloss. Do not reproduce the reference image's photo background, flag fabric, source color or black background. Output one polished square transparent PNG-style badge.\nFaction: BROTHERHOOD OF STEEL. Image 1 is the verified Fallout 4 classic logo. EXACT canonical structure: ONE central upright straight sword, POINT UP, with crossguard and round pommel BELOW the circular gear emblem; a thin but clearly readable CIRCLE behind the sword; EXACTLY THREE cogwheels INSIDE that circle, one LARGE gear in the upper/right half and TWO SMALLER gears arranged on the left half, each with an obvious open circular hub; TWO broad SWEPT FEATHERED WINGS curving up and outward around the LOWER half of the circle. Their roots meet low behind the sword; each outer wing has several clear simple pointed feather tips. The sword passes in front of the gears and extends above/below the circle. All three gears, the circle, the sword and the swept lower wings MUST remain visibly distinct. Do NOT make the old generic winged sword without gears. Do NOT replace with a shield, flat spread eagle, single cog or angular fantasy logo.",
+      "references": [
+        {
+          "pageUrl": "https://fallout.fandom.com/wiki/Brotherhood_of_Steel_(Fallout_4)",
+          "imageUrl": "https://static.wikia.nocookie.net/fallout/images/4/42/BOS_Fo4_Classic_Logo.png/revision/latest?cb=20220815020554",
+          "type": "Fallout 4 classic faction-symbol image hosted by Fallout Wiki",
+          "shape": "Point-up sword; round gear enclosure; large upper/right gear and two smaller left gears; lower swept feather wings; crossguard/pommel low on the sword.",
+          "role": "Input 1: symbol shape",
+          "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/docs/art/references/factions-v15/brotherhood-game-classic.png",
+          "inspected": true
+        },
+        {
+          "role": "Input 2: existing project style/edit target",
+          "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v14/minutemen.png",
+          "inspected": true
+        }
+      ],
+      "inspection": "Generated symbol retains the canonical three gears with open hubs in the correct one-large/two-small arrangement, vertical point-up sword, circular ring and swept lower wings. It preserves the Minutemen palette and hex styling."
+    },
+    {
+      "id": "railroad",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1093294,
+      "sha256": "72f0de1a54b15124969c79b12415c0144602a91478396f07044cc5acaaa2a181",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v15/railroad.png",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-c3a2414a-8654-40a0-9f23-8345d5575e87.png",
+      "prompt": "Use case: style-transfer. Make a precise faction-emblem replacement in Image 2, which is the EXISTING Wasteland Tactics Minutemen badge and the EDIT TARGET. Image 1 is ONLY the canonical Fallout faction-symbol SHAPE reference. Preserve Image 2's square transparent canvas, centered point-up hexagonal silhouette, navy petrol-blue face, slender muted brass perimeter, warm-ivory ink color, flat printed Fallout Shelter sign-art finish and generous readable negative spaces. The single hexagonal badge should fill about 90% of the square with fully transparent exterior. Change ONLY its interior symbol, replacing the Minutemen musket/lightning/stars completely with the specified authentic faction emblem from Image 1. Reproduce that canonical emblem's overall layout and distinctive structure, rather than inventing a generic thematic substitute. Render it in warm ivory, with the blue face showing through its interior openings. Keep enough space between symbol and brass rim. Use thick confident simple contours that stay legible at a 20–32px UI size; keep the actual symbol recognizably complete, not reduced to a super-abstract generic glyph. No words, letters, numbers, labels, extra stars, ornaments, new border, scenery, people outside the emblem, 3D bevel, shine or gloss. Do not reproduce the reference image's photo background, flag fabric, source color or black background. Output one polished square transparent PNG-style badge.\nFaction: THE RAILROAD. Image 1 is the verified Fallout 4 in-game faction flag. EXACT canonical symbol: a single UPRIGHT OLD-FASHIONED LANTERN silhouette: rounded handle/top knob, broad horizontal cap, two thick outer side rails bowed slightly outward, a broad flat stepped BASE and a clearly open blue central chamber. Within the chamber, place EXACTLY TWO diagonally crossed ELLIPTICAL ORBIT LOOPS, with broad clear holes, floating directly ABOVE the small fuel-burner nub. These two loops form a tilted X-shaped atom-like knot. No central atom dot and no third orbit. The lantern dominates; the two loops are small enough to be fully enclosed yet readable. The source flag's white-on-mustard coloring is not retained: use the target badge's ivory-on-navy. NO railway tracks, NO starburst, NO generic glowing light bulb, NO train.",
+      "references": [
+        {
+          "pageUrl": "https://fallout.fandom.com/wiki/The_Railroad",
+          "imageUrl": "https://vignette.wikia.nocookie.net/fallout/images/9/94/FO4_Railroad_flag.png/revision/latest?cb=20170213143132",
+          "type": "Fallout 4 faction flag game-art image hosted by Fallout Wiki",
+          "shape": "Upright lantern with rounded top knob, broad cap and base, thick side rails, two crossed elliptical orbit loops in its open chamber above the burner nub.",
+          "role": "Input 1: symbol shape",
+          "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/docs/art/references/factions-v15/railroad-game-flag.png",
+          "inspected": true
+        },
+        {
+          "role": "Input 2: existing project style/edit target",
+          "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v14/minutemen.png",
+          "inspected": true
+        }
+      ],
+      "inspection": "Generated symbol retains a full lantern silhouette, open chamber and exactly two crossed loops above the fuel nub. No railway tracks, starburst, generic atom dot or third orbit."
+    },
+    {
+      "id": "institute",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes": 1091023,
+      "sha256": "c65acd30e94586823e9708210c409e66f0e70791c22d4475961fbf103e5b5c30",
+      "path": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v15/institute.png",
+      "originalPath": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2232c-6696-70d3-8ba2-cf88a45c6340\\exec-6ef7bc2d-8401-47d5-a3e9-51e9c5547b44.png",
+      "prompt": "Use case: style-transfer. Make a precise faction-emblem replacement in Image 2, which is the EXISTING Wasteland Tactics Minutemen badge and the EDIT TARGET. Image 1 is ONLY the canonical Fallout faction-symbol SHAPE reference. Preserve Image 2's square transparent canvas, centered point-up hexagonal silhouette, navy petrol-blue face, slender muted brass perimeter, warm-ivory ink color, flat printed Fallout Shelter sign-art finish and generous readable negative spaces. The single hexagonal badge should fill about 90% of the square with fully transparent exterior. Change ONLY its interior symbol, replacing the Minutemen musket/lightning/stars completely with the specified authentic faction emblem from Image 1. Reproduce that canonical emblem's overall layout and distinctive structure, rather than inventing a generic thematic substitute. Render it in warm ivory, with the blue face showing through its interior openings. Keep enough space between symbol and brass rim. Use thick confident simple contours that stay legible at a 20–32px UI size; keep the actual symbol recognizably complete, not reduced to a super-abstract generic glyph. No words, letters, numbers, labels, extra stars, ornaments, new border, scenery, people outside the emblem, 3D bevel, shine or gloss. Do not reproduce the reference image's photo background, flag fabric, source color or black background. Output one polished square transparent PNG-style badge.\nFaction: THE INSTITUTE. Image 1 is the verified Fallout 4-derived Institute symbol. EXACT canonical symbol: a single bold near-circular OUTER RING interrupted at the places where the central stylized VITRUVIAN HUMAN's extended arms/feet cross it. The central upright figure has a small faceless oval HEAD; one solid tapered TORSO; FOUR ARM POSITIONS total, a horizontal pair stretched out to left/right and a second diagonal pair raised toward upper-left/upper-right; and FOUR LEG POSITIONS total, two near-upright central leg shapes and two wider diagonally splayed legs toward lower-left/lower-right. Preserve the recognizable symmetric overlapping Vitruvian-Man structure and open gaps, as in Image 1. Keep it a clean scientific human emblem inside its ring, with no anatomy detail. Translate the reference's red shape to target warm ivory. NO atomic orbital ellipses, NO generic atom, NO cog, NO single T-pose person.",
+      "references": [
+        {
+          "pageUrl": "https://commons.wikimedia.org/wiki/File:Institute_symbol.svg",
+          "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Institute_symbol.svg/500px-Institute_symbol.svg.png",
+          "type": "Wikimedia Commons vector reproduction sourced to Fallout 4; community-uploaded reference, not a newly official Bethesda asset",
+          "shape": "Vitruvian human in an interrupted circle: small faceless head, torso, horizontal and raised arm positions, central and wider splayed leg positions; no atomic ellipses.",
+          "role": "Input 1: symbol shape",
+          "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/docs/art/references/factions-v15/institute-symbol.png",
+          "inspected": true
+        },
+        {
+          "role": "Input 2: existing project style/edit target",
+          "localPath": "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/traits/v14/minutemen.png",
+          "inspected": true
+        }
+      ],
+      "inspection": "Generated symbol retains a faceless Vitruvian human, diagonal raised and horizontal arm positions, central and splayed leg positions, and interrupted outer circle. Its arrangement matches the supplied geometric reference."
+    }
+  ]
+}

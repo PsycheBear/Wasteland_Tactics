@@ -7,11 +7,12 @@
 
 import React from 'react';
 import { useCombatTick } from '../../game/uiStores.js';
+import { CAMPAIGN_COMBAT_SECONDS, CAMPAIGN_STEP_SECONDS } from '../../systems/combatRules.js';
 
 export default function CombatProgressBar() {
   const combatTick = useCombatTick();
-  const remainingPct = Math.max(0, (1 - combatTick / 150) * 100);
-  const remainingSec = Math.max(0, Math.ceil((150 - combatTick) / 10)); // 10 ticks ≈ 1 second
+  const remainingSec = Math.max(0, Math.ceil(CAMPAIGN_COMBAT_SECONDS - combatTick * CAMPAIGN_STEP_SECONDS));
+  const remainingPct = Math.max(0, (1 - combatTick * CAMPAIGN_STEP_SECONDS / CAMPAIGN_COMBAT_SECONDS) * 100);
   const fillColor = remainingPct > 50 ? '#4eff4e' : remainingPct > 25 ? '#ffaa00' : '#ff4444';
   const glow = remainingPct > 50 ? 'rgba(78,255,78,0.4)' : remainingPct > 25 ? 'rgba(255,170,0,0.55)' : 'rgba(255,68,68,0.7)';
   return (

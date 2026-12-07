@@ -3,41 +3,26 @@
  * Categories: ballistic, energy, melee, explosive, healer, stealth
  */
 export const WEAPON_TYPES = {
-  // Cost 1
-  preston:     'ballistic',   // Minuteman with laser musket — ballistic style
-  sturges:     'melee',       // Mechanic, melee classified
-  dogmeat:     'melee',       // Dog, physical attacks
-  moira:       'energy',      // Experimental weapons, tech trait
-  marcy:       'ballistic',   // Pipe pistol vibes
-
-  // Cost 2
-  piper:       'ballistic',   // Reporter with a pistol
-  cait:        'melee',       // Brawler, fists/bat
-  hancock:     'melee',       // Knife-wielding ghoul
-  codsworth:   'energy',      // Flamer/laser — energy classification
-  fahrenheit:  'melee',       // Raider melee with fire
-
-  // Cost 3
-  nick:        'ballistic',   // Detective with a revolver
-  maccready:   'ballistic',   // Sniper rifle — long range ballistic
-  curie:       'healer',      // Primary healer, stimpaks
-  deacon:      'stealth',     // Railroad spy, stealth operative
-  wiseman:     'melee',       // Ghoul elder, melee range
-
-  // Cost 4
-  strong:      'melee',       // Super mutant, pure melee brute
-  danse:       'energy',      // Power armor + laser rifle
-  maxson:      'energy',      // Final Judgment gatling laser
-  kellogg:     'ballistic',   // Cybernetic assassin with pistol
-
-  // Cost 5
-  dima:        'energy',      // Synth leader, tech abilities
-  deathclaw:   'melee',       // Giant claws, pure melee
-  liberty:     'explosive',   // Liberty Prime throws nukes
+  // Cosmetic sound/VFX families only. Effective melee/ranged mode is carried
+  // separately by the combat actor, including the three dual-range companions.
+  cade: 'healer', curie: 'healer', dogmeat: 'melee', glory: 'ballistic',
+  irma: 'healer', maccready: 'ballistic', magnolia: 'healer', moira: 'energy',
+  preston: 'energy', ronnie: 'energy', sturges: 'melee', tom: 'melee',
+  cait: 'melee', deacon: 'stealth', nick: 'ballistic', piper: 'ballistic',
+  fahrenheit: 'ballistic', hancock: 'ballistic', ingram: 'healer',
+  'mother-isolde': 'energy', pickman: 'melee', strong: 'melee', danse: 'energy',
+  desdemona: 'ballistic', 'jack-cabot': 'energy', kellogg: 'ballistic',
+  'madison-li': 'energy', 'sarah-lyon': 'energy', zeek: 'melee', cross: 'energy',
+  dima: 'energy', maxson: 'energy', shaun: 'energy', 'silver-shroud': 'ballistic',
+  'sole-survivor': 'ballistic', virgil: 'energy', 'x6-88': 'energy',
+  deathclaw: 'melee', 'robot-dog': 'melee',
+  // Existing saves and older replays can still contain these retired IDs.
+  marcy: 'ballistic', codsworth: 'energy', wiseman: 'melee', liberty: 'explosive',
 };
 
 /** Get weapon type for a unit, defaults to 'ballistic' */
-export const getWeaponType = (unitId) => WEAPON_TYPES[unitId] || 'ballistic';
+export const getWeaponType = (unitId, attackMode) => attackMode === 'melee' ? 'melee'
+  : Object.hasOwn(WEAPON_TYPES, unitId) ? WEAPON_TYPES[unitId] : 'ballistic';
 
 /** Animation color palette per weapon type */
 export const WEAPON_COLORS = {

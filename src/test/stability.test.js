@@ -92,6 +92,18 @@ describe('migrateSave', () => {
     expect(out.version).toBe(SAVE_VERSION);
     expect(out.itemInventory).toEqual(['wonderGlue']);
   });
+
+  it.each([
+    [true, true], [false, false],
+    [[false, true, false, false, false], true], [[false, false, false, false, false], false],
+    [[], false], [[0, 'true', null], false],
+    [undefined, false], [null, false], ['true', false], [1, false], [{ locked: true }, false],
+  ])('migrates legacy/current shop lock %j to the complete-shop boolean %s', (shopLocked, expected) => {
+    const save = { ...validV1, version: 2, shopLocked };
+    const before = structuredClone(save);
+    expect(migrateSave(save)).toMatchObject({ version: 3, shopLocked: expected });
+    expect(save).toEqual(before);
+  });
 });
 
 describe('triggerAbility — empty target pools', () => {

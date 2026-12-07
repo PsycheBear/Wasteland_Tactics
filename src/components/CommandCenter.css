@@ -1,0 +1,165 @@
+.command-page, .battle-lab {
+  --command-bg: #0a1118;
+  --command-panel: #101c26;
+  --command-line: #2b404e;
+  --command-text: #eef3ed;
+  --command-muted: #a1b1ba;
+  --command-gold: #d4ad67;
+  --command-blue: #62c8df;
+  --command-red: #ed846f;
+  color-scheme: dark;
+}
+.command-page { min-height: 100vh; padding: 0 28px 28px; color: var(--command-text); background: radial-gradient(ellipse at 50% 0%, #22394580, transparent 60%), linear-gradient(#24344115 1px, transparent 1px), linear-gradient(90deg, #24344115 1px, transparent 1px), var(--command-bg); background-size: auto,40px 40px,40px 40px,auto; font: 16px/1.5 'Segoe UI',system-ui,sans-serif; }
+.command-page *, .command-page *::before, .command-page *::after { box-sizing: border-box; }
+.command-page button, .command-page input, .command-page select, .command-page textarea { font: inherit; }
+.command-page button { cursor: pointer; }
+.command-page button:disabled { opacity: .45; cursor: default; }
+.command-page h1, .command-page h2, .command-page h3, .command-page p { margin: 0; }
+.command-page h1 { font-size: clamp(30px,3vw,44px); line-height: 1.1; letter-spacing: -.035em; }
+.command-page h2 { font-size: 18px; }
+.command-page h3 { font-size: 16px; }
+.command-page :focus-visible, .command-header :focus-visible { outline: 2px solid #e4c389; outline-offset: 3px; }
+.command-page a { color: var(--command-blue); }
+.command-header { max-width: 1760px; margin: 0 auto; min-height: 82px; border-bottom: 1px solid var(--command-line); display: flex; gap: 24px; align-items: center; justify-content: space-between; font-family: 'Segoe UI',system-ui,sans-serif; }
+.command-brand { display: flex; align-items: center; gap: 10px; color: #eef3ed; font-size: 14px; font-weight: 700; letter-spacing: .09em; line-height: 1.4; flex-shrink: 0; }
+.command-brand small { display: block; font: 11px/1.5 'Share Tech Mono',monospace; color: #98acb9; font-weight: 400; letter-spacing: .08em; margin-top: 3px; }
+.command-brand > span:last-child { white-space: nowrap; }
+.arena-accessible-grid { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+.arena-accessible-grid:focus-within { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; clip-path: none !important; white-space: normal !important; }
+.arena-loading { min-height: 350px; display: grid; place-items: center; color: #d4ad67; background: #101b25; font: 15px 'Segoe UI',sans-serif; }
+.battle-lab .lab-combat-surface.has-real-3d { padding: 0; transform: none; margin: 10px 0; background: #17202a; overflow: hidden; border-color: #8d784f; }
+.wt-campaign-3d { position: relative; width: 100%; min-height: 340px; flex: 1; z-index: 1; }
+.wt-campaign-3d .arena-3d { height: 100%; min-height: 350px; }
+.command-brand-mark { display: grid; place-items: center; width: 36px; height: 40px; color: #d4ad67; background: #d4ad670b; border: 1px solid #d4ad6760; font: 24px 'Share Tech Mono',monospace; clip-path: polygon(12% 0,100% 0,100% 88%,88% 100%,0 100%,0 12%); }
+.command-nav { display: flex; align-self: stretch; align-items: stretch; gap: 20px; }
+.command-nav button { font: 600 14px/1.3 'Segoe UI',system-ui,sans-serif; background: none; color: #a1b1ba; border: 0; border-bottom: 2px solid transparent; padding: 0 3px; cursor: pointer; white-space: nowrap; }
+.command-nav button:hover { color: #eef3ed; }
+.command-nav button.is-active { color: #d4ad67; border-bottom-color: #d4ad67; }
+.command-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.command-btn { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 39px; padding: 8px 14px; border: 1px solid #3c505d; border-radius: 4px; background: #172630; color: #eef3ed; font-size: 14px !important; font-weight: 600 !important; text-decoration: none; cursor: pointer; line-height: 1.4; }
+.command-btn:hover:not(:disabled) { background: #223644; border-color: #7894a5; }
+.command-btn.primary { background: #d4ad67; border-color: #e4c389; color: #181510; }
+.command-btn.primary:hover:not(:disabled) { background: #e9c88d; }
+.command-btn.quiet { background: transparent; border-color: transparent; color: #a1b1ba; }
+.command-btn.danger { color: #ffb4a4; border-color: #ed846f70; }
+.command-panel { border: 1px solid var(--command-line); border-radius: 5px; background: #101c26ed; padding: 18px; min-width: 0; }
+.command-field { display: flex; flex-direction: column; gap: 5px; color: var(--command-muted); font-size: 14px; min-width: 0; }
+.command-page input, .command-page select, .command-page textarea { background: #08121b; border: 1px solid #344957; color: #eef3ed; border-radius: 4px; min-height: 38px; padding: 7px 10px; min-width: 0; font-size: 14px; }
+.command-page select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23d4ad67' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+.command-intro { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 18px; max-width: 1760px; margin: 0 auto; padding: 28px 0 22px; }
+.command-intro p { color: var(--command-muted); margin-top: 10px; }
+.command-kicker { color: var(--command-gold); font: 12px/1.5 'Share Tech Mono',monospace; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+.command-note { font-size: 14px; line-height: 1.6; color: var(--command-muted); }
+.command-error { padding: 12px; border: 1px solid #ed846f80; background: #ed846f0c; color: #ffb4a4; border-radius: 4px; font-size: 14px; }
+.command-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 15px; border: 1px solid var(--command-line); border-radius: 5px; background: #111e28; }
+@media(max-width:1250px) { .command-page { padding-inline: 18px; } .command-header { gap: 16px; flex-wrap: wrap; padding-top: 14px; } .command-brand { flex: 1; } .command-nav { order: 3; width: 100%; height: 46px; gap: 24px; } .command-actions { margin-bottom: 5px; } }
+@media(max-width:680px) { .command-page { padding-inline: 12px; } .command-brand { font-size: 12px; gap: 8px; } .command-brand small { font-size: 10px; letter-spacing: 0; } .command-brand-mark { width: 30px; height: 35px; } .command-nav { justify-content: space-between; gap: 8px; } .command-nav button { font-size: 13px; } .command-header { gap: 8px; } .command-actions .command-btn { padding: 7px 9px; font-size: 13px !important; } .command-intro { padding-top: 22px; } .command-panel { padding: 13px; } }
+@media(prefers-reduced-motion:reduce) { .command-page *, .command-page *::before, .command-page *::after { animation: none !important; transition: none !important; } }
+
+/* Shared Fallout Shelter skin. Doubled root specificity also wins over lazy
+   mode styles, keeping one palette when a tool's CSS loads after navigation. */
+.command-page.command-page {
+  --command-bg: #d4d9bf;
+  --command-panel: #f5e8c9;
+  --command-line: #9fae98;
+  --command-text: #293f45;
+  --command-muted: #607266;
+  --command-gold: #9d7128;
+  --command-blue: #326c87;
+  --command-red: #a6533d;
+  --lab-bg: #d4d9bf;
+  --lab-panel: #f5e8c9;
+  --lab-panel-deep: #dce2c7;
+  --lab-line: #a2af98;
+  --lab-text: #293f45;
+  --lab-muted: #607266;
+  --lab-gold: #9d7128;
+  --lab-blue: #326c87;
+  --lab-red: #a6533d;
+  --practice-gold: #9d7128;
+  --practice-line: #a2af98;
+  --practice-dim: #607266;
+  color-scheme: light;
+  color: #293f45;
+  background: radial-gradient(ellipse at 50% 0%, #f8edcf, #d4d9bf 58%, #b8c5ad);
+}
+.command-page.command-page h1 { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-weight: 900; letter-spacing: -.025em; color: #2e5b71; }
+.command-page.command-page h1 > span { color: #9d7128; }
+.command-page.command-page :is(.command-kicker, .lab-eyebrow) { color: #8e6828; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-weight: 800; letter-spacing: .12em; }
+.command-page.command-page .command-header { color: #fff0cf; border: 2px solid #254e65; border-top: 0; border-radius: 0 0 10px 10px; padding-inline: 16px; background-color: #376f8a; box-shadow: inset 0 -3px 0 #e9bc47, 0 3px 0 #254e6522; }
+.command-page.command-page .command-brand { color: #fff0cf; letter-spacing: .06em; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+.command-page.command-page .command-brand small { color: #d8e0c9; }
+.command-page.command-page .command-brand-mark { clip-path: none; border-radius: 7px; border: 1px solid #244b61; background: #ecc75f; color: #254e65; box-shadow: inset 0 1px 0 #fff0b5, 0 2px 0 #254e65; }
+.command-page.command-page .command-nav button { color: #d9e5d4; border-bottom-width: 3px; font-weight: 700; }
+.command-page.command-page .command-nav button:hover { color: #fff4d6; }
+.command-page.command-page .command-nav button.is-active { color: #f9d66f; border-bottom-color: #f9d66f; }
+.command-page.command-page :is(.command-btn, .lab-btn) { color: #fff0cf; background: #376f8a; border: 1px solid #254e65; border-radius: 6px; font-weight: 700; box-shadow: inset 0 1px 0 #84a7b4, 0 2px 0 #254e65; }
+.command-page.command-page :is(.command-btn, .lab-btn):hover:not(:disabled) { color: #fff5da; background: #477f97; border-color: #254e65; }
+.command-page.command-page :is(.command-btn, .lab-btn).primary { color: #254e65; background: linear-gradient(#f4d47a, #e7ba46); border-color: #254e65; box-shadow: inset 0 1px 0 #fff2bc, 0 2px 0 #254e65; }
+.command-page.command-page :is(.command-btn, .lab-btn).primary:hover:not(:disabled) { color: #254e65; background: #ffe1a0; }
+.command-page.command-page :is(.command-btn, .lab-btn).quiet { color: #426456; background: #e4e6ca; border-color: #9cae98; box-shadow: inset 0 1px 0 #fbf4d9, 0 2px 0 #7b96884d; }
+.command-page.command-page .command-header .command-btn.quiet { color: #fff0cf; background: #315f77; border-color: #93afa6; }
+.command-page.command-page :is(.command-btn, .lab-btn).danger { color: #8d4533; background: #edcfac; border-color: #b17f5b; box-shadow: inset 0 1px 0 #ffe9ca, 0 2px 0 #8b654844; }
+.command-page.command-page :is(.command-panel, .lab-panel, .lab-arena) { color: #293f45; background-color: #f5e8c9; border: 2px solid #46768a; border-radius: 8px; box-shadow: inset 0 1px 0 #fff6df, 0 3px 0 #254e6526; }
+.command-page.command-page :is(.command-toolbar, .lab-toolbar, .practice-toolbar) { color: #35575e; background-color: #c6d0b8; border-color: #829c8c; border-radius: 7px; box-shadow: inset 0 1px 0 #eaf0d7, 0 2px 0 #254e6520; }
+.command-page.command-page :is(input, select, textarea, .practice-search) { color: #294855; background-color: #fff5dc; border-color: #8fa293; border-radius: 5px; }
+.command-page.command-page :is(input, textarea)::placeholder { color: #798876; }
+.command-page.command-page select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23315f77' stroke-width='2'/%3E%3C/svg%3E"); }
+.command-page.command-page :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid #ba8224; outline-offset: 3px; }
+.command-page.command-page :is(.command-error, .lab-error) { color: #8c4434; background: #f4d7b2; border-color: #b87f59; }
+.command-page.command-page :is(.lab-notice, .practice-notice) { color: #41614e; background: #e3e8c9; border-color: #7d9a78; }
+.command-page.command-page :is(.lab-panel-heading, .bench-section-heading, .practice-panel-heading) { color: #315f77; border-color: #b3baa0; }
+.command-page.command-page :is(.lab-panel-heading h2, .lab-panel-heading h3, .practice-panel-heading h2, .practice-panel-heading h3) { color: #315f77; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-weight: 800; }
+.command-page.command-page :is(.lab-modal-backdrop, .bench-modal-backdrop, .practice-modal-backdrop) { background: #254e6580; backdrop-filter: blur(5px); }
+.command-page.command-page :is(.lab-modal, .bench-modal, .practice-modal) { color: #293f45; background: #f5e8c9; border-color: #376f8a; border-radius: 9px; box-shadow: 0 12px 50px #254e6540; }
+.command-page.command-page :is(.lab-modal h2, .practice-modal h2) { color: #315f77; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-weight: 800; }
+.command-page.command-page :is(.lab-tabs button, .lab-cost-filters button, .lab-star-picker button, .bench-stars button, .bench-tabs button, .practice-tabs button) { color: #4d6b66; background: #e2e4c7; border-color: #9cab93; border-radius: 5px; }
+.command-page.command-page :is(.lab-tabs button, .lab-cost-filters button, .lab-star-picker button, .bench-stars button, .bench-tabs button).is-active,
+.command-page.command-page :is(.lab-tabs button, .lab-cost-filters button, .lab-star-picker button)[aria-pressed=true],
+.command-page.command-page .practice-tabs button.active { color: #315f77; background: #f0cf73; border-color: #9f803b; }
+.command-page.command-page :is(.lab-roster-card, .lab-item-slot, .lab-item-option, .lab-stats > *, .lab-summary-grid > *) { color: #293f45; background: #fff1d2; border-color: #a7b59a; border-radius: 5px; }
+.command-page.command-page :is(.lab-roster-card:hover, .lab-item-slot:hover, .lab-item-option:hover) { background: #f2d994; border-color: #ab873b; }
+.command-page.command-page :is(.lab-portrait, .lab-hex-portrait, .bench-portrait, .practice-picture) { color: #315f77; background: #e7dfbe; border-color: #9bad93; border-radius: 5px; }
+.command-page.command-page .lab-unit-cost { background: #376f8a; color: #ffe2a0; border-radius: 4px; }
+.command-page.command-page .lab-unit-name { color: #315f77; font-weight: 650; }
+.command-page.command-page :is(.lab-trait, .practice-traits > span) { color: #586f60; background: #e3e7cc; border-color: #a7b59a; }
+.command-page.command-page :is(.lab-trait.active, .practice-traits > span.active) { color: #7b5b29; background: #f1daa0; border-color: #b89b5b; }
+.command-page.command-page :is(.lab-board-footer, .lab-replay-controls, .lab-runbar) { color: #4b675e; background: #d6dfc1; border-color: #92a58b; }
+.command-page.command-page .lab-help kbd { color: #315f77; background: #f3e5bd; border-color: #9fa98c; }
+.command-page.command-page .lab-hex-face { background: #89a08e; }
+.command-page.command-page .lab-hex-face::before { background: linear-gradient(140deg, #e0e5c8, #c5d2b8); }
+.command-page.command-page .lab-hex.occupied .lab-hex-face { background: var(--lab-team); }
+.command-page.command-page .lab-hex:hover:not(:disabled) .lab-hex-face::before { background: #e8dca8; }
+.command-page.command-page .lab-hex.selected .lab-hex-face { background: #aa7c24; }
+.command-page.command-page .lab-hex-name { color: #254e65; text-shadow: 0 1px 0 #fff2cf, 0 -1px 2px #fff2cf; font-weight: 650; }
+.command-page.command-page .lab-hex-stars { color: #a77a29; text-shadow: 0 1px 0 #fff0bd; }
+.command-page.command-page .lab-cell-coordinate { color: #6d8471; }
+.command-page.command-page :is(.lab-health, .lab-mana, .lab-damage-track) { background: #9cab93; }
+.command-page.command-page .lab-damage-segment[data-type=true], .command-page.command-page .lab-legend > span[data-type=true]::before { background: #42616b; }
+.command-page.command-page .lab-log { color: #506b60; background: #e5e4c9; border-color: #a3b094; }
+.command-page.command-page .arena-loading { background: #e3e5c8; color: #315f77; }
+.command-page.unit-benchmark :is(.bench-slot > span, summary, .bench-runbar p, .bench-scrubber, .bench-chart-legend, .bench-table, .bench-table th, .bench-table caption, .bench-model-note h3) { color: #45645e; }
+.command-page.unit-benchmark :is(.bench-empty, .bench-metrics > div, .bench-timing, .bench-table thead th, .bench-model-note) { background: #e0e5c8; color: #426258; border-color: #a0b097; }
+.command-page.unit-benchmark .bench-empty > div > span { color: #4e6c64; background: #fff0cd; border-color: #a9b69a; }
+.command-page.unit-benchmark :is(.bench-empty-note, .bench-timing b, .bench-subject small) { color: #58715f; }
+.command-page.unit-benchmark .bench-chart svg text { fill: #526d65; }
+.command-page.unit-benchmark .bench-gridline { stroke: #aaba9f; }
+.command-page.unit-benchmark .bench-chart svg path[fill=none], .command-page.unit-benchmark .bench-chart-legend i { filter: brightness(.65) saturate(.85); }
+.command-page.unit-benchmark .bench-cursor { stroke: #315f77; }
+.command-page.unit-benchmark :is(.bench-cast-mark, .bench-events b) { color: #7e6092; stroke: #7e6092; }
+.command-page.unit-benchmark .bench-table :is(td, th) { border-bottom-color: #b1bca2; }
+.command-page.unit-benchmark .bench-table .bench-positive { color: #4f784b; }
+.command-page.unit-benchmark .bench-table .bench-negative { color: #a5513b; }
+.command-page.unit-benchmark .bench-table tr.is-selected { background: #efd591; }
+.command-page.practice-room :is(.practice-timer, .practice-unit-slot.bench, .practice-shop-card, .practice-inventory button) { color: #315f77; background: #f5e8c9; border-color: #93a58e; }
+.command-page.practice-room .practice-board-panel { background: linear-gradient(#c9d4b8, #b4c7ad) !important; }
+.command-page.practice-room .practice-unit-slot.hex { background: #7d9985; color: #315f77; }
+.command-page.practice-room .practice-unit-slot.hex::before { background: #dce5c8; }
+.command-page.practice-room .practice-unit-slot.hex.selected::before { background: #f1d47b; }
+.command-page.practice-room .practice-unit-slot.selected { filter: none; }
+.command-page.practice-room .practice-empty-coordinate { color: #718d77; }
+.command-page.practice-room .practice-tile-name { color: #315f77; text-shadow: 0 1px 1px #fff0ce; font-weight: 650; }
+.command-page.practice-room .practice-stars { color: #a57827; text-shadow: 0 1px 0 #fff0be; }
+.command-page.practice-room :is(.practice-gear-count, .practice-shop-card > span:last-child, .practice-review-grid b) { color: #667453; }
+.command-page.practice-room .practice-shop-card > kbd { color: #ffe1a0; background: #376f8a; }
+.command-page.practice-room .practice-sell { color: #8d4533 !important; background: #edcfac; border-color: #b17f5b !important; }

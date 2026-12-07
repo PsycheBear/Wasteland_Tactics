@@ -1,0 +1,41 @@
+/* Original ImageGen surfaces. Atlas: paper / blue enamel / sage / dark navy.
+   The 2x2 atlas is deliberately subtle; text and controls remain native UI. */
+.command-page, [data-in-game="true"] {
+  --shelter-command-atlas: url('/images/textures/shelter-command-panels-v4.png');
+}
+.command-page .command-panel,
+.command-page .lab-panel,
+.command-page .lab-arena,
+[data-in-game="true"] .wt-synergy-panel,
+[data-in-game="true"] .wt-info-panel > div {
+  background-image: linear-gradient(#fff4d832, #fff4d832), var(--shelter-command-atlas) !important;
+  background-size: auto, 200% 200% !important;
+  background-position: 0 0, left top !important;
+  background-origin: padding-box !important;
+  background-clip: padding-box !important;
+}
+.command-page .command-toolbar,
+.command-page .lab-toolbar,
+.command-page .practice-toolbar,
+[data-in-game="true"] .wt-bench-strip {
+  background-image: linear-gradient(#dce5cd40, #dce5cd40), var(--shelter-command-atlas) !important;
+  background-size: auto, 200% 200% !important;
+  background-position: 0 0, left bottom !important;
+  background-origin: padding-box !important;
+  background-clip: padding-box !important;
+}
+.command-page .command-header,
+[data-in-game="true"] .wt-top-bar,
+[data-in-game="true"] .wt-shop-bar,
+[data-in-game="true"] .wt-overseer-dock > button {
+  background-image: linear-gradient(#497e9818, #244f6628), var(--shelter-command-atlas) !important;
+  background-size: auto, 200% 200% !important;
+  background-position: 0 0, right top !important;
+  background-origin: padding-box !important;
+  background-clip: padding-box !important;
+}
+[data-in-game="true"] .wt-terminal {
+  background-image: linear-gradient(#315c6a30, #315c6a30), var(--shelter-command-atlas) !important;
+  background-size: auto, 200% 200% !important;
+  background-position: 0 0, right bottom !important;
+}

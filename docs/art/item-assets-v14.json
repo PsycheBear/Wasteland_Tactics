@@ -1,0 +1,507 @@
+{
+  "generator": "Built-in ImageGen",
+  "processing": "Pillow format/size optimization only; originals unchanged",
+  "promptSets": [
+    "docs/art/item-generation-a-v14.json",
+    "docs/art/item-generation-b-v14.json",
+    "docs/art/item-generation-c-v14.json",
+    "docs/art/item-generation-d-v14.json",
+    "docs/art/item-generation-e-v14.json"
+  ],
+  "items": [
+    {
+      "id": "scrap_metal",
+      "source": "public/images/items/v14/scrap_metal.png",
+      "runtime": "public/images/items/v14/scrap_metal.webp",
+      "sourceSha256": "0a51367fd64e71ff0dc47176f569420c04151ee8119cccbd0f8b82456ceb4c2c",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 8622
+    },
+    {
+      "id": "stimpak",
+      "source": "public/images/items/v14/stimpak.png",
+      "runtime": "public/images/items/v14/stimpak.webp",
+      "sourceSha256": "b3a7a5dea09c98ed1b1e6dbd8b3518f538883b67ca9706c80eaab035fbf1a805",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 7548
+    },
+    {
+      "id": "fusion_cell",
+      "source": "public/images/items/v14/fusion_cell.png",
+      "runtime": "public/images/items/v14/fusion_cell.webp",
+      "sourceSha256": "3e5454e3200317652efb7dc4de41f5b84193c58a7e991ae9b28722e3d10c897b",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 11952
+    },
+    {
+      "id": "targeting_module",
+      "source": "public/images/items/v14/targeting_module.png",
+      "runtime": "public/images/items/v14/targeting_module.webp",
+      "sourceSha256": "cf4a31f748f84a3548b2bfd3dfe50c735480505ad6adb157cbf91d0bd3ad7959",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 12142
+    },
+    {
+      "id": "stealth_boy",
+      "source": "public/images/items/v14/stealth_boy.png",
+      "runtime": "public/images/items/v14/stealth_boy.webp",
+      "sourceSha256": "eb36303deda7b62547d3a74667dd9ef7a0474b1f05925d556643d48c6a4730a1",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 11386
+    },
+    {
+      "id": "nuka_quantum",
+      "source": "public/images/items/v14/nuka_quantum.png",
+      "runtime": "public/images/items/v14/nuka_quantum.webp",
+      "sourceSha256": "f4504daf0ab1c7414cb59ca5889d4320bab57b2929c1686f0f3163a9a2fcc13c",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 8350
+    },
+    {
+      "id": "plasma_core",
+      "source": "public/images/items/v14/plasma_core.png",
+      "runtime": "public/images/items/v14/plasma_core.webp",
+      "sourceSha256": "5c288745c97d7ce1f4dac0799a6276f9433c568ce1160692eaed0e44341285e5",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 12184
+    },
+    {
+      "id": "power_armor",
+      "source": "public/images/items/v14/power_armor.png",
+      "runtime": "public/images/items/v14/power_armor.webp",
+      "sourceSha256": "1e1677f8416c7330849eccc044809b6dbf2a5a2f6f564615a9a11609c15df9de",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15442
+    },
+    {
+      "id": "super_stimpak",
+      "source": "public/images/items/v14/super_stimpak.png",
+      "runtime": "public/images/items/v14/super_stimpak.webp",
+      "sourceSha256": "142371e25e0042f253d24457ee80a381db6de4f0d4d2d0f5ba0578410c49a2ac",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 11190
+    },
+    {
+      "id": "gauss_rifle",
+      "source": "public/images/items/v14/gauss_rifle.png",
+      "runtime": "public/images/items/v14/gauss_rifle.webp",
+      "sourceSha256": "fab84e9d605da68819008ec3a0e84ef1882325253dfd81368292ecb88bbae5b8",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 9356
+    },
+    {
+      "id": "vats_module",
+      "source": "public/images/items/v14/vats_module.png",
+      "runtime": "public/images/items/v14/vats_module.webp",
+      "sourceSha256": "64f3f7c20b1b7f097789d55af511b475f18740d26f37ccccc2ef00e759302ba0",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 13526
+    },
+    {
+      "id": "stealth_suit",
+      "source": "public/images/items/v14/stealth_suit.png",
+      "runtime": "public/images/items/v14/stealth_suit.webp",
+      "sourceSha256": "4e18fd4bdebe3af914386f82bc32d92a0179dc675c28ed76c0e0a7538ac481d6",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 6758
+    },
+    {
+      "id": "nuka_grenade",
+      "source": "public/images/items/v14/nuka_grenade.png",
+      "runtime": "public/images/items/v14/nuka_grenade.webp",
+      "sourceSha256": "e4aceff5edcba84e76bf40b43685380c34e0053c9b85e6c23a126d043cf1b869",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 9688
+    },
+    {
+      "id": "rad_suit",
+      "source": "public/images/items/v14/rad_suit.png",
+      "runtime": "public/images/items/v14/rad_suit.webp",
+      "sourceSha256": "8afc29e16b43121aa915d1984ddc49ab9db465be4e4ab875e04902add8048b26",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 14012
+    },
+    {
+      "id": "jet_injector",
+      "source": "public/images/items/v14/jet_injector.png",
+      "runtime": "public/images/items/v14/jet_injector.webp",
+      "sourceSha256": "501b3b70ab282a15e0f82381510ddfaea2523e8cb336652cd4d8da7d0790d5ed",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 6498
+    },
+    {
+      "id": "combat_rifle",
+      "source": "public/images/items/v14/combat_rifle.png",
+      "runtime": "public/images/items/v14/combat_rifle.webp",
+      "sourceSha256": "af74c4bc0db696d537d7b21376696eabb830e1e980ea034b757234dd882ec56c",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 7276
+    },
+    {
+      "id": "chameleon_armor",
+      "source": "public/images/items/v14/chameleon_armor.png",
+      "runtime": "public/images/items/v14/chameleon_armor.webp",
+      "sourceSha256": "ab9b0e396ac91eb96ec5c5a85f79bd7ca715e09cef6e71106364ca90d1c75ef8",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 10054
+    },
+    {
+      "id": "nuka_nuke",
+      "source": "public/images/items/v14/nuka_nuke.png",
+      "runtime": "public/images/items/v14/nuka_nuke.webp",
+      "sourceSha256": "61a86409afa1c16c5b373a877c306d6ab16f0fc46d2cc7bb1c5567a0aa424c38",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 9976
+    },
+    {
+      "id": "irradiated_blade",
+      "source": "public/images/items/v14/irradiated_blade.png",
+      "runtime": "public/images/items/v14/irradiated_blade.webp",
+      "sourceSha256": "6a591958091f7844b0dd5ce80554fd7680ab50a5ac3e695cf6ca70a649fc9cca",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 7088
+    },
+    {
+      "id": "quantum_scope",
+      "source": "public/images/items/v14/quantum_scope.png",
+      "runtime": "public/images/items/v14/quantum_scope.webp",
+      "sourceSha256": "c11a2b5434d4e062100b75bd1e21c72fd5f4bf5e54123e13af137f9317358afd",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 8686
+    },
+    {
+      "id": "phantom_device",
+      "source": "public/images/items/v14/phantom_device.png",
+      "runtime": "public/images/items/v14/phantom_device.webp",
+      "sourceSha256": "633224fe97e33bd4476a69876ad8d6616577b42cd5de2f0295241c148de6e717",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15200
+    },
+    {
+      "id": "stim_rifle",
+      "source": "public/images/items/v14/stim_rifle.png",
+      "runtime": "public/images/items/v14/stim_rifle.webp",
+      "sourceSha256": "d08bcfd20fcf09d695425f12aab7aa5e6460c674fa9acf62b970d7306de1f55f",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 7812
+    },
+    {
+      "id": "combat_medic",
+      "source": "public/images/items/v14/combat_medic.png",
+      "runtime": "public/images/items/v14/combat_medic.webp",
+      "sourceSha256": "ffc6f78e99350d2de3e0270c609de4fc2ddfa375082accbb2e5655d8ea27d719",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15456
+    },
+    {
+      "id": "cloak_stim",
+      "source": "public/images/items/v14/cloak_stim.png",
+      "runtime": "public/images/items/v14/cloak_stim.webp",
+      "sourceSha256": "6bea1c86a5572d92a482f1b48f0aaa65d90aff4c775e90700779fd1a70299173",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 11598
+    },
+    {
+      "id": "ballistic_weave",
+      "source": "public/images/items/v14/ballistic_weave.png",
+      "runtime": "public/images/items/v14/ballistic_weave.webp",
+      "sourceSha256": "d4a384b6a906ab640306a8e9c81619792fc26496151e5ecaf933ee5021efd373",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 12596
+    },
+    {
+      "id": "fortified_helm",
+      "source": "public/images/items/v14/fortified_helm.png",
+      "runtime": "public/images/items/v14/fortified_helm.webp",
+      "sourceSha256": "ba726da259d4599b238e15e487c7f1bba560e61459bb0ae094de3e49929ac6c3",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 10712
+    },
+    {
+      "id": "infiltrator_kit",
+      "source": "public/images/items/v14/infiltrator_kit.png",
+      "runtime": "public/images/items/v14/infiltrator_kit.webp",
+      "sourceSha256": "26f291f5dd0e77cb07ce1655919196284f94ec58d9b7565c3d4791df252f19a4",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 13034
+    },
+    {
+      "id": "laser_sight",
+      "source": "public/images/items/v14/laser_sight.png",
+      "runtime": "public/images/items/v14/laser_sight.webp",
+      "sourceSha256": "d5761e51bc6df8060b716b7a83bf0f5cb1491db6ec43e3faf15a18ea1f29172e",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 7722
+    },
+    {
+      "id": "plasma_cleaver",
+      "source": "public/images/items/v14/plasma_cleaver.png",
+      "runtime": "public/images/items/v14/plasma_cleaver.webp",
+      "sourceSha256": "f5a29e1e3456936efd5959f26da1cab055fc2628715f29762d9e7deca49826da",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 7334
+    },
+    {
+      "id": "bottle_cap_mine",
+      "source": "public/images/items/v14/bottle_cap_mine.png",
+      "runtime": "public/images/items/v14/bottle_cap_mine.webp",
+      "sourceSha256": "24a6dec4e341f53bd101a7591265db08fd9c13fd23ad41b13e9a87a687ebc772",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 17416
+    },
+    {
+      "id": "rad_hardened_plating",
+      "source": "public/images/items/v14/rad_hardened_plating.png",
+      "runtime": "public/images/items/v14/rad_hardened_plating.webp",
+      "sourceSha256": "ecc18ff377aee1e196f70555c490154ee0297cd1f36cf3d8e8375c61983814c4",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 10634
+    },
+    {
+      "id": "t_60_power_helmet",
+      "source": "public/images/items/v14/t_60_power_helmet.png",
+      "runtime": "public/images/items/v14/t_60_power_helmet.webp",
+      "sourceSha256": "8a171421ccd1d0dea4070af77a0c7149ff34f152d828180da6adcdab44aefee7",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15638
+    }
+  ],
+  "minutemen": {
+    "source": "public/images/traits/v14/minutemen.png",
+    "runtime": "public/images/traits/v14/minutemen.webp",
+    "sourceSha256": "2e87df6504bb7353f677c1fb326cc8e704f0fd71c1f77abc5cb6e5b4240366c7",
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "runtimeSize": [
+      256,
+      256
+    ],
+    "runtimeBytes": 13000
+  }
+}

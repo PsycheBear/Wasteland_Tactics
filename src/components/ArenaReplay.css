@@ -1,0 +1,35 @@
+.battle-lab .lab-combat-surface { position: relative; border: 1px solid #5c69705e; border-radius: 6px; padding: 12px 5px; background: linear-gradient(#0a1623c9,#09151bc9), var(--lab-arena-texture) center / cover; box-shadow: inset 0 0 60px #0009, 0 8px 0 #070f16; transform-style: preserve-3d; }
+.battle-lab .lab-arena[data-view='isometric'] .lab-combat-surface { transform: perspective(1100px) rotateX(18deg); transform-origin: center center; margin: -12px 0; }
+.battle-lab .lab-arena[data-view='isometric'] .lab-hex-content { transform: scaleY(1.12) translateY(-3px); }
+.battle-lab .lab-arena[data-view='isometric'] .lab-hex.occupied .lab-hex-face { box-shadow: 0 6px 0 #0009; }
+.battle-lab .lab-combat-surface .lab-half-board { padding-bottom: 4px; }
+.battle-lab .lab-replay-clock { text-align: center; padding: 12px 0 9px; color: #c6d7e2; font: 13px 'Share Tech Mono',monospace; letter-spacing: .12em; }
+.arena-replay { position: relative; width: 100%; aspect-ratio: 1.13; isolation: isolate; background: linear-gradient(#142332a0,#101d2ac9), var(--arena-texture) center / cover; border-radius: 4px; }
+.arena-replay-grid { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(8,minmax(0,1fr)); }
+.arena-replay-row { width: 96%; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
+.battle-lab .arena-replay-cell { position: relative; min-width: 0; padding: 0; border: 0; background: none; opacity: 1; }
+.arena-replay-cell > span { position: absolute; inset: 3px 1px; background: #6482945e; clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.arena-replay-cell > span::before { content: ''; position: absolute; inset: 1px; clip-path: inherit; background: #0b1b285e; }
+.arena-replay-cell[data-side='red'].is-occupied > span { background: #ed846f95; }
+.arena-replay-cell[data-side='blue'].is-occupied > span { background: #62c8df95; }
+.arena-midline { position: absolute; top: 50%; left: 1%; right: 1%; border-top: 1px dashed #d4ad6777; pointer-events: none; }
+.arena-unit { position: absolute; width: 11.3%; aspect-ratio: .75; transform: translate(-50%,-72%); pointer-events: none; transition: left .16s linear,top .16s linear,opacity .16s; --unit-team: #62c8df; }
+.arena-unit[data-side='red'] { --unit-team: #ed846f; }
+.arena-unit-shadow { position: absolute; left: 8%; right: 8%; bottom: 13%; height: 14%; background: #020508b8; border-radius: 50%; filter: blur(3px); }
+.arena-unit-art { position: absolute; inset: 4% 7% 17%; width: 86%; height: 79%; object-fit: contain; object-position: center bottom; filter: drop-shadow(1px 2px 2px #000c); }
+.arena-unit-placeholder { position: absolute; inset: 12%; display: grid; place-items: center; background: #1e3545; color: #d4ad67; border: 1px solid var(--unit-team); border-radius: 30%; font-size: 14px; }
+.arena-unit-stars { position: absolute; top: -6%; left: -20%; right: -20%; text-align: center; color: #ffda87; text-shadow: 0 1px 3px #000,0 0 3px #000; font-size: clamp(9px,1vw,12px); letter-spacing: 1px; }
+.arena-unit-name { position: absolute; bottom: 9%; left: -12%; right: -12%; color: #eff7fa; text-align: center; text-shadow: 0 1px 3px #000,0 0 3px #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; }
+.arena-unit-hp,.arena-unit-ap { position: absolute; left: 4%; right: 4%; height: 4px; bottom: 6%; background: #02080c; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px #0008; }
+.arena-unit-ap { bottom: 1%; height: 2px; }
+.arena-unit-hp i,.arena-unit-ap i { display: block; height: 100%; background: var(--unit-team); }
+.arena-unit-ap i { background: #bb9bf5; }
+.arena-unit-shield { position: absolute; right: -10%; top: 18%; color: #edf9ff; background: #234855e0; border-radius: 3px; padding: 1px 3px; font: 10px 'Share Tech Mono',monospace; }
+.arena-unit-status { position: absolute; top: 9%; left: -30%; right: -30%; text-align: center; color: #ffe3a3; text-shadow: 0 1px 4px #000; font: 10px 'Share Tech Mono',monospace; }
+.arena-unit[data-action='casting'] .arena-unit-art,.arena-unit[data-action='cast'] .arena-unit-art { filter: drop-shadow(0 0 6px #e6c178); }
+.arena-unit[data-action='stunned'] .arena-unit-art { filter: grayscale(.8); }
+.arena-unit.is-defeated { opacity: .22; filter: grayscale(1); }
+.arena-unit.is-defeated .arena-unit-art { transform: rotate(65deg) scale(.75); transform-origin: bottom center; }
+.arena-replay-effects { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; overflow: visible; }
+@media(max-width:680px) { .battle-lab .lab-arena[data-view='isometric'] .lab-combat-surface { transform: perspective(800px) rotateX(12deg); margin: -5px 0; } .arena-unit-name { font-size: 9px; } .arena-unit-status { font-size: 8px; } .arena-unit-shield { font-size: 8px; } }
+@media(prefers-reduced-motion:reduce) { .arena-unit { transition: none; } }

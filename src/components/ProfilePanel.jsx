@@ -74,7 +74,7 @@ export default function ProfilePanel({ onClose, currentBuild = null, onImport = 
           <div style={sectionHeader}>Lifetime Stats</div>
           <div style={statRow}><span>Runs played</span><span>{stats.runs ?? 0}</span></div>
           <div style={statRow}><span>Best round</span><span>{stats.bestRound ?? 0}</span></div>
-          <div style={statRow}><span>Total gold earned</span><span>{stats.totalGold ?? 0}</span></div>
+          <div style={statRow}><span>Total bottlecaps earned</span><span>{stats.totalGold ?? 0}</span></div>
           <div style={statRow}><span>Favorite trait</span><span>{stats.favoriteTrait || 'n/a'}</span></div>
         </section>
 

@@ -1,0 +1,21 @@
+.wt-synergy-panel .wt-trait-row { padding: 8px 7px; margin-bottom: 5px; border: 1px solid #a5b19b; border-left: 3px solid #9aab96; border-radius: 4px; color: #476360; background: #d6dcc7; box-shadow: none; }
+.wt-trait-heading { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 7px; min-height: 36px; }
+.wt-trait-badge { position: relative; display: block; width: 34px; height: 36px; }
+.wt-trait-badge > img { display: block; filter: drop-shadow(0 1px 0 #1c414733); }
+.wt-trait-count { position: absolute; right: -2px; bottom: -1px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid #9dafa2; border-radius: 3px; color: #dce0c9; background: #3b5e63; font: 800 10px/1 'Trebuchet MS', sans-serif; }
+.wt-trait-summary { min-width: 0; }
+.wt-trait-name { display: block; color: #315965; font: 800 11px/1.15 'Trebuchet MS', 'Segoe UI', sans-serif; overflow-wrap: anywhere; }
+.wt-trait-thresholds { display: flex; align-items: center; gap: 3px; margin-top: 4px; font: 800 10px/1 'Trebuchet MS', sans-serif; }
+.wt-trait-thresholds > span { display: grid; place-items: center; min-width: 14px; height: 14px; padding: 1px 2px; border-radius: 2px; color: #7c9082; }
+.wt-trait-thresholds > span.is-reached { color: #345966; }
+.wt-trait-thresholds > span.wt-synergy-tier-active { color: #fff2ca; background: #356578; box-shadow: none; text-shadow: none; }
+.wt-trait-thresholds > i { color: #8a9c8b; font-size: 10px; font-style: normal; }
+.wt-trait-row .wt-trait-effect { margin: 6px 0 0; font: 10px/1.4 'Trebuchet MS', 'Segoe UI', sans-serif; }
+.wt-synergy-panel .wt-trait-row.is-active { border-color: #9eac91; border-left-color: #b99a4d; background: #ede6c8; }
+.wt-trait-row.is-active .wt-trait-count { color: #2c5360; background: #f0d27b; border-color: #a58b4e; }
+.wt-trait-row.is-inactive .wt-trait-badge > img { filter: grayscale(.65); opacity: .7; }
+.wt-trait-row.is-inactive .wt-trait-effect { color: #718476; }
+.campaign-layout-v9 .wt-synergy-panel .wt-trait-row { padding: 7px 5px; }
+.campaign-layout-v9 .wt-synergy-panel .wt-trait-heading { gap: 5px; }
+.campaign-layout-v9 .wt-synergy-panel .wt-trait-name { font-size: 10px; }
+.campaign-layout-v9 .wt-synergy-panel .wt-trait-effect { font-size: 9px; }

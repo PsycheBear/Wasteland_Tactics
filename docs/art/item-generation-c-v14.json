@@ -1,0 +1,177 @@
+{
+  "version": 14,
+  "batch": "c",
+  "tool": "Built-in image_gen.imagegen",
+  "intent": "generate",
+  "calls_attempted": 12,
+  "successful_assets": 10,
+  "transparent_background": false,
+  "requested_art_direction": "Square opaque full-bleed petrol blue inventory art; one large recognizable Fallout item, thick charcoal contours, muted authentic full colors, broad cel shadows, no UI/frame/text or people. Fallout Shelter cartoon treatment with TFT item-size clarity.",
+  "assets": [
+    {
+      "id": "stealth_suit",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1366557,
+      "png_sha256": "4e18fd4bdebe3af914386f82bc32d92a0179dc675c28ed76c0e0a7538ac481d6",
+      "opaque": true,
+      "png": "public/images/items/v14/stealth_suit.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-7cfc452a-0793-474b-b534-37794847fe3c.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: Chinese Stealth Suit protective equipment, shown as an EMPTY hooded armored chest piece with integrated smooth helmet faceplate and a vivid RED horizontal visor. Authentic Fallout stealth gear, charcoal-black segmented chest armor, compact dark hood, simple black shoulder armor, no lower body or legs, no human inside. The red visor and angular black chest panels are the main identifying shapes. No gun, no respirator muzzle, no eyes or exposed face."
+    },
+    {
+      "id": "rad_suit",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1478202,
+      "png_sha256": "8afc29e16b43121aa915d1984ddc49ab9db465be4e4ab875e04902add8048b26",
+      "opaque": true,
+      "png": "public/images/items/v14/rad_suit.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-f9ea522a-f32f-4e41-b8ab-59dd182abd72.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: Fallout ORANGE HAZMAT SUIT hood and upper-chest garment, empty protective clothing with no wearer. A large DARK ROUND GLASS face visor dominates the orange fabric hood; TWO attached thick breathing hoses curve to the compact chest fittings. Muted burnt-orange fabric, black visor, olive-green hose fittings and restrained ivory highlights. Broad folded fabric edges, no legs, no arms or human skin. This is a soft hazmat hood and bust, clearly NOT a steel power armor helmet."
+    },
+    {
+      "id": "chameleon_armor",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1408449,
+      "png_sha256": "ab9b0e396ac91eb96ec5c5a85f79bd7ca715e09cef6e71106364ca90d1c75ef8",
+      "opaque": true,
+      "png": "public/images/items/v14/chameleon_armor.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-c1a22b88-8f2b-4704-983a-79f85afd9145.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: One OLIVE COMBAT ARMOR CHEST PLATE from the Fallout wasteland, no person or head, with chunky armored shoulder tabs and broad protective chest panels. A PALE AQUA FADING DUPLICATE CONTOUR hugs only its right side, suggesting a stealth camouflage shimmer. The solid olive armor is the large main object, with only one simple offset translucent-looking painted aqua contour. No creature, no fantasy chameleon, no magic runes, no full suit."
+    },
+    {
+      "id": "phantom_device",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1571348,
+      "png_sha256": "633224fe97e33bd4476a69876ad8d6616577b42cd5de2f0295241c148de6e717",
+      "opaque": true,
+      "png": "public/images/items/v14/phantom_device.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-12c41320-d2f0-4ca8-afed-d439d124ede8.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: A Fallout 76-style IMPROVISED STEALTH GENERATOR: one compact copper and muted orange cylindrical canister body with TWO large bulb-shaped electrical caps on top and ONE thick visibly COILED WIRE linking them. Simple bolted foot/base, one broad ghostly pale-aqua outline partially hugging the generator edge to suggest invisibility. Retro electrical salvage equipment, NOT a cartoon ghost, no creature or face, no miniature electronics or labels."
+    },
+    {
+      "id": "combat_medic",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1734651,
+      "png_sha256": "ffc6f78e99350d2de3e0270c609de4fc2ddfa375082accbb2e5655d8ea27d719",
+      "opaque": true,
+      "png": "public/images/items/v14/combat_medic.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-dcea7bc3-77d5-4cf5-9303-81829884e4ff.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: One battered CREAM AND RED FIRST AID SATCHEL, a compact squared soft canvas medical bag with a red front panel bearing ONE big white plus. The bag is slightly open, revealing one Stimpak-style round pressure gauge and one roll of white bandage. Those attached contents and the bag form ONE compact object group. Thick practical canvas straps, red flap and cream body, dark brown ink seams. No hands or people, no medical text, no scattered tools, no suit or helmet."
+    },
+    {
+      "id": "cloak_stim",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1496819,
+      "png_sha256": "6bea1c86a5572d92a482f1b48f0aaa65d90aff4c775e90700779fd1a70299173",
+      "opaque": true,
+      "png": "public/images/items/v14/cloak_stim.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-249dc054-cc02-453f-9eed-cc37eb661e77.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: A compact classic Fallout RED STIMPAK injector with a large round ivory pressure gauge, thick red serum barrel and chunky T-shaped grip, angled slightly diagonally. A SMALL STEALTH BOY electronic module is physically attached to the injector's grip by a broad strap: olive rectangular radio-like block with one big knob and a short antenna. ONE broad pale-aqua refraction curve wraps around part of the combined object to communicate cloaking. One connected compact item group, no scattered props, no people. Distinct from an ordinary Stimpak because the attached small Stealth Boy is clearly visible. No tiny screen writing, numbers or calibration labels."
+    },
+    {
+      "id": "ballistic_weave",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1633542,
+      "png_sha256": "d4a384b6a906ab640306a8e9c81619792fc26496151e5ecaf933ee5021efd373",
+      "opaque": true,
+      "png": "public/images/items/v14/ballistic_weave.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-f12cfc97-d755-4956-9a49-cfb035963f8b.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: One ROLLED BROWN BALLISTIC CLOTH bundle, a thick flexible fabric roll with a partly unrolled flap exposing broad CROSSHATCHED STEEL WEAVE inside. Large simple diagonal steel strips create a readable woven diamond grid, with a few thick widely spaced stitches along the brown canvas edge. Brown canvas exterior, muted gray metal mesh interior, stout rolled spiral silhouette. No chest armor, no helmet, no person, no floating tools, no fine wire mesh or tiny stitching. Show one connected roll of protective material, like a Fallout workbench crafting component."
+    },
+    {
+      "id": "fortified_helm",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1449403,
+      "png_sha256": "ba726da259d4599b238e15e487c7f1bba560e61459bb0ae094de3e49929ac6c3",
+      "opaque": true,
+      "png": "public/images/items/v14/fortified_helm.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-248d289c-a21b-43f7-9c9d-d3994f1411b5.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: One OLIVE US COMBAT HELMET with a REINFORCED STEEL BROW PLATE and TWO chunky dark-lensed tactical goggles strapped across its front. Clearly recognizable ordinary military steel pot helmet, shown alone in a clear three-quarter view, short curved rim, rounded olive dome, bold flat gray forehead reinforcement. The pair of goggles are attached to the helmet, no face or head underneath. NO respirator, NO gas mask, NO muzzle, NO side breathing hoses, NO powered armor helmet. A compact ordinary reinforced combat helmet with goggles, not a space helmet."
+    },
+    {
+      "id": "infiltrator_kit",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1638845,
+      "png_sha256": "26f291f5dd0e77cb07ce1655919196284f94ec58d9b7565c3d4791df252f19a4",
+      "opaque": true,
+      "png": "public/images/items/v14/infiltrator_kit.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-71ed09ee-3e2c-4662-8ef2-32c0558ee9c5.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: One compact OPEN LEATHER LOCKPICK WALLET displaying exactly THREE oversized simple LOCKPICKS and ONE large BOBBY PIN tucked into broad stitched pockets. Worn muted brown leather folding tool roll, dark gray steel tools with deliberately different chunky hook and rake ends, one bent U-shaped hairpin. The wallet and tools form one compact connected item group. Large readable silhouettes, no microscopic tool teeth, no words, no medical cross, no syringes, no first-aid case, no person or hands. This must read as a Fallout lockpicking toolkit at thumbnail size."
+    },
+    {
+      "id": "rad_hardened_plating",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "png_bytes": 1409583,
+      "png_sha256": "ecc18ff377aee1e196f70555c490154ee0297cd1f36cf3d8e8375c61983814c4",
+      "opaque": true,
+      "png": "public/images/items/v14/rad_hardened_plating.png",
+      "original_path": "C:/Users/Psyche/.codex/generated_images/01a2232c-b91e-7151-b786-38f4196d9bf2/exec-6ad65fa1-a431-4ca5-90a0-d6bd68a99159.png",
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: A stack of exactly TWO CHUNKY OLIVE REINFORCED ARMOR PLATES, one overlapping the other at a slight diagonal. Broad angular steel-protective plate silhouette, a single bold YELLOW HAZARD STRIPE across the front plate, a few large reinforced corner fasteners. ONE pale green protective-shield edge hugs one side, suggesting radiation hardening. Muted olive paint, dark steel edges, mustard-yellow stripe, simple flat cel shadows. No full armor suit, no helmet, no person, no shield-shaped badge around it, no radiation text or tiny warning labels. The two physical plates are the only object group."
+    }
+  ],
+  "failed_attempts": [
+    {
+      "id": "t_60_power_helmet",
+      "attempt": 1,
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: a recognizable FALLOUT 4 T-60 POWER ARMOR HELMET alone in a clear three-quarter view, face turned slightly toward the viewer's left. Authentic T-60 silhouette: broad angular reinforced steel brow, narrow dark eye slits beneath it, heavy cheek armor, pronounced round protruding respirator muzzle, and chunky ribbed side breathing hoses. Weathered muted gray steel with olive undertones, broad dark charcoal shadows and a few warm ivory edge highlights; keep details bold and simplified into clean painted shapes. No generic space helmet, no motorcycle helmet, no smooth astronaut visor, no body armor or shoulder parts. This must clearly read as Fallout T-60 power armor headgear at thumbnail size.",
+      "code": "moderation_blocked",
+      "stage": "output",
+      "categories": [
+        "other"
+      ],
+      "request_id": "27aa97d3-88a7-4a8c-86a5-968054eae3f3",
+      "asset_produced": false
+    },
+    {
+      "id": "t_60_power_helmet",
+      "attempt": 2,
+      "prompt": "Use case: stylized-concept. Asset: one finished square inventory item illustration for Wasteland Tactics. FULL-BLEED SQUARE OPAQUE canvas, uniform flat deep petrol blue #173947 backdrop running to every edge. No transparency. ONE large recognizable full-color Fallout equipment object, centered, filling 80–88% of the canvas while FULLY CONTAINED with at least 7% empty petrol margin around every outer part. Never crop the object. No hexagon, no badge shape, no frame, no border, no card, no UI, no text, no letters, no numbers, no labels.\nStyle: Fallout Shelter 2D retro cartoon inventory artwork with clean thick charcoal ink contours and a few confident interior lines. Muted authentic Fallout equipment colors, flat painted fills, one broad cel shadow, restrained broad highlight. Polished intentional hand-drawn game art, designed for TFT-like immediate recognition at 24–32 pixels. Big functional shapes and chunky readable components. No person, no mannequin, no head inside the equipment, no hands, no scenery, no floor, no dramatic lighting, no realistic 3D render, no glossy plastic, no fine texture noise, no tiny mechanical clutter, no hairline detail. Only the item silhouette on the plain opaque blue background.\nSubject: a recognizable FALLOUT 4 T-60 POWER ARMOR HELMET alone in a clear three-quarter view, face turned slightly toward the viewer's left. Authentic T-60 silhouette: broad angular reinforced steel brow, narrow dark eye slits beneath it, heavy cheek armor, pronounced round protruding respirator muzzle, and chunky ribbed side breathing hoses. Weathered muted gray steel with olive undertones, broad dark charcoal shadows and a few warm ivory edge highlights; keep details bold and simplified into clean painted shapes. No generic space helmet, no motorcycle helmet, no smooth astronaut visor, no body armor or shoulder parts. This must clearly read as Fallout T-60 power armor headgear at thumbnail size.",
+      "code": "moderation_blocked",
+      "stage": "output",
+      "categories": [
+        "other"
+      ],
+      "request_id": "aa96cea3-d040-96ab-9964-f9c5272d470c",
+      "asset_produced": false,
+      "retry_note": "One unchanged-prompt retry of the benign standalone cartoon helmet request; no further attempts by this agent."
+    }
+  ],
+  "separate_asset": {
+    "id": "t_60_power_helmet",
+    "note": "The integrating agent generated and saved a successful reference-guided helmet separately. This batch does not overwrite or postprocess that file.",
+    "provenance": "docs/art/item-generation-d-v14.json"
+  },
+  "processing": "All ten successful originals were copied unchanged from Codex generated_images into the workspace. No cropping, color correction, compositing, resizing or PNG alteration. Runtime format conversion is handled separately by the integrating agent.",
+  "visual_audit": {
+    "inspected_all_successful_outputs": true,
+    "findings": [
+      "Ten separate square opaque inventory objects; no badge/hex framing, captions, letters, numbers, scenery or human wearers.",
+      "Consistent petrol backdrop, thick ink contours, broad color blocks and Fallout Shelter-style cel shading.",
+      "Stealth suit has charcoal hooded armor and red visor; rad suit is orange fabric with round dark visor and paired breathing hoses.",
+      "Chameleon armor has one aqua offset contour; Phantom Device is a copper two-bulb generator with coiled wire and aqua edge.",
+      "Medical satchel includes gauge/bandage and plus panel; Cloak Stim combines a red injector with attached radio-like Stealth Boy.",
+      "Ballistic weave is rolled cloth/steel mesh, reinforced helm is an ordinary pot helmet with goggles, infiltrator kit is an open lockpick wallet, radiation plating is a two-plate stack.",
+      "The reinforced combat helmet does not have the T60 muzzle or breathing tubes, preserving distinct silhouettes."
+    ]
+  }
+}

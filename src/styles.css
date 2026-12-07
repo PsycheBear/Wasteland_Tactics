@@ -4,14 +4,14 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/Wasteland_Tactics/fonts/vt323.woff2') format('woff2');
+  src: url('/fonts/vt323.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Share Tech Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/Wasteland_Tactics/fonts/share-tech-mono.woff2') format('woff2');
+  src: url('/fonts/share-tech-mono.woff2') format('woff2');
 }
 
 /* Base reset */
@@ -3609,4 +3609,538 @@ textarea:focus-visible,
   0%   { opacity: 0; }
   25%  { opacity: 1; }
   100% { opacity: 0; }
+}
+
+/* Campaign layout contract. Keep the game in document flow: the former fixed
+   viewport + clipped flex column let the 3D canvas cover the bench and shop. */
+[data-in-game="true"] {
+  --campaign-hud-height: 44px;
+  --campaign-dock-height: 34px;
+  --campaign-arena-height: clamp(260px, calc(100dvh - 460px), 560px);
+  --campaign-control-font-size: 14px;
+  --campaign-label-font-size: 12px;
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow: visible !important;
+  padding-bottom: calc(var(--campaign-hud-height) + var(--campaign-dock-height) + 14px + env(safe-area-inset-bottom)) !important;
+  scroll-padding-bottom: 100px;
+}
+[data-in-game="true"] .wt-main-layout {
+  display: grid;
+  grid-template-columns: clamp(150px, 13vw, 210px) minmax(0, 1fr) clamp(190px, 17vw, 250px);
+  align-items: start;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+  max-width: 1760px;
+}
+[data-in-game="true"] .wt-center-column {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  align-self: start;
+  overflow: visible;
+}
+[data-in-game="true"] .wt-synergy-panel,
+[data-in-game="true"] .wt-info-panel {
+  position: sticky;
+  top: 8px;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+  max-height: calc(100dvh - 130px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #617581 #101b24;
+  overscroll-behavior: contain;
+}
+[data-in-game="true"] .wt-info-panel > div { flex-shrink: 0; min-width: 0; }
+[data-in-game="true"] .wt-info-panel button,
+[data-in-game="true"] .wt-synergy-panel button { min-height: 34px; font-size: var(--campaign-control-font-size) !important; }
+[data-in-game="true"] .wt-unit-info-panel {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+[data-in-game="true"] .wt-unit-info-panel :where(div, span, p) {
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+[data-in-game="true"] .wt-unit-info-panel .wt-panel-header,
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(3),
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(3) span,
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(5) > div:first-child,
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(5) > div:nth-child(3) > div:first-child,
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(6):not(button) > div:first-child {
+  font-size: 14px !important;
+}
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:first-child { font-size: 16px !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(3) { gap: 5px !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(3) img { width: 14px !important; height: 14px !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div { margin-bottom: 6px !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(5),
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(6) { padding: 6px !important; }
+[data-in-game="true"] .wt-top-bar {
+  min-height: 58px;
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  z-index: 20;
+}
+[data-in-game="true"] .wt-top-actions,
+[data-in-game="true"] .wt-top-bar > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+[data-in-game="true"] .wt-top-actions button,
+[data-in-game="true"] .wt-top-bar > div:first-child button { font-size: var(--campaign-control-font-size) !important; min-height: 34px; }
+[data-in-game="true"] .wt-top-stage-group,
+[data-in-game="true"] .wt-top-bar > div:nth-child(2) {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 1 1 480px;
+  min-width: 0;
+  justify-content: flex-end !important;
+}
+[data-in-game="true"] .wt-top-stage-group > div,
+[data-in-game="true"] .wt-top-bar > div:nth-child(2) > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px !important;
+  max-width: 100%;
+}
+[data-in-game="true"] .wt-stage-badge { padding: 4px 9px; flex-shrink: 0; }
+[data-in-game="true"] .wt-stage-number { font-size: 25px; }
+[data-in-game="true"] .wt-stage-type { font-size: var(--campaign-label-font-size); }
+[data-in-game="true"] .wt-phase-badge { flex-shrink: 0; font-size: var(--campaign-label-font-size); }
+[data-in-game="true"] .wt-arena-frame {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  max-width: none;
+  justify-content: flex-start;
+  overflow: visible;
+  padding: 8px;
+}
+[data-in-game="true"] .wt-arena-frame:has(.wt-campaign-3d) {
+  background-image: none !important;
+  background-color: #101b24;
+  box-shadow: 0 4px 18px #0005;
+}
+[data-in-game="true"] .wt-arena-frame:has(.wt-campaign-3d) > .wt-board-vignette { display: none; }
+/* Keep scouting to one compact horizontal strip, leaving the whole shop above
+   the fixed footer on short desktop windows. Extra opponents scroll sideways. */
+@media (min-width: 1051px) {
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) {
+    display: grid;
+    grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    min-width: 0;
+  }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:nth-child(2) { display: grid !important; grid-template-columns: auto 24px minmax(0,1fr) 24px; gap: 2px 5px !important; margin: 0 !important; min-width: 0; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:nth-child(2) > button { min-height: 24px; padding: 2px !important; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:nth-child(2) > span:nth-child(3) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:nth-child(2) > span:nth-child(4) { grid-column: 1 / -1; grid-row: 2; font-size: 10px !important; line-height: 12px; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 4px !important; height: 40px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div { display: grid !important; grid-template-columns: 24px minmax(0,1fr); grid-template-rows: 12px 10px; column-gap: 4px; flex: 0 0 94px; width: 94px !important; height: 32px; padding: 3px !important; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div > :nth-child(2) { grid-column: 1; grid-row: 1 / 3; width: 24px !important; height: 24px !important; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div > div:nth-child(3) { grid-column: 2; grid-row: 1; min-width: 0; font-size: 12px !important; line-height: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div > div:nth-child(4) { grid-column: 2; grid-row: 2; line-height: 10px; }
+  [data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div > div:nth-child(5) { display: none !important; }
+}
+[data-in-game="true"] .wt-campaign-3d {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--campaign-arena-height);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+[data-in-game="true"] .wt-campaign-3d .arena-3d,
+[data-in-game="true"] .wt-campaign-3d .arena-loading {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  width: 100%;
+}
+[data-in-game="true"] .wt-campaign-3d .arena-3d-canvas { height: 100%; width: 100%; }
+/* Keyboard deployment exposes the tactical controls without stacking a second
+   visible board on top of the 3D battlefield. */
+[data-in-game="true"] .wt-arena-frame:has(.arena-accessible-grid:focus-within) .wt-campaign-3d { display: none; }
+[data-in-game="true"] .wt-center-column > .wt-bench-strip,
+[data-in-game="true"] .wt-center-column > .wt-shop-bar {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  flex: 0 0 auto;
+  margin: 0;
+  z-index: 2;
+}
+[data-in-game="true"] .wt-center-column > .wt-bench-strip {
+  min-height: 96px;
+  padding: 6px;
+  align-items: center !important;
+  overflow: visible;
+}
+[data-in-game="true"] .wt-bench-strip > div:last-child { min-width: 0; flex: 1 1 0; padding: 0 6px !important; }
+[data-in-game="true"] .wt-bench-strip > div:last-child > div:last-child {
+  display: grid !important;
+  grid-template-columns: repeat(9, minmax(42px, 1fr));
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  gap: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+[data-in-game="true"] .wt-bench-strip [data-slot-location="bench"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 76px;
+  max-height: 76px;
+  aspect-ratio: auto !important;
+  overflow: hidden;
+}
+[data-in-game="true"] .wt-center-column > .wt-shop-bar {
+  min-height: 122px;
+  padding: 8px;
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 0;
+}
+[data-in-game="true"] .wt-shop-controls { justify-content: center; min-width: 100px !important; }
+[data-in-game="true"] .wt-shop-btn { min-height: 36px; font-size: var(--campaign-control-font-size) !important; padding: 6px !important; }
+[data-in-game="true"] .wt-shop-cards { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); min-width: 0; gap: 6px !important; }
+[data-in-game="true"] .wt-shop-card { min-width: 0 !important; height: 104px !important; min-height: 0 !important; }
+[data-in-game="true"] .wt-shop-card > div:last-child > div:first-child { font-size: 14px !important; }
+[data-in-game="true"] .wt-shop-card:hover { transform: translateY(-2px); }
+[data-in-game="true"] .wt-shop-lock-btn { min-height: 26px; min-width: 26px; }
+[data-in-game="true"] .wt-pipboy-btn--fight,
+[data-in-game="true"] .wt-pipboy-btn--sell { width: 96px; min-height: 42px; letter-spacing: 2px; }
+[data-in-game="true"] .wt-fightBtn:hover { transform: translateY(-1px); }
+[data-in-game="true"] .wt-stats-hud {
+  min-height: var(--campaign-hud-height);
+  height: var(--campaign-hud-height);
+  padding: 4px 10px !important;
+  z-index: 1040 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+[data-in-game="true"] .wt-stats-hud .wt-stat-block { padding-block: 0; line-height: 1; }
+[data-in-game="true"] .wt-stats-hud .wt-stat-label { font-size: 11px; line-height: 12px; }
+[data-in-game="true"] .wt-stats-hud .wt-stat-value { font-size: 16px !important; line-height: 18px; }
+[data-in-game="true"] .wt-stats-hud .wt-hp-bar-frame { height: 9px; }
+[data-in-game="true"] .wt-stats-hud .wt-hp-bar-frame + div { font-size: 10px !important; line-height: 10px; }
+[data-in-game="true"] .wt-overseer-dock { bottom: calc(var(--campaign-hud-height) + env(safe-area-inset-bottom)) !important; }
+[data-in-game="true"] .wt-overseer-dock > button { min-height: var(--campaign-dock-height); font-size: var(--campaign-control-font-size) !important; }
+[data-in-game="true"] .wt-terminal { max-height: calc(100dvh - 130px) !important; overflow-y: auto !important; }
+[data-in-game="true"] .wt-terminal > div:nth-child(2) { overflow-x: auto; flex-wrap: nowrap; }
+[data-in-game="true"] .wt-terminal-tab { flex-shrink: 0; min-height: 34px; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"])[aria-modal="true"]:not([aria-label="Entering the Wasteland"]) { max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+[data-in-game="true"] .wt-game-vignette,
+[data-in-game="true"] .wt-game-border,
+[data-in-game="true"] .wt-board-vignette { pointer-events: none !important; }
+
+@media (max-width: 1050px) {
+  [data-in-game="true"] .wt-main-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  [data-in-game="true"] .wt-center-column { grid-column: 1 / -1; grid-row: 1; }
+  [data-in-game="true"] .wt-synergy-panel,
+  [data-in-game="true"] .wt-info-panel { position: static; top: auto; width: 100% !important; max-height: none !important; overflow: visible !important; flex-direction: column !important; }
+  [data-in-game="true"] .wt-synergy-panel > div { min-width: 0 !important; }
+  [data-in-game="true"] .wt-info-panel > div { flex: 0 0 auto !important; }
+  [data-in-game="true"] .wt-top-stage-group,
+  [data-in-game="true"] .wt-top-bar > div:nth-child(2) { flex-basis: 100%; justify-content: flex-start !important; }
+  [data-in-game="true"] .wt-top-stage-group > div,
+  [data-in-game="true"] .wt-top-bar > div:nth-child(2) > div { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  [data-in-game="true"] { --campaign-arena-height: 360px; padding-inline: 6px !important; }
+  [data-in-game="true"] .wt-main-layout { grid-template-columns: minmax(0,1fr); }
+  [data-in-game="true"] .wt-center-column { grid-column: 1; }
+  [data-in-game="true"] .wt-top-bar { padding: 7px !important; }
+  [data-in-game="true"] .wt-top-actions,
+  [data-in-game="true"] .wt-top-bar > div:first-child { flex-wrap: wrap; }
+  [data-in-game="true"] .wt-stage-number { font-size: 21px; }
+  [data-in-game="true"] .wt-center-column > .wt-bench-strip { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
+  [data-in-game="true"] .wt-bench-strip > div { width: 100% !important; }
+  [data-in-game="true"] .wt-bench-strip > div:last-child { flex: 0 0 auto; padding: 0 !important; }
+  [data-in-game="true"] .wt-center-column > .wt-shop-bar { display: grid; grid-template-columns: minmax(0,1fr); overflow: visible !important; }
+  [data-in-game="true"] .wt-shop-controls { display: grid !important; grid-template-columns: 1fr 1fr; min-width: 0 !important; }
+  [data-in-game="true"] .wt-shop-cards { width: 100%; grid-template-columns: repeat(5,minmax(105px,1fr)); overflow-x: auto; padding-bottom: 6px; }
+  [data-in-game="true"] .wt-shop-bar > div:last-child { flex-direction: row !important; justify-content: flex-end; width: 100% !important; }
+  [data-in-game="true"] .wt-stats-hud .wt-stat-block { flex-shrink: 0; }
+}
+
+/* Fallout Shelter command room: warm paper, blue enamel and painted gold.
+   These are surface rules only; the campaign layout contract above owns size. */
+[data-in-game="true"][data-theme] {
+  --shelter-paper: #f6e9ca;
+  --shelter-cream: #fff3d7;
+  --shelter-ink: #293f45;
+  --shelter-blue: #376f8a;
+  --shelter-blue-deep: #254e65;
+  --shelter-gold: #e9bc47;
+  --shelter-sage: #bdcdb8;
+  --shelter-rust: #a74936;
+  --ui-primary: #315f77;
+  --ui-secondary: #627869;
+  --ui-accent: #a57423;
+  --ui-text: #293f45;
+  --ui-text-dim: #657368;
+  --ui-bg: #f6e9ca;
+  --ui-bg-solid: #f6e9ca;
+  --ui-panel: #e9e0c5;
+  --ui-border: #3c7189;
+  --ui-border-dim: #a3ad98;
+  --ui-glow: #e8b83c20;
+  --ui-hover: #e8bd4b24;
+  --tft-display-font: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --tft-body-font: 'Segoe UI', system-ui, sans-serif;
+  --tft-frame-gradient: linear-gradient(#eac65c, #c99f39);
+  color-scheme: light;
+  background: radial-gradient(ellipse at 50% 0%, #f8eccf 0, #cbd2b9 56%, #9dac9b 100%) !important;
+  color: var(--shelter-ink);
+}
+[data-in-game="true"] .wt-game-vignette { background: none; }
+[data-in-game="true"] .wt-game-border { border-color: #315f7720; }
+[data-in-game="true"] :is(.wt-top-bar, .wt-synergy-panel, .wt-info-panel > div, .wt-bench-strip, .wt-shop-bar) {
+  border-color: var(--shelter-blue) !important;
+  border-radius: 9px;
+  background-color: var(--shelter-paper);
+  box-shadow: inset 0 1px 0 #fff9e5, 0 3px 0 #254e6533, 0 6px 14px #293f4514;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-in-game="true"] .wt-top-bar {
+  background: linear-gradient(#477f96, #32647f) !important;
+  border-color: #254e65 !important;
+  color: var(--shelter-cream);
+  box-shadow: inset 0 1px 0 #8caeb6, inset 0 -3px 0 #e9bc47, 0 3px 0 #254e6533;
+}
+[data-in-game="true"] .wt-top-actions > img { filter: none !important; }
+[data-in-game="true"] .wt-top-actions button {
+  border: 1px solid #254e65 !important;
+  border-radius: 6px !important;
+  background: #f0d277 !important;
+  color: #254e65 !important;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 #fff1bd, 0 2px 0 #1e425b;
+  text-shadow: none !important;
+}
+[data-in-game="true"] .wt-top-actions button:hover:not(:disabled) { background: #ffe5a0 !important; }
+[data-in-game="true"] .wt-top-actions button:disabled { opacity: .5; }
+[data-in-game="true"] .wt-stage-badge {
+  background: #f7eacb;
+  color: #254e65;
+  border: 1px solid #eac358;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 #fff7df, 0 2px 0 #203f5233;
+}
+[data-in-game="true"] .wt-stage-badge::before,
+[data-in-game="true"] .wt-stage-badge::after { display: none; }
+[data-in-game="true"] :is(.wt-stage-number, .wt-stage-type) { color: #254e65; text-shadow: none; letter-spacing: 1px; }
+[data-in-game="true"] .wt-phase-badge { border-radius: 5px; font-weight: 800; text-shadow: none; box-shadow: none; }
+[data-in-game="true"] .wt-phase-prep { background: #eac458; color: #254e65; border-color: #ffdc7a; }
+[data-in-game="true"] :is(.wt-phase-combat, .wt-phase-boss, .wt-phase-dead) { background: #a94e3c; color: #fff0d1; border-color: #e6a779; }
+[data-in-game="true"] .wt-pip-current { box-shadow: 0 0 0 2px #f3cf6d; }
+[data-in-game="true"] .wt-pip-tooltip { background: #fff2d1; color: #293f45; border-color: #3c7189; box-shadow: 0 4px 12px #243f4433; text-shadow: none; }
+[data-in-game="true"] .wt-panel-header {
+  color: #fff0d1;
+  background: #376f8a;
+  border-bottom: 2px solid #d9ad43;
+  border-image: none;
+  border-radius: 5px 5px 2px 2px;
+  padding: 6px 7px;
+  letter-spacing: 1.1px;
+  text-shadow: none;
+  font-size: 14px !important;
+}
+[data-in-game="true"] .wt-panel-header::after { display: none; }
+[data-in-game="true"] .wt-synergy-panel { scrollbar-color: #6c8c86 #eadfc3; }
+[data-in-game="true"] .wt-synergy-row {
+  color: #293f45;
+  background: #fff2d3;
+  border: 1px solid #c4bda1 !important;
+  border-left: 4px solid #9fae96 !important;
+  border-radius: 6px;
+  box-shadow: none !important;
+}
+[data-in-game="true"] .wt-synergy-row-active { background: #e4e8c9; border-left-color: #b18a2f !important; }
+[data-in-game="true"] .wt-synergy-row > div:first-child > span { color: #315d72 !important; font-size: 12px !important; }
+[data-in-game="true"] .wt-synergy-row > div:nth-child(2) > span { color: #68766b !important; text-shadow: none !important; }
+[data-in-game="true"] .wt-synergy-tier-active { color: #254e65 !important; background: #efce72 !important; box-shadow: none !important; animation: none; }
+[data-in-game="true"] .wt-synergy-row > div:last-child { color: #4f6259; font-size: 11px !important; opacity: .9 !important; }
+[data-in-game="true"] .wt-synergy-empty { color: #657368; opacity: 1; }
+[data-in-game="true"] .wt-unit-info-panel { color: #293f45; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:first-child { color: #254e65; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(3) { color: #586d60; opacity: 1 !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(4) > div:first-child > span:nth-child(1) { color: #4d7849 !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(4) > div:first-child > span:nth-child(2) { color: #a45239 !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(4) > div:first-child > span:nth-child(3) { color: #346988 !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(5),
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(6) { background: #dfe4ca !important; border-radius: 5px !important; }
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(5) > div:first-child,
+[data-in-game="true"] .wt-unit-info-panel > div:nth-child(2) > div:nth-child(6) > div:first-child { color: #315f77 !important; }
+[data-in-game="true"] .wt-deploy-selected { background: #376f8a !important; border-color: #254e65 !important; color: #fff0cf !important; box-shadow: inset 0 1px 0 #79a0af, 0 2px 0 #254e65; }
+[data-in-game="true"] .wt-unit-info-panel button:not(.wt-deploy-selected) { color: #8d4032 !important; background: #f3d3ac !important; border-color: #b47c57 !important; }
+[data-in-game="true"] .wt-info-panel > div > div[title] { background: #f8edcf !important; border-color: #b7b9a0 !important; }
+[data-in-game="true"] .wt-info-panel > div > div[title] > span { color: #3c585f !important; font-size: 11px !important; }
+[data-in-game="true"] .wt-info-panel > div > div[title] > span:nth-child(2) { color: #52764f !important; font-size: 12px !important; }
+[data-in-game="true"] .wt-info-panel > div > div[title]:hover { background: #f2d891 !important; border-color: #b79240 !important; }
+[data-in-game="true"] .wt-log-panel::before,
+[data-in-game="true"] .wt-terminal-log-scanlines { display: none; }
+[data-in-game="true"] .wt-log-entry { color: #3f575b; border-bottom-color: #bcb99e; text-shadow: none; }
+[data-in-game="true"] .wt-log-entry > span > span:first-child { color: #6f7f73 !important; opacity: .85 !important; }
+[data-in-game="true"] .wt-log-entry > span > span:nth-child(2) { color: #8f6530 !important; font-size: 10px !important; }
+[data-in-game="true"] .wt-log-entry > span > span:last-child { color: #3f575b !important; }
+[data-in-game="true"] .wt-arena-frame:has(.wt-campaign-3d) {
+  border-color: #376f8a !important;
+  border-radius: 10px 10px 0 0;
+  background: #8da397 !important;
+  box-shadow: inset 0 1px 0 #cfdbc5, 0 3px 0 #254e6533;
+}
+[data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) { color: #293f45; }
+[data-in-game="true"] .wt-scouting-scope { display: none; }
+[data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:nth-child(2) > span { color: #254e65 !important; }
+[data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) button { background: #f1d47e !important; border-color: #577b82 !important; color: #254e65 !important; border-radius: 5px !important; }
+[data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div { color: #293f45; background: #f6e8c6 !important; }
+[data-in-game="true"] .wt-arena-frame > div:has(> .wt-scouting-scope) > div:last-child > div > div:nth-child(3) { color: #315f77 !important; }
+[data-in-game="true"] .wt-bench-strip { background-color: #dce0c3; color: #364e50; border-radius: 0; }
+[data-in-game="true"] .wt-bench-strip [data-slot-location="bench"] { background: #c4d0b6 !important; border-color: #839b88 !important; border-radius: 9px !important; }
+[data-in-game="true"] .wt-bench-strip .wt-unit-card { width: 100%; height: 100%; border-radius: 8px !important; background: linear-gradient(#fff4d6, #e8d9b5); box-shadow: inset 0 0 0 1px #fff7e3 !important; color: #8e6b24; }
+[data-in-game="true"] .wt-bench-strip .wt-unit-card.is-selected { outline-color: #315f77 !important; box-shadow: inset 0 0 0 3px #e7b93f !important; }
+[data-in-game="true"] .wt-bench-strip .wt-unit-card > img { width: 46px !important; height: 46px !important; max-width: calc(100% - 4px); object-fit: contain; border-radius: 12px 12px 8px 8px; background: #e4e5c9; box-shadow: inset 0 0 0 1px #c8c7a6, 0 1px 0 #fff5d8; }
+[data-in-game="true"] .wt-bench-unit-name { color: #294c5d !important; font-weight: 650; }
+[data-in-game="true"] .wt-items-header { color: #315f77; text-shadow: none; font-weight: 800; letter-spacing: 1px; }
+[data-in-game="true"] .wt-bench-strip > div:first-child button { background: #fff0cf !important; border-color: #698575 !important; box-shadow: inset 0 1px 0 #fffae8; }
+[data-in-game="true"] .wt-bench-strip > div:first-child button[aria-pressed="true"] { background: #f3d174 !important; border-color: #315f77 !important; }
+[data-in-game="true"] .wt-shop-bar { background-color: #376f8a; color: #fff0cf; border-radius: 0 0 9px 9px; }
+[data-in-game="true"] .wt-shop-controls > div:first-child { color: #fff0cf !important; }
+[data-in-game="true"] .wt-shop-btn {
+  background: linear-gradient(#f5d47a, #e7bb4a) !important;
+  color: #254e65;
+  border: 1px solid #254e65;
+  border-radius: 6px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 #fff0b4, 0 2px 0 #21465c;
+  text-shadow: none;
+}
+[data-in-game="true"] .wt-shop-btn span { color: #795a23 !important; }
+[data-in-game="true"] .wt-shop-btn:hover:not(:disabled) { background: #ffe1a0 !important; box-shadow: inset 0 1px 0 #fff4c9, 0 2px 0 #21465c; }
+[data-in-game="true"] .wt-shop-btn:disabled { opacity: .55; filter: saturate(.6); }
+[data-in-game="true"] .wt-shop-card { background: linear-gradient(#f8ebca, #dce0c3) !important; border-radius: 10px !important; box-shadow: inset 0 1px 0 #fff8e5, 0 2px 0 #254e6566; color: #293f45; }
+[data-in-game="true"] .wt-shop-card:hover { filter: none; box-shadow: inset 0 1px 0 #fff8e5, 0 3px 0 #254e65, 0 0 0 1px #e9bc47; }
+[data-in-game="true"] .wt-shop-card > div:nth-last-child(2) { background: radial-gradient(ellipse at 50% 36%, #fff8df, #f0e2bd); }
+[data-in-game="true"] .wt-shop-card > div:nth-last-child(2) img { width: 64px !important; height: 64px !important; max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 14px 14px 9px 9px; background: #e4e5c960; box-shadow: inset 0 0 0 1px #c9c4a34d; filter: drop-shadow(0 1px 0 #fff6d5); }
+[data-in-game="true"] .wt-shop-card > div:last-child { background: #ecdcb5 !important; }
+[data-in-game="true"] .wt-shop-card > div:last-child > div:first-child { color: #254e65; text-shadow: none !important; }
+[data-in-game="true"] .wt-shop-card > div:last-child > div:last-child > span { background: #fff1ce !important; color: #4a665b !important; border-color: #b1b99c !important; }
+[data-in-game="true"] .wt-shop-lock-btn { background: #32647f; color: #f3cf70; border-color: #f3cf70; box-shadow: none; }
+[data-in-game="true"] .wt-shop-lock-btn svg { stroke: currentColor; }
+[data-in-game="true"] .wt-shop-lock-active { background: #edc45b; color: #254e65; border-color: #254e65; }
+[data-in-game="true"] .wt-pipboy-btn {
+  background: linear-gradient(#f5d77e, #e7b943);
+  color: #254e65;
+  border: 1px solid #254e65;
+  border-radius: 7px;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 #fff1b3, 0 3px 0 #21465c;
+  animation: none;
+}
+[data-in-game="true"] .wt-pipboy-btn::before,
+[data-in-game="true"] .wt-pipboy-btn::after { display: none; }
+[data-in-game="true"] .wt-pipboy-btn:hover { background: #ffe6a4; color: #254e65; filter: none; box-shadow: inset 0 1px 0 #fff5cb, 0 3px 0 #21465c; }
+[data-in-game="true"] .wt-pipboy-btn:active { transform: translateY(1px); background: #e0ad39; box-shadow: inset 0 1px 2px #8a682444, 0 1px 0 #21465c; }
+[data-in-game="true"] .wt-pipboy-btn--sell { background: #e9ddc0; color: #8b4937; border-color: #7c6953; font-size: 13px; }
+[data-in-game="true"] .wt-pipboy-btn--sell:hover,
+[data-in-game="true"] .wt-pipboy-btn--sell.wt-sell-dragover { background: #f4ca96; color: #8b4937; filter: none; box-shadow: inset 0 1px 0 #fff0d4, 0 3px 0 #21465c; }
+[data-in-game="true"] .wt-stats-hud { background: #f4e6c5 !important; border-top: 2px solid #376f8a !important; color: #294b58; box-shadow: 0 -2px 0 #e5b53d, 0 -3px 12px #254e6520; backdrop-filter: none !important; }
+[data-in-game="true"] .wt-stats-hud .wt-stat-label { color: #5d736b; opacity: 1; }
+[data-in-game="true"] .wt-stats-hud .wt-stat-value { color: #315f77 !important; text-shadow: none; }
+[data-in-game="true"] .wt-stats-hud .wt-stat-block:nth-child(2) .wt-stat-value { color: #906724 !important; }
+[data-in-game="true"] .wt-stats-hud .wt-timer-urgent { color: #ac4031 !important; animation: none; }
+[data-in-game="true"] .wt-stats-hud .wt-hp-bar-frame { background: #b5bea2; border-color: #739072; }
+[data-in-game="true"] .wt-stats-hud .wt-hp-bar-frame + div { color: #4e7149 !important; }
+[data-in-game="true"] .wt-overseer-dock > button { background: #376f8a !important; border-color: #254e65 !important; color: #fff0cf !important; text-shadow: none !important; box-shadow: inset 0 2px 0 #e8b940, 0 -2px 8px #254e6518; letter-spacing: 1px !important; }
+[data-in-game="true"] .wt-terminal { --ui-primary: #f2ce70; --ui-secondary: #c3d3b8; --ui-text: #fff0d0; --ui-text-dim: #c5cbb3; --ui-border-dim: #6f908c; background: #294e5d !important; border-color: #426b79 !important; box-shadow: 0 -5px 20px #254e6533 !important; }
+[data-in-game="true"] .wt-terminal-tab { color: #eee4c6; background: #315d6b; border-radius: 4px; text-shadow: none; }
+[data-in-game="true"] .wt-terminal-tab-active { color: #254e65; background: #ebc55d; }
+[data-in-game="true"] .wt-terminal-cursor { color: #b89036; text-shadow: none; animation: none; }
+[data-in-game="true"] :is(button, [role="button"]):focus-visible { outline: 3px solid #c58a24; outline-offset: 2px; }
+
+/* Dialogs use the same paper/ink pair as the campaign. Legacy inline dark
+   plates need explicit surfaces because they otherwise inherit dark text. */
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) {
+  --ui-primary: #315f77;
+  --ui-text: #293f45;
+  --ui-text-dim: #607266;
+  --ui-border: #376f8a;
+  --ui-border-dim: #a5b195;
+  --ui-hover: #e7ce8640;
+  background: #f5e7c7 !important;
+  background-image: linear-gradient(#fff2d632, #fff2d632), var(--shelter-command-atlas) !important;
+  background-size: auto, 200% 200% !important;
+  background-position: 0 0, left top !important;
+  color: #293f45 !important;
+  border: 2px solid #376f8a !important;
+  border-radius: 10px !important;
+  padding: clamp(16px, 3vw, 28px) !important;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  box-shadow: inset 0 1px 0 #fff6df, 0 8px 0 #254e652b, 0 16px 60px #254e654d !important;
+  text-shadow: none !important;
+}
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) :where(div, p, span, label, li, small, pre, code) { color: #3f5b5d !important; text-shadow: none !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) :is(h1, h2, h3, h4) { color: #315f77 !important; text-shadow: none !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) > div:first-child { color: #315f77 !important; text-shadow: none !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) :is(button, select, textarea, input:not([type="range"]):not([type="checkbox"])) {
+  min-height: 34px;
+  color: #294e60 !important;
+  background: #fff3d4 !important;
+  border: 1px solid #89a08f !important;
+  border-radius: 5px !important;
+  font-size: 14px !important;
+  text-shadow: none !important;
+}
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) button { background: #376f8a !important; color: #fff0cf !important; border-color: #254e65 !important; box-shadow: inset 0 1px 0 #84a7b4, 0 2px 0 #254e65 !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"], .wt-item-select-overlay > div:last-child):not([aria-label="Entering the Wasteland"]) button :is(span, div) { color: inherit !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"]):not([aria-label="Entering the Wasteland"]) button:hover:not(:disabled) { background: #4b8198 !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"]):not([aria-label="Entering the Wasteland"]) button:disabled { opacity: .5; box-shadow: none !important; }
+[data-in-game="true"] :is([role="dialog"], [role="alertdialog"]):not([aria-label="Entering the Wasteland"]) :is(pre, code) { background: #dce3c6 !important; border-color: #a5b195 !important; }
+[data-in-game="true"] [role="dialog"][aria-label="Combat replays"] > div:nth-last-child(2) { background: #e0e5ca !important; }
+[data-in-game="true"] .wt-settings-overlay { background: #254e6580 !important; }
+[data-in-game="true"] .wt-settings-overlay [role="dialog"] :is(label, span) { font-size: 12px !important; }
+[data-in-game="true"] .wt-settings-overlay [role="dialog"] > div:first-child > span { font-size: 18px !important; }
+[data-in-game="true"] :is(.wt-tutorial-panel, .wt-continue-panel) > div:nth-child(3) { color: #3f5b5d !important; }
+[data-in-game="true"] :is(.wt-tutorial-panel, .wt-continue-panel)[role="dialog"] button:last-child,
+[data-in-game="true"] [role="alertdialog"][aria-modal="true"] button:last-child { background: #eac35f !important; color: #254e65 !important; }
+[data-in-game="true"] :is(.wt-aug-card, .wt-item-card-select) { background: #e1e5ca !important; color: #315f77 !important; border: 2px solid #6a8b86 !important; border-radius: 8px !important; box-shadow: inset 0 1px 0 #fff5dc, 0 3px 0 #254e6533 !important; }
+[data-in-game="true"] .wt-aug-card { height: auto !important; min-height: 280px; }
+[data-in-game="true"] .wt-aug-card > div[style*="flex: 1"] { background: #f7ebce !important; color: #3f5b5d !important; border-color: #a2b39b !important; font-size: 12px !important; box-shadow: none !important; }
+[data-in-game="true"] .wt-aug-card polygon { stroke: #d5ad48; filter: none !important; }
+[data-in-game="true"] .wt-aug-card polygon:first-of-type { fill: #376f8a; }
+[data-in-game="true"] .wt-item-card-select > div { color: #315f77 !important; }
+[data-in-game="true"] .wt-item-card-select > div:last-child span { color: #596f5f !important; background: #f2e4c1 !important; border-color: #acb69c !important; }
+@media (max-width: 650px) {
+  [data-in-game="true"] [role="dialog"][aria-label="Choose an augment"] > div:nth-child(2) { flex-wrap: wrap; }
 }

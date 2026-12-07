@@ -36,7 +36,9 @@ export default defineConfig({
     },
   ],
   root: '.',
-  base: '/Wasteland_Tactics/',
+  // Tauri serves the packaged app at its root; GitHub Pages uses the repo path.
+  base: process.env.TAURI_ENV_PLATFORM ? '/' : '/Wasteland_Tactics/',
+  server: { port: 5173, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } },
   build: {
     outDir: 'dist',
     chunkSizeWarningLimit: 800,

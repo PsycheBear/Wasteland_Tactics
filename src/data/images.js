@@ -129,5 +129,5 @@ export const IMAGES = {
   shop_bg: `${LEGACY}/shop_bg.webp`,
   logo: `${LEGACY}/logo.webp`,
   fight_btn: `${LEGACY}/fight_btn.webp`,
-  caps: `${LEGACY}/caps.webp`,
+  caps: `${BASE}/images/icons/bottlecap.png`,
 };

@@ -1,0 +1,206 @@
+{
+  "generator": "Built-in ImageGen",
+  "processing": "Pillow format/size optimization only; original PNGs unchanged",
+  "promptSets": [
+    "docs/art/trait-generation-a-v13.json",
+    "docs/art/trait-generation-b-v13.json",
+    "docs/art/trait-generation-c-v13.json"
+  ],
+  "assets": [
+    {
+      "id": "brotherhood",
+      "source": "public/images/traits/v13/brotherhood.png",
+      "runtime": "public/images/traits/v13/brotherhood.webp",
+      "sourceSha256": "4660779deb26ef1a8c9b3aef06c73bc333fffbdb66663511392769364a7d94fe",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 14322
+    },
+    {
+      "id": "railroad",
+      "source": "public/images/traits/v13/railroad.png",
+      "runtime": "public/images/traits/v13/railroad.webp",
+      "sourceSha256": "73fdfc51ebadb5af3ebd8f80bddda1d157986a4c8e23969489c45d5db2e67856",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 14076
+    },
+    {
+      "id": "goodneighbor",
+      "source": "public/images/traits/v13/goodneighbor.png",
+      "runtime": "public/images/traits/v13/goodneighbor.webp",
+      "sourceSha256": "583def5efed64a021f2d4737cdd28557d9ba36a1ce139f080cc1e312bc061ce9",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 14414
+    },
+    {
+      "id": "minutemen",
+      "source": "public/images/traits/v13/minutemen.png",
+      "runtime": "public/images/traits/v13/minutemen.webp",
+      "sourceSha256": "5bd870dd9b3d27c0e11f3109079bd82ca2e964b5e92c587a8c10d370eabaaa79",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15324
+    },
+    {
+      "id": "institute",
+      "source": "public/images/traits/v13/institute.png",
+      "runtime": "public/images/traits/v13/institute.webp",
+      "sourceSha256": "998cda3b85a1623d877aa86d080867dd1acada4de9db775f6300d03e6376f943",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 16474
+    },
+    {
+      "id": "cabot",
+      "source": "public/images/traits/v13/cabot.png",
+      "runtime": "public/images/traits/v13/cabot.webp",
+      "sourceSha256": "b2dc6e9270c78d54e55fc8d96afb8eb8be466ec1f303390a77c1e99063bbac4c",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 13802
+    },
+    {
+      "id": "wastelander",
+      "source": "public/images/traits/v13/wastelander.png",
+      "runtime": "public/images/traits/v13/wastelander.webp",
+      "sourceSha256": "9b1420d24d3d30babbee0f940604d7bc7096c0179e06024124025a478f496c24",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15164
+    },
+    {
+      "id": "vault-dweller",
+      "source": "public/images/traits/v13/vault-dweller.png",
+      "runtime": "public/images/traits/v13/vault-dweller.webp",
+      "sourceSha256": "48db9b1aea9333361a892e6b59ca341a1170584b3a194ffa322acfb40449b1c5",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 13336
+    },
+    {
+      "id": "atom-cats",
+      "source": "public/images/traits/v13/atom-cats.png",
+      "runtime": "public/images/traits/v13/atom-cats.webp",
+      "sourceSha256": "a77886f02c64aa127bd4e7e58f860f7ccc5ce25db545d6492ad2f10aea3f41b2",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 16852
+    },
+    {
+      "id": "vanguard",
+      "source": "public/images/traits/v13/vanguard.png",
+      "runtime": "public/images/traits/v13/vanguard.webp",
+      "sourceSha256": "9468508123c8fcca3990970eede8214388f4521eef4f5e22139ad03532e2640d",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 11232
+    },
+    {
+      "id": "sniper",
+      "source": "public/images/traits/v13/sniper.png",
+      "runtime": "public/images/traits/v13/sniper.webp",
+      "sourceSha256": "94af3a7ea93f0394ba07baabe1d802b345f071e9b3a377a4e3464bec0fa59c1b",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 12100
+    },
+    {
+      "id": "caster",
+      "source": "public/images/traits/v13/caster.png",
+      "runtime": "public/images/traits/v13/caster.webp",
+      "sourceSha256": "2f1649329c025a4f94d0bd5e66d759e0b0d79dde382ea4d6343ef2a0dcb29f8c",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 15310
+    },
+    {
+      "id": "medic",
+      "source": "public/images/traits/v13/medic.png",
+      "runtime": "public/images/traits/v13/medic.webp",
+      "sourceSha256": "03e45070789b9511e5e740e6a5974de4c40841e12c4ce77d36a22d3a2cc3f1db",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        256,
+        256
+      ],
+      "runtimeBytes": 12232
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "version": 7,
+  "generator": "built-in image_gen.imagegen",
+  "intent": "generate from style and identity references",
+  "style_reference": "public/models/illustrated/piper-v6.png",
+  "slot_order": [
+    "top_left",
+    "top_right",
+    "bottom_left",
+    "bottom_right"
+  ],
+  "notes": "Piper is style/proportions only; individual portraits override older procedural costume guesses.",
+  "jobs": [
+    {
+      "key": "a1",
+      "ids": [
+        "cade",
+        "curie",
+        "glory",
+        "irma"
+      ],
+      "details": "TOP LEFT \u2014 CADE: middle-aged light/olive-skinned male medic with receding close-cropped gray-brown hair and a small serious dark mouth, white medical sleeves/lab coat under an olive tactical vest with rectangular medic pouches and brown shoulder straps, olive/dark trousers and practical boots. Hold a small red-and-white medical syringe upright beside one hand, not in front of his body. Match portrait 2.\nTOP RIGHT \u2014 CURIE: fair-skinned young adult woman, short glossy black pixie/bob hair, soft red lips and friendly intelligent expression; tan/brown checked button blouse with rolled cuffs and blue trousers with a brown belt, sturdy brown shoes. A small clipboard beside one hand or held low at her side so shirt and waist stay visible. Match portrait 3; do not replace her checked blouse with Piper's coat or generic lab coat.\nBOTTOM LEFT \u2014 GLORY: dark-brown-skinned athletic adult woman with distinctive asymmetric white/silver hair swept over one side, red lips; tan hooded Railroad field jacket, cream/white neck scarf or short tie, front straps/pouches, dark pants and boots. A compact minigun or holstered heavy weapon at the outer side only, body unobstructed. Match portrait 4, especially her dark skin, white fringe and tan field jacket.\nBOTTOM RIGHT \u2014 IRMA: fair/light warm-skinned elegant adult woman with blonde curled updo and side-swept wave, red lips; red/coral corset dress with gold inset panels and purple-gray fur collar, fitted waist and slightly ruffled short skirt, dark stockings and elegant ankle shoes. Small martini glass in an outer raised hand; other arm relaxed away from torso. Match portrait 5.",
+      "prompt": "Use case: illustration-story.\nAsset type: a production transparent character sprite atlas for a painted 2.5D auto-battler, not a mockup.\nPrimary request: Create exactly FOUR DIFFERENT full-body adult characters in a 2-column by 2-row atlas. The FIRST attached image (Piper in red coat) is STYLE AND ADULT PROPORTIONS ONLY. Do NOT include Piper, do not copy her identity or costume into these characters. The next FOUR attached cropped portraits specify the four individual identities, in exact reading order: TOP LEFT, TOP RIGHT, BOTTOM LEFT, BOTTOM RIGHT. Expand their existing drawn identity into full-body standing figures.\nStyle: Match the approved Piper reference's Fallout Shelter-like hand-drawn illustration: longer humanoid adult body about four heads tall, elongated oval face, tiny flat black ink eyes and eyebrows, drawn angular nose and simple expressive ink mouth, smooth flowing clothing silhouettes and flat muted color with ONE gentle painted shadow. Clean confident dark ink exterior and interior lines. 2D painted illustration; absolutely no 3D render, vinyl/plastic toy, Funko, chibi, blocky head, sphere nose, glossy material, cloth grain, realistic skin or photographic lighting.\nLayout: portrait-oriented canvas (roughly 2:3), exactly four equal quarter cells. Keep every figure entirely within its own quarter. Within each cell leave at least 10% empty margin on ALL FOUR sides, including above hats and below boots. Head and shoes must never be cropped. Blank transparent vertical and horizontal gutters between figures, no touching/overlap. Consistent figure scale and aligned feet within each row. No panel borders, labels, names, captions, logos, watermarks, scenery or floor shadows.\nPose: Near-front, gently three-quarter standing pose, relaxed friendly adult expression matching each identity. Arms slightly away from torso so hand, forearm and sleeve boundaries are visible; legs separated and both boots fully readable. Avoid crossed arms or weapons across the face, chest, belt or legs. Keep recognizable tools compact and beside the outer hand; holster long weapons if they would obscure body anatomy. Preserve hair, skin tone, signature headwear, costume, gender and age from the corresponding identity portrait.\nBackground: true transparent alpha everywhere outside the four inked character silhouettes, including all gutters. No opaque white/cream/black background, no baked checkerboard.\nExact identities and slots:\nTOP LEFT \u2014 CADE: middle-aged light/olive-skinned male medic with receding close-cropped gray-brown hair and a small serious dark mouth, white medical sleeves/lab coat under an olive tactical vest with rectangular medic pouches and brown shoulder straps, olive/dark trousers and practical boots. Hold a small red-and-white medical syringe upright beside one hand, not in front of his body. Match portrait 2.\nTOP RIGHT \u2014 CURIE: fair-skinned young adult woman, short glossy black pixie/bob hair, soft red lips and friendly intelligent expression; tan/brown checked button blouse with rolled cuffs and blue trousers with a brown belt, sturdy brown shoes. A small clipboard beside one hand or held low at her side so shirt and waist stay visible. Match portrait 3; do not replace her checked blouse with Piper's coat or generic lab coat.\nBOTTOM LEFT \u2014 GLORY: dark-brown-skinned athletic adult woman with distinctive asymmetric white/silver hair swept over one side, red lips; tan hooded Railroad field jacket, cream/white neck scarf or short tie, front straps/pouches, dark pants and boots. A compact minigun or holstered heavy weapon at the outer side only, body unobstructed. Match portrait 4, especially her dark skin, white fringe and tan field jacket.\nBOTTOM RIGHT \u2014 IRMA: fair/light warm-skinned elegant adult woman with blonde curled updo and side-swept wave, red lips; red/coral corset dress with gold inset panels and purple-gray fur collar, fitted waist and slightly ruffled short skirt, dark stockings and elegant ankle shoes. Small martini glass in an outer raised hand; other arm relaxed away from torso. Match portrait 5.",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/cade/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/curie/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/glory/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/irma/1.png"
+      ],
+      "transparent_background": true,
+      "output": "public/models/illustrated/roster-a1-v7.png",
+      "status": "complete",
+      "source_path": "C:\\Users\\Psyche\\.codex\\generated_images\\01a1f757-5cbc-7571-8f67-f3c63b2b8781\\exec-e3657ca9-dbcb-4df6-8c8a-3ad17308e616.png",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "sha256": "d0be1a3f1d91f09a0283c9531674c2f0eb32534e382394bd5696a208a56cbea2",
+      "review": {
+        "mode": "RGBA",
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "fully_transparent_fraction": 0.6587365468343099,
+        "slots": [
+          {
+            "unit_id": "cade",
+            "slot": "top_left",
+            "cell": [
+              0,
+              0,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              94,
+              34,
+              416,
+              751
+            ]
+          },
+          {
+            "unit_id": "curie",
+            "slot": "top_right",
+            "cell": [
+              512,
+              0,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              107,
+              34,
+              378,
+              751
+            ]
+          },
+          {
+            "unit_id": "glory",
+            "slot": "bottom_left",
+            "cell": [
+              0,
+              768,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              112,
+              20,
+              438,
+              750
+            ]
+          },
+          {
+            "unit_id": "irma",
+            "slot": "bottom_right",
+            "cell": [
+              512,
+              768,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              85,
+              19,
+              412,
+              750
+            ]
+          }
+        ],
+        "visual_check": "Correct four identities/order; complete feet, hats and tools; no touching figures or opaque backdrop. Root accepted existing 3\u20136% vertical margins instead of spacing edits."
+      }
+    },
+    {
+      "key": "a2",
+      "ids": [
+        "maccready",
+        "magnolia",
+        "moira",
+        "preston"
+      ],
+      "details": "TOP LEFT \u2014 MACCREADY: light-skinned adult male mercenary with brown moustache/goatee, brown hair and dark blue-gray military cap with small gold cartridges pinned at side; tan weathered trench jacket with dark green scarf and fingerless dark gloves, dark trousers and brown boots. A compact wooden-stock rifle carried low along the outer side, not crossing torso or legs. Match portrait 2.\nTOP RIGHT \u2014 MAGNOLIA: fair/light warm-skinned glamorous adult woman with a straight chin-length black bob and short bangs, red lips, a red sparkling-style cocktail dress rendered as flat red with a few simple drawn accents (no fabric grain), thin black straps and black heels. Small vintage microphone held beside one hand at outer shoulder level, other hand relaxed. Match portrait 3, her elegant adult proportions.\nBOTTOM LEFT \u2014 MOIRA: fair-skinned cheerful adult woman with reddish-brown high ponytail, rounded red lips, simple orange/rust utility jumpsuit with chest pockets, belt and brown work boots. Hold a small open brown notebook beside her outer hand, other arm slightly away. Match portrait 4; retain the orange jumpsuit rather than Piper red coat.\nBOTTOM RIGHT \u2014 PRESTON: dark-brown-skinned adult man with short dark hair under a dark colonial tricorn hat, friendly drawn face; light tan/cream Minutemen long coat with teal-blue shirt/scarf, brown belt and glove details, dark brown trousers and rugged boots. A recognizable wood-stock laser musket holstered diagonally behind his shoulder or held outside his body. Match portrait 5, especially dark skin, tricorn and cream Minutemen coat.",
+      "prompt": "Use case: illustration-story.\nAsset type: a production transparent character sprite atlas for a painted 2.5D auto-battler, not a mockup.\nPrimary request: Create exactly FOUR DIFFERENT full-body adult characters in a 2-column by 2-row atlas. The FIRST attached image (Piper in red coat) is STYLE AND ADULT PROPORTIONS ONLY. Do NOT include Piper, do not copy her identity or costume into these characters. The next FOUR attached cropped portraits specify the four individual identities, in exact reading order: TOP LEFT, TOP RIGHT, BOTTOM LEFT, BOTTOM RIGHT. Expand their existing drawn identity into full-body standing figures.\nStyle: Match the approved Piper reference's Fallout Shelter-like hand-drawn illustration: longer humanoid adult body about four heads tall, elongated oval face, tiny flat black ink eyes and eyebrows, drawn angular nose and simple expressive ink mouth, smooth flowing clothing silhouettes and flat muted color with ONE gentle painted shadow. Clean confident dark ink exterior and interior lines. 2D painted illustration; absolutely no 3D render, vinyl/plastic toy, Funko, chibi, blocky head, sphere nose, glossy material, cloth grain, realistic skin or photographic lighting.\nLayout: portrait-oriented canvas (roughly 2:3), exactly four equal quarter cells. Keep every figure entirely within its own quarter. Within each cell leave at least 10% empty margin on ALL FOUR sides, including above hats and below boots. Head and shoes must never be cropped. Blank transparent vertical and horizontal gutters between figures, no touching/overlap. Consistent figure scale and aligned feet within each row. No panel borders, labels, names, captions, logos, watermarks, scenery or floor shadows.\nPose: Near-front, gently three-quarter standing pose, relaxed friendly adult expression matching each identity. Arms slightly away from torso so hand, forearm and sleeve boundaries are visible; legs separated and both boots fully readable. Avoid crossed arms or weapons across the face, chest, belt or legs. Keep recognizable tools compact and beside the outer hand; holster long weapons if they would obscure body anatomy. Preserve hair, skin tone, signature headwear, costume, gender and age from the corresponding identity portrait.\nBackground: true transparent alpha everywhere outside the four inked character silhouettes, including all gutters. No opaque white/cream/black background, no baked checkerboard.\nExact identities and slots:\nTOP LEFT \u2014 MACCREADY: light-skinned adult male mercenary with brown moustache/goatee, brown hair and dark blue-gray military cap with small gold cartridges pinned at side; tan weathered trench jacket with dark green scarf and fingerless dark gloves, dark trousers and brown boots. A compact wooden-stock rifle carried low along the outer side, not crossing torso or legs. Match portrait 2.\nTOP RIGHT \u2014 MAGNOLIA: fair/light warm-skinned glamorous adult woman with a straight chin-length black bob and short bangs, red lips, a red sparkling-style cocktail dress rendered as flat red with a few simple drawn accents (no fabric grain), thin black straps and black heels. Small vintage microphone held beside one hand at outer shoulder level, other hand relaxed. Match portrait 3, her elegant adult proportions.\nBOTTOM LEFT \u2014 MOIRA: fair-skinned cheerful adult woman with reddish-brown high ponytail, rounded red lips, simple orange/rust utility jumpsuit with chest pockets, belt and brown work boots. Hold a small open brown notebook beside her outer hand, other arm slightly away. Match portrait 4; retain the orange jumpsuit rather than Piper red coat.\nBOTTOM RIGHT \u2014 PRESTON: dark-brown-skinned adult man with short dark hair under a dark colonial tricorn hat, friendly drawn face; light tan/cream Minutemen long coat with teal-blue shirt/scarf, brown belt and glove details, dark brown trousers and rugged boots. A recognizable wood-stock laser musket holstered diagonally behind his shoulder or held outside his body. Match portrait 5, especially dark skin, tricorn and cream Minutemen coat.",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/maccready/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/magnolia/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/moira/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/preston/1.png"
+      ],
+      "transparent_background": true,
+      "output": "public/models/illustrated/roster-a2-v7.png",
+      "status": "complete",
+      "source_path": "C:\\Users\\Psyche\\.codex\\generated_images\\01a1f757-5cbc-7571-8f67-f3c63b2b8781\\exec-5a3d4558-70d6-4a89-9f87-9a879df5bd3f.png",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "sha256": "5339a29b763d927d9f586da493314472c7498080b476f4d68258171d322a5681",
+      "review": {
+        "mode": "RGBA",
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "fully_transparent_fraction": 0.6809914906819662,
+        "slots": [
+          {
+            "unit_id": "maccready",
+            "slot": "top_left",
+            "cell": [
+              0,
+              0,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              128,
+              28,
+              426,
+              746
+            ]
+          },
+          {
+            "unit_id": "magnolia",
+            "slot": "top_right",
+            "cell": [
+              512,
+              0,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              86,
+              47,
+              375,
+              745
+            ]
+          },
+          {
+            "unit_id": "moira",
+            "slot": "bottom_left",
+            "cell": [
+              0,
+              768,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              121,
+              26,
+              442,
+              748
+            ]
+          },
+          {
+            "unit_id": "preston",
+            "slot": "bottom_right",
+            "cell": [
+              512,
+              768,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              90,
+              23,
+              381,
+              748
+            ]
+          }
+        ],
+        "visual_check": "Correct four identities/order; complete feet, hats and tools; no touching figures or opaque backdrop. Root accepted existing 3\u20136% vertical margins instead of spacing edits."
+      }
+    },
+    {
+      "key": "a3",
+      "ids": [
+        "ronnie",
+        "sturges",
+        "tom",
+        "cait"
+      ],
+      "details": "TOP LEFT \u2014 RONNIE: light-skinned mature adult woman with short light blonde/gray-blonde hair tucked under an olive military peaked cap, confident red lips and a lined capable face; olive green military field jacket with belt and pockets, matching trousers, dark brown boots and gloves. Wood-stock musket slung behind one shoulder or compact beside the outer hand. Match portrait 2, especially her OLIVE CAP and olive uniform; no tricorn or red coat.\nTOP RIGHT \u2014 STURGES: light/olive-skinned adult male mechanic with black swept pompadour, simple dark moustache and friendly face; gray short-sleeve T-shirt under dark blue denim bib overalls, buckled straps, brown/copper wrist wraps and work boots. Small red-handled wrench beside one outer hand; no enormous gear backdrop. Match portrait 3.\nBOTTOM LEFT \u2014 TINKER TOM: dark-brown-skinned cheerful adult male inventor with a broad happy drawn smile; brown padded aviator cap with goggles on the forehead, light gray short-sleeve shirt, pale blue denim bib overalls, brown fingerless work gloves and brown boots. Small red-handled wrench beside one outer hand, with a few compact workshop accessories, no giant gear backdrop. Match portrait 4; he must be visibly distinct from Sturges through dark skin and aviator goggles/cap.\nBOTTOM RIGHT \u2014 CAIT: fair-skinned athletic adult woman with short tousled ginger/red bob, playful red-lipped confident smile; fitted brown/rust leather corset vest over a dark tank top, brass buttons, cream/tan trousers, brown belt with pale metal buckle and brown boots. Compact spiked wooden baseball bat slung behind one shoulder or held at outer side, leaving arms, torso and legs unobstructed. Match portrait 5, her red bob and brown fitted vest.",
+      "prompt": "Use case: illustration-story.\nAsset type: a production transparent character sprite atlas for a painted 2.5D auto-battler, not a mockup.\nPrimary request: Create exactly FOUR DIFFERENT full-body adult characters in a 2-column by 2-row atlas. The FIRST attached image (Piper in red coat) is STYLE AND ADULT PROPORTIONS ONLY. Do NOT include Piper, do not copy her identity or costume into these characters. The next FOUR attached cropped portraits specify the four individual identities, in exact reading order: TOP LEFT, TOP RIGHT, BOTTOM LEFT, BOTTOM RIGHT. Expand their existing drawn identity into full-body standing figures.\nStyle: Match the approved Piper reference's Fallout Shelter-like hand-drawn illustration: longer humanoid adult body about four heads tall, elongated oval face, tiny flat black ink eyes and eyebrows, drawn angular nose and simple expressive ink mouth, smooth flowing clothing silhouettes and flat muted color with ONE gentle painted shadow. Clean confident dark ink exterior and interior lines. 2D painted illustration; absolutely no 3D render, vinyl/plastic toy, Funko, chibi, blocky head, sphere nose, glossy material, cloth grain, realistic skin or photographic lighting.\nLayout: portrait-oriented canvas (roughly 2:3), exactly four equal quarter cells. Keep every figure entirely within its own quarter. Within each cell leave at least 10% empty margin on ALL FOUR sides, including above hats and below boots. Head and shoes must never be cropped. Blank transparent vertical and horizontal gutters between figures, no touching/overlap. Consistent figure scale and aligned feet within each row. No panel borders, labels, names, captions, logos, watermarks, scenery or floor shadows.\nPose: Near-front, gently three-quarter standing pose, relaxed friendly adult expression matching each identity. Arms slightly away from torso so hand, forearm and sleeve boundaries are visible; legs separated and both boots fully readable. Avoid crossed arms or weapons across the face, chest, belt or legs. Keep recognizable tools compact and beside the outer hand; holster long weapons if they would obscure body anatomy. Preserve hair, skin tone, signature headwear, costume, gender and age from the corresponding identity portrait.\nBackground: true transparent alpha everywhere outside the four inked character silhouettes, including all gutters. No opaque white/cream/black background, no baked checkerboard.\nExact identities and slots:\nTOP LEFT \u2014 RONNIE: light-skinned mature adult woman with short light blonde/gray-blonde hair tucked under an olive military peaked cap, confident red lips and a lined capable face; olive green military field jacket with belt and pockets, matching trousers, dark brown boots and gloves. Wood-stock musket slung behind one shoulder or compact beside the outer hand. Match portrait 2, especially her OLIVE CAP and olive uniform; no tricorn or red coat.\nTOP RIGHT \u2014 STURGES: light/olive-skinned adult male mechanic with black swept pompadour, simple dark moustache and friendly face; gray short-sleeve T-shirt under dark blue denim bib overalls, buckled straps, brown/copper wrist wraps and work boots. Small red-handled wrench beside one outer hand; no enormous gear backdrop. Match portrait 3.\nBOTTOM LEFT \u2014 TINKER TOM: dark-brown-skinned cheerful adult male inventor with a broad happy drawn smile; brown padded aviator cap with goggles on the forehead, light gray short-sleeve shirt, pale blue denim bib overalls, brown fingerless work gloves and brown boots. Small red-handled wrench beside one outer hand, with a few compact workshop accessories, no giant gear backdrop. Match portrait 4; he must be visibly distinct from Sturges through dark skin and aviator goggles/cap.\nBOTTOM RIGHT \u2014 CAIT: fair-skinned athletic adult woman with short tousled ginger/red bob, playful red-lipped confident smile; fitted brown/rust leather corset vest over a dark tank top, brass buttons, cream/tan trousers, brown belt with pale metal buckle and brown boots. Compact spiked wooden baseball bat slung behind one shoulder or held at outer side, leaving arms, torso and legs unobstructed. Match portrait 5, her red bob and brown fitted vest.",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/ronnie/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/sturges/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/tom/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/cait/1.png"
+      ],
+      "transparent_background": true,
+      "output": "public/models/illustrated/roster-a3-v7.png",
+      "status": "complete",
+      "source_path": "C:\\Users\\Psyche\\.codex\\generated_images\\01a1f757-5cbc-7571-8f67-f3c63b2b8781\\exec-a65b6c92-3eb3-4c53-9f7a-5b44e03f0991.png",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "sha256": "36c73410e80cb24eeebe4e82beb2e367882fa38aa0f9f33a9044af9bb29b979b",
+      "review": {
+        "mode": "RGBA",
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "fully_transparent_fraction": 0.6685581207275391,
+        "slots": [
+          {
+            "unit_id": "ronnie",
+            "slot": "top_left",
+            "cell": [
+              0,
+              0,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              118,
+              37,
+              398,
+              749
+            ]
+          },
+          {
+            "unit_id": "sturges",
+            "slot": "top_right",
+            "cell": [
+              512,
+              0,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              95,
+              34,
+              434,
+              749
+            ]
+          },
+          {
+            "unit_id": "tom",
+            "slot": "bottom_left",
+            "cell": [
+              0,
+              768,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              138,
+              24,
+              450,
+              746
+            ]
+          },
+          {
+            "unit_id": "cait",
+            "slot": "bottom_right",
+            "cell": [
+              512,
+              768,
+              512,
+              768
+            ],
+            "content_bounds_local_alpha64": [
+              65,
+              30,
+              423,
+              746
+            ]
+          }
+        ],
+        "visual_check": "Correct four identities/order; complete feet, hats and tools; no touching figures or opaque backdrop. Root accepted existing 3\u20136% vertical margins instead of spacing edits."
+      }
+    }
+  ],
+  "review_note": "No spacing edits performed: parent accepted existing transparent margins to preserve approved style. All originals retained at source_path. Built-in imagegen only; no CLI/API."
+}

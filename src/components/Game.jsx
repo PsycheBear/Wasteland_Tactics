@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import { UNIT_DATABASE } from '../data/units.js';
 import { TRAITS } from '../data/traits.js';
-import { ITEM_COMPONENTS, COMPLETED_ITEMS, findCompletedItem, getRandomComponent } from '../data/items.js';
+import { ITEM_COMPONENTS, ITEM_COMPONENT_KEYS, COMPLETED_ITEMS, findCompletedItem, getRandomComponent } from '../data/items.js';
 import { AUGMENT_POOL } from '../data/augments.js';
 import { BOSS_DATABASE } from '../data/bosses.js';
 import { isPveRound, getPveWave } from '../data/pveWaves.js';
@@ -12,6 +12,10 @@ import { getActiveSynergies, generateEnemies, initGhostPlayers, ghostPlayerShop,
 import { CombatBars, UnitPlaceholder, UnitTooltip, UnitCard, PortraitImg, hasPortrait, renderStars } from './UiComponents.jsx';
 import { GameIcon, createGameIcon } from './GameIcon.jsx';
 import LoadingScreen from './LoadingScreen.jsx';
+import TutorialGuide from './TutorialGuide.jsx';
+import CampaignShop from './CampaignShop.jsx';
+import CampaignBench from './CampaignBench.jsx';
+import './CampaignLayout.css';
 import AugmentPicker from './AugmentPicker.jsx';
 // Heavy, occasionally-shown surfaces load on demand so they stay out of the
 // initial bundle: the carousel only appears at stage ends, boss intros every
@@ -19,6 +23,7 @@ import AugmentPicker from './AugmentPicker.jsx';
 const Lucky38Carousel = lazy(() => import('./Lucky38Carousel.jsx'));
 const DevTools = lazy(() => import('./DevTools.jsx'));
 const BossIntro = lazy(() => import('./BossIntro.jsx'));
+const CampaignArena = lazy(() => import('./CampaignArena.jsx'));
 import ProfilePanel from './ProfilePanel.jsx';
 import DifficultySelector, { loadStoredDifficulty } from './DifficultySelector.jsx';
 import { BASE } from '../baseUrl.js';
@@ -26,9 +31,12 @@ import { saveReplay, saveRun, SAVE_VERSION, migrateSave } from '../hooks/useSave
 import { logError } from '../lib/logger.js';
 import { setLog, setCombatTick } from '../game/uiStores.js';
 import LogPanel from './panels/LogPanel.jsx';
-import CombatProgressBar from './panels/CombatProgressBar.jsx';
+import CampaignClock from './panels/CampaignClock.jsx';
 import SynergyPanel from './panels/SynergyPanel.jsx';
 import GameOverScreen from '../screens/GameOverScreen.jsx';
+import { getStarMultiplier } from '../systems/combatRules.js';
+import { DEFAULT_GAME_KEYS, gameCommandFromEvent, isTypingTarget } from '../lib/gameKeybindings.js';
+import { appendCampaignVisualEvent } from '../threeD/campaignEvents.js';
 
 function playStarUp(uid, stars) {
   if (!uid) return;
@@ -80,7 +88,12 @@ function playStarUp(uid, stars) {
   }, 50);
 }
 
-function WastelandTactics() {
+function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyzeSquad } = {}) {
+  const [campaign3D, setCampaign3D] = useState(() => { try { return localStorage.getItem('wt_campaign_view') !== 'flat'; } catch { return true; } });
+  const [projectedBenchSlots, setProjectedBenchSlots] = useState([]);
+  const arenaController = useRef(null);
+  const arenaEvents = useRef([]);
+  useEffect(() => { try { localStorage.setItem('wt_campaign_view', campaign3D ? '3d' : 'flat'); } catch { /* Optional preference. */ } }, [campaign3D]);
   const [playTransition, setPlayTransition] = useState(false);
   const pendingLoadRef = useRef(false);
   const [phase, setPhase] = useState('menu');
@@ -132,6 +145,9 @@ function WastelandTactics() {
   // Wave 3: difficulty selection persists across reloads. Defaults to 'normal'.
   const [difficultyId, setDifficultyId] = useState(() => loadStoredDifficulty('normal'));
   const startGame = (loadSave) => {
+    cancelCombatSession();
+    if (!loadSave) setShopLocked(false);
+    setPaused(false); pausedRef.current = false;
     try { sound.vaultDoor?.(); } catch(_) {}
     pendingLoadRef.current = loadSave;
     setPlayTransition(true);
@@ -144,22 +160,35 @@ function WastelandTactics() {
     setPhase('prep');
   };
   const [round, setRound] = useState(1);
-  const [gold, setGold] = useState(10);
+  const [gold, setGoldState] = useState(10);
+  const goldRef = useRef(10);
+  const setGold = next => { const value = typeof next === 'function' ? next(goldRef.current) : next; goldRef.current = value; setGoldState(value); };
   const [hp, setHpRaw] = useState(100);
   const hpRef = useRef(100);
   const setHp = (val) => { const v = typeof val === 'function' ? val(hpRef.current) : val; hpRef.current = v; setHpRaw(v); };
   const [level, setLevel] = useState(3);
-  const [xp, setXp] = useState(0);
+  const [xp, setXpState] = useState(0);
+  const xpRef = useRef(0);
+  const setXp = next => { const value = typeof next === 'function' ? next(xpRef.current) : next; xpRef.current = value; setXpState(value); };
   const [xpNeeded, setXpNeeded] = useState(4);
   const [streak, setStreak] = useState(0);
   const [timer, setTimer] = useState(30);
   const [bench, setBench] = useState(Array(9).fill(null));
   const [board, setBoard] = useState(Array(14).fill(null));
-  const [shop, setShop] = useState([]);
-  // Per-slot lock state — when true, that slot survives `refreshShop` rerolls.
-  // Auto-cleared on round end / phase change so the player doesn't waste a lock
-  // across combat boundaries.
-  const [shopLocked, setShopLocked] = useState([false, false, false, false, false]);
+  const [shop, setShopState] = useState([]);
+  const shopRef = useRef([]);
+  // Shop generation mutates the shared unit pool; run it once in the event,
+  // never inside a React updater that StrictMode may invoke a second time.
+  const setShop = next => { const value = typeof next === 'function' ? next(shopRef.current) : next; shopRef.current = value; setShopState(value); };
+  // One lock holds the complete offer, including purchased slots, across rounds.
+  // Update its ref synchronously so timer callbacks see the latest user choice.
+  const [shopLocked, setShopLockedState] = useState(false);
+  const shopLockedRef = useRef(false);
+  const setShopLocked = next => {
+    const locked = (typeof next === 'function' ? next(shopLockedRef.current) : next) === true;
+    shopLockedRef.current = locked;
+    setShopLockedState(locked);
+  };
   const [selected, setSelected] = useState(null);
   // log + combatTick live in external stores (game/uiStores.js) so their
   // high-frequency updates only re-render LogPanel / CombatProgressBar.
@@ -179,6 +208,7 @@ function WastelandTactics() {
   const [carouselActive, setCarouselActive] = useState(false);
   const [showTutorial, setShowTutorial] = useState(() => !localStorage.getItem('wt_tutorial_seen'));
   const [tutorialStep, setTutorialStep] = useState(0);
+  const [menuTutorialOpen, setMenuTutorialOpen] = useState(false);
   const [hasSave, setHasSave] = useState(() => !!localStorage.getItem('wt_save'));
   const [showContinuePrompt, setShowContinuePrompt] = useState(false);
   const [incomeBreakdown, setIncomeBreakdown] = useState(null);
@@ -198,6 +228,8 @@ function WastelandTactics() {
   const [floatingNumbers, setFloatingNumbers] = useState([]);
   const [noBoardFlash, setNoBoardFlash] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuExitPending, setMenuExitPending] = useState(false);
+  const menuExitTriggerRef = useRef(null);
   // Wave 2: ProfilePanel modal (lifetime stats + build codec + replay viewer).
   // Toggle via Ctrl+Shift+P (a small hotkey added below). The panel can also be
   // opened by other UIs in the future by calling setProfileOpen(true).
@@ -211,10 +243,14 @@ function WastelandTactics() {
   const [schematicPick, setSchematicPick] = useState([]);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
-  useEffect(() => { pausedRef.current = paused; }, [paused]);
+  const gamePaused = paused || settingsOpen || menuExitPending || profileOpen || cheatSheetOpen || showTutorial;
+  // Session resets can write this ref before the pause flags change. Restore
+  // the committed modal/manual pause policy after every render.
+  useLayoutEffect(() => { pausedRef.current = gamePaused; });
   useEffect(() => {
     if (!cheatSheetOpen) return;
     const handler = (e) => {
+      if (isTypingTarget(e.target)) return;
       const tabMap = { '1': 'items', '2': 'pool', '3': 'odds', '4': 'synergies', '5': 'scout', '6': 'history', '7': 'damage', '8': 'leaderboard', '9': 'encyclopedia', '0': 'economy' };
       if (tabMap[e.key]) { setTerminalTab(tabMap[e.key]); setTerminalSearch(''); sound.terminalTab(); }
     };
@@ -245,6 +281,7 @@ function WastelandTactics() {
         scanlines: s.scanlines !== false,
         phosphor: s.phosphor !== false,
         crtMode: s.crtMode === true,
+        keybinds: { ...DEFAULT_GAME_KEYS, ...(s.keybinds || {}) },
       };
     } catch (_) { return { volume: 80, musicVolume: 80, animationSpeed: 1, scanlines: true, phosphor: true, crtMode: false }; }
   });
@@ -253,6 +290,17 @@ function WastelandTactics() {
   const justDraggedRef = useRef(false);
   const moveUnitRef = useRef(() => {});
   const sellUnitRef = useRef(() => {});
+  useEffect(() => {
+    // Ignore a drag's own synthesized click, but never consume the player's
+    // next gesture when a canvas drop did not emit a DOM unit click.
+    const beginGesture = () => { justDraggedRef.current = false; };
+    document.addEventListener('pointerdown', beginGesture, true);
+    document.addEventListener('keydown', beginGesture, true);
+    return () => {
+      document.removeEventListener('pointerdown', beginGesture, true);
+      document.removeEventListener('keydown', beginGesture, true);
+    };
+  }, []);
 
   // Pointer-based smooth drag – find drop target under point
   const getDropTarget = (clientX, clientY) => {
@@ -263,6 +311,12 @@ function WastelandTactics() {
       const loc = slot.getAttribute('data-slot-location');
       const idx = parseInt(slot.getAttribute('data-slot-index'), 10);
       if (loc && !isNaN(idx)) return { location: loc, index: idx };
+    }
+    if (el.closest('.wt-campaign-3d')) {
+      const reserve = arenaController.current?.pickBenchAt(clientX, clientY);
+      if (reserve) return { location: 'bench', index: reserve.index };
+      const cell = arenaController.current?.pickCellAt(clientX, clientY);
+      if (cell?.side === 'blue' && [0, 3].includes(cell.row)) return { location: 'board', index: (cell.row === 3 ? 0 : 7) + cell.col };
     }
     if (el.closest('[data-sell-zone]')) return { sell: true };
     return null;
@@ -389,6 +443,16 @@ function WastelandTactics() {
     try { localStorage.setItem('wt_settings', JSON.stringify(settings)); } catch (_) {}
   }, [settings]);
   const combatRef = useRef(null);
+  const combatSessionRef = useRef(null);
+  const bossLaunchRef = useRef(null);
+  const bossReadyRef = useRef(null);
+  const cancelCombatSession = () => {
+    combatSessionRef.current?.abort();
+    combatSessionRef.current = null;
+    bossReadyRef.current = null;
+    if (bossLaunchRef.current !== null) { clearInterval(bossLaunchRef.current); bossLaunchRef.current = null; }
+    if (combatRef.current !== null) { clearInterval(combatRef.current); combatRef.current = null; }
+  };
   const startCombatRef = useRef(() => {});
   // Synchronous re-entry gate for startCombat. The prep timer and the manual
   // start button can both fire inside the window between setPhase('combat')
@@ -397,6 +461,7 @@ function WastelandTactics() {
   const combatStartingRef = useRef(false);
   const poolRef = useRef(initPool());
   const ghostPlayersRef = useRef(initGhostPlayers(poolRef.current));
+  const ghostDraftRoundRef = useRef(0);
   const [currentOpponent, setCurrentOpponent] = useState(null);
   const [scoutIndex, setScoutIndex] = useState(0);
   const xpMetaRef = useRef({ xpNeeded: 4, level: 3 });
@@ -404,22 +469,15 @@ function WastelandTactics() {
 
   const levelRef = useRef(level);
   useEffect(() => { levelRef.current = level; }, [level]);
-  // Mirror shopLocked into a ref so generateShop (which has no deps) can read
-  // the latest lock state without re-creating its useCallback identity.
-  const shopLockedRef = useRef(shopLocked);
-  useEffect(() => { shopLockedRef.current = shopLocked; }, [shopLocked]);
   const generateShop = useCallback((prevShop) => {
-    // Return UNLOCKED previous shop units to pool before rolling. Locked slots
-    // keep their unit (it never leaves the bench-bound pool) so the player gets
-    // exactly what they paid the reroll cost to keep.
-    const locks = shopLockedRef.current || [false, false, false, false, false];
+    // A locked automatic roll is a true no-op: offers keep their reserved copies
+    // and sold slots stay empty, without returning or drawing anything from pool.
+    if (shopLockedRef.current && Array.isArray(prevShop)) return prevShop;
     if (prevShop) {
-      prevShop.forEach((u, i) => { if (u && !locks[i]) poolRef.current[u.id] = (poolRef.current[u.id] || 0) + 1; });
+      prevShop.forEach(u => { if (u) poolRef.current[u.id] = (poolRef.current[u.id] || 0) + 1; });
     }
     const currentLevel = levelRef.current;
-    return Array(5).fill(null).map((_, i) => {
-      // Preserve locked slots verbatim.
-      if (locks[i] && prevShop && prevShop[i]) return prevShop[i];
+    return Array(5).fill(null).map(() => {
       const cost = getRandomCost(currentLevel);
       const avail = UNIT_KEYS.filter(k => UNIT_DATABASE[k].cost === cost && poolRef.current[k] > 0);
       const candidates = avail.length > 0 ? avail : UNIT_KEYS.filter(k => poolRef.current[k] > 0);
@@ -432,7 +490,7 @@ function WastelandTactics() {
   }, []); // reads levelRef.current + shopLockedRef.current — no deps so a free
           // refresh isn't triggered when level or locks change.
 
-  useEffect(() => () => { if (combatRef.current) clearInterval(combatRef.current); }, []);
+  useEffect(() => () => cancelCombatSession(), []);
 
   // Menu music (separate from game music) — Pip-Boy theme uses Fallout 4 main theme
   const menuMusicRef = useRef(null);
@@ -495,16 +553,18 @@ function WastelandTactics() {
     combatStartingRef.current = false;
     const interval = setInterval(() => {
       if (pausedRef.current || itemSelectionRef.current || augmentChoiceRef.current) return;
-      setTimer(t => {
-        if (t <= 1) { startCombatRef.current(); return settings.prepTimer || 30; }
-        const next = t - 1;
-        if (next <= 10 && next > 5) { try { sound.timerTick?.(); } catch(_) {} }
-        if (next <= 5) { try { sound.timerUrgent?.(); } catch(_) {} }
-        return next;
-      });
+      // Keep state updaters pure: starting combat here runs during React render
+      // and can discard the phase transition while the combat interval runs.
+      setTimer(t => Math.max(0, t - 1));
     }, 1000);
     return () => clearInterval(interval);
   }, [phase, settings.prepTimer]);
+  useEffect(() => {
+    if (phase !== 'prep') return;
+    if (timer <= 0 && !pausedRef.current && !itemSelectionRef.current && !augmentChoiceRef.current) { startCombatRef.current(); setTimer(settings.prepTimer || 30); }
+    else if (timer <= 10 && timer > 5) { try { sound.timerTick?.(); } catch (_) {} }
+    else if (timer > 0 && timer <= 5) { try { sound.timerUrgent?.(); } catch (_) {} }
+  }, [phase, timer, gamePaused, itemSelection, augmentChoice, settings.prepTimer]);
 
   // Double-click guard: two clicks on the same shop slot can both pass the
   // gold/bench checks before React re-renders with the updated state.
@@ -514,187 +574,77 @@ function WastelandTactics() {
     const now = performance.now();
     if (lastBuyRef.current.index === index && now - lastBuyRef.current.time < 200) return;
     lastBuyRef.current = { index, time: now };
-    const unit = shop[index];
-    if (!unit || gold < unit.cost) { try { sound.deny?.(); } catch(_) {} return; }
-    const emptySlot = bench.findIndex(slot => slot === null);
-
-    // Check if buying would trigger an upgrade even with full bench
-    if (emptySlot === -1) {
-      // Count existing copies on bench + board
-      const allUnits = [...bench, ...board];
-      const sameAt1 = allUnits.filter(u => u && u.id === unit.id && u.stars === 1).length;
-      const sameAt2 = allUnits.filter(u => u && u.id === unit.id && u.stars === 2).length;
-      // Allow buy if this unit would be the 3rd copy for a star upgrade
-      const wouldUpgrade1 = sameAt1 >= 2; // buying 3rd 1-star
-      const wouldUpgrade2 = sameAt2 >= 2 && sameAt1 >= 2; // chain to 3-star
-      if (!wouldUpgrade1 && !wouldUpgrade2) { try { sound.invalidAction?.(); } catch(_) {} return; } // truly full, no upgrade possible
+    const unit = shopRef.current[index];
+    if (!unit || goldRef.current < unit.cost) { try { sound.deny?.(); } catch(_) {} return; }
+    // A temporary purchase slot lets the same transaction handle full reserves
+    // and chained upgrades. Nothing is committed until the purchase fits.
+    const newBench = [...bench, { ...unit, items: [...(unit.items || [])] }];
+    const purchaseSlot = bench.length;
+    const newBoard = [...board];
+    const overflow = [];
+    const upgrades = [];
+    for (let starLevel = 1; starLevel <= 2; starLevel++) {
+      while (true) {
+        const matches = [];
+        if (phase !== 'combat') newBoard.forEach((copy, slot) => { if (copy?.id === unit.id && copy.stars === starLevel) matches.push({ arr: newBoard, slot, copy }); });
+        newBench.forEach((copy, slot) => { if (copy?.id === unit.id && copy.stars === starLevel) matches.push({ arr: newBench, slot, copy }); });
+        if (matches.length < 3) break;
+        const purchase = matches.find(match => match.arr === newBench && match.slot === purchaseSlot);
+        const consumed = purchase ? [purchase, ...matches.filter(match => match !== purchase).slice(0, 2)] : matches.slice(0, 3);
+        const destination = consumed.find(match => match.arr === newBoard) || consumed.find(match => match.slot !== purchaseSlot) || consumed[0];
+        // Keep the destination's gear first and return anything beyond the
+        // three-slot limit. Consuming copies must never destroy equipment.
+        const gear = [destination, ...consumed.filter(match => match !== destination)].flatMap(match => match.copy.items || []);
+        overflow.push(...gear.slice(3));
+        const upgraded = { ...destination.copy, stars: starLevel + 1, uid: makeUid(), items: gear.slice(0, 3) };
+        consumed.forEach(match => { match.arr[match.slot] = null; });
+        destination.arr[destination.slot] = upgraded;
+        upgrades.push(upgraded);
+      }
     }
-
-    if (phase === 'combat') {
-      // During combat, add to bench and check for bench-only upgrades
-      let newBench = [...bench];
-
-      if (emptySlot !== -1) {
-        newBench[emptySlot] = { ...unit };
-      } else {
-        // Full bench during combat — remove 2 copies, place upgraded
-        let removed = 0;
-        newBench = newBench.map(u => {
-          if (removed < 2 && u && u.id === unit.id && u.stars === 1) { removed++; return null; }
-          return u;
-        });
-        const freeSlot = newBench.findIndex(slot => slot === null);
-        if (freeSlot === -1) return;
-        newBench[freeSlot] = { ...unit, stars: 2, uid: makeUid() };
-        setLog(prev => [`[UP] ${unit.name} upgraded to 2 stars!`, ...prev.slice(0, 9)]);
-        sound.upgrade();
-        playStarUp(newBench[freeSlot]?.uid, 2);
-        setBench(newBench);
-        setGold(g => g - unit.cost);
-        const newShop = [...shop]; newShop[index] = null; setShop(newShop);
+    if (newBench[purchaseSlot]) {
+      const emptySlot = newBench.findIndex((copy, slot) => slot < purchaseSlot && !copy);
+      if (emptySlot === -1) {
+        setLog(previous => [`[WARN] Bench full. Free a reserve slot${phase === 'combat' ? ' or combine three reserve copies; deployed units stay in combat.' : ' or buy a third matching copy to upgrade.'}`, ...previous.slice(0, 9)]);
+        try { sound.invalidAction?.(); } catch(_) {}
         return;
       }
-
-      // Check for upgrades on bench only (don't touch board during combat)
-      let didUpgrade = true;
-      while (didUpgrade) {
-        didUpgrade = false;
-        for (let starLevel = 1; starLevel <= 2; starLevel++) {
-          const sameBench = newBench.filter(u => u && u.id === unit.id && u.stars === starLevel);
-          if (sameBench.length >= 3) {
-            const upgraded = { ...unit, stars: starLevel + 1, uid: makeUid() };
-            let removed = 0;
-            newBench = newBench.map(u => {
-              if (removed < 3 && u && u.id === unit.id && u.stars === starLevel) { removed++; return null; }
-              return u;
-            });
-            const upgradeSlot = newBench.findIndex(slot => slot === null);
-            if (upgradeSlot !== -1) newBench[upgradeSlot] = upgraded;
-            setLog(prev => [`[UP] ${unit.name} upgraded to ${upgraded.stars} stars!`, ...prev.slice(0, 9)]);
-            sound.upgrade();
-            playStarUp(upgraded?.uid, upgraded.stars);
-            didUpgrade = true;
-            break;
-          }
-        }
-      }
-
-      setBench(newBench);
-      setGold(g => g - unit.cost);
-      const newShop = [...shop];
-      newShop[index] = null;
-      setShop(newShop);
-      return;
+      newBench[emptySlot] = newBench[purchaseSlot];
     }
-
-    // Add unit to bench first (or handle full-bench upgrade)
-    let newBench = [...bench];
-    let newBoard = [...board];
-
-    if (emptySlot !== -1) {
-      newBench[emptySlot] = { ...unit };
-    } else {
-      // Bench is full — we already verified upgrade is possible above
-      // Remove 2 matching units to make room, then place the bought unit + do upgrade
-      let removed = 0;
-      newBench = newBench.map(u => {
-        if (removed < 2 && u && u.id === unit.id && u.stars === 1) { removed++; return null; }
-        return u;
-      });
-      if (removed < 2) {
-        newBoard = newBoard.map(u => {
-          if (removed < 2 && u && u.id === unit.id && u.stars === 1) { removed++; return null; }
-          return u;
-        });
-      }
-      const freeSlot = newBench.findIndex(slot => slot === null);
-      if (freeSlot === -1) return; // safety bail
-      // Place the upgraded unit directly
-      const upgraded = { ...unit, stars: 2, uid: makeUid() };
-      // Prefer placing on board where a removed unit was
-      const boardSlot = newBoard.findIndex((u, idx) => u === null && board[idx]?.id === unit.id);
-      if (boardSlot !== -1) {
-        newBoard[boardSlot] = upgraded;
-      } else {
-        newBench[freeSlot] = upgraded;
-      }
-      setLog(prev => [`[UP] ${unit.name} upgraded to 2 stars!`, ...prev.slice(0, 9)]);
-      sound.upgrade();
-      playStarUp(upgraded?.uid, upgraded.stars);
-      setBench(newBench);
-      setBoard(newBoard);
-      setGold(g => g - unit.cost);
-      const newShop = [...shop];
-      newShop[index] = null;
-      setShop(newShop);
-      return;
-    }
-
-    // Check for upgrades (repeat to handle chain: 1→2→3)
-    let didUpgrade = true;
-    while (didUpgrade) {
-      didUpgrade = false;
-      for (let starLevel = 1; starLevel <= 2; starLevel++) {
-        const allUnits = [...newBench, ...newBoard];
-        const sameUnits = allUnits.filter(u => u && u.id === unit.id && u.stars === starLevel);
-
-        if (sameUnits.length >= 3) {
-          // Create upgraded unit
-          const upgraded = { ...unit, stars: starLevel + 1, uid: makeUid() };
-
-          // Find if any are on board (to place upgraded there)
-          const onBoardIdx = newBoard.findIndex(u => u && u.id === unit.id && u.stars === starLevel);
-
-          // Remove 3 units
-          let removed = 0;
-          newBench = newBench.map(u => {
-            if (removed < 3 && u && u.id === unit.id && u.stars === starLevel) { removed++; return null; }
-            return u;
-          });
-          newBoard = newBoard.map(u => {
-            if (removed < 3 && u && u.id === unit.id && u.stars === starLevel) { removed++; return null; }
-            return u;
-          });
-
-          // Place upgraded unit
-          if (onBoardIdx !== -1 && newBoard[onBoardIdx] === null) {
-            newBoard[onBoardIdx] = upgraded;
-          } else {
-            const upgradeSlot = newBench.findIndex(slot => slot === null);
-            if (upgradeSlot !== -1) newBench[upgradeSlot] = upgraded;
-          }
-
-          setLog(prev => [`[UP] ${unit.name} upgraded to ${upgraded.stars} stars!`, ...prev.slice(0, 9)]);
-          sound.upgrade();
-          playStarUp(upgraded?.uid, upgraded.stars);
-          didUpgrade = true;
-          break;
-        }
-      }
-    }
-
+    newBench.length = purchaseSlot;
     setBench(newBench);
-    setBoard(newBoard);
+    if (phase !== 'combat') setBoard(newBoard);
+    setSelected(previous => {
+      if (!previous) return previous;
+      const roster = previous.location === 'bench' ? newBench : phase === 'combat' ? board : newBoard;
+      const replacement = roster[previous.index];
+      return replacement ? { ...previous, unit: replacement } : null;
+    });
+    if (overflow.length) setItemInventory(previous => [...previous, ...overflow]);
+    upgrades.forEach(upgraded => {
+      setLog(previous => [`[UP] ${unit.name} upgraded to ${upgraded.stars} stars!`, ...previous.slice(0, 9)]);
+      sound.upgrade();
+      playStarUp(upgraded.uid, upgraded.stars);
+    });
     setGold(g => g - unit.cost);
-    const newShop = [...shop];
-    newShop[index] = null;
-    setShop(newShop);
+    const newShop = [...shopRef.current]; newShop[index] = null; setShop(newShop);
     sound.buy();
     try { sound.capsSpend?.(); } catch(_) {}
   };
 
   const refreshShop = () => {
-    if (gold < 2) { try { sound.deny?.(); } catch(_) {} return; }
+    if (goldRef.current < 2) { try { sound.deny?.(); } catch(_) {} return; }
     sound.spendCaps();
     try { sound.capsSpend?.(); } catch(_) {}
     setGold(g => g - 2);
+    setShopLocked(false);
     setShopFlipping(true);
     setTimeout(() => setShopFlipping(false), 500);
     setShop(prev => generateShop(prev));
   };
 
   const buyXP = () => {
-    if (gold < 4 || level >= 9) { try { sound.deny?.(); } catch(_) {} return; }
+    if (goldRef.current < 4 || level >= 9) { try { sound.deny?.(); } catch(_) {} return; }
     sound.experienceUp();
     try { sound.capsSpend?.(); } catch(_) {}
     setGold(g => g - 4);
@@ -738,12 +688,17 @@ function WastelandTactics() {
   // Item equip: assign item from inventory to a unit
   const equipItem = (itemKey, location, index) => {
     if (phase === 'combat') return;
+    if (!itemInventory.includes(itemKey) || (!ITEM_COMPONENTS[itemKey] && !COMPLETED_ITEMS[itemKey])) {
+      setSelectedItem(null);
+      return;
+    }
     const arr = location === 'bench' ? bench : board;
     const original = arr[index];
     if (!original) return;
     // Clone the unit to avoid direct state mutation
     const unit = { ...original, items: [...(original.items || [])] };
-    if (unit.items.length >= 3) {
+    const canCombine = ITEM_COMPONENTS[itemKey] && unit.items.some(existing => ITEM_COMPONENTS[existing] && findCompletedItem(existing, itemKey));
+    if (unit.items.length >= 3 && !canCombine) {
       setLog(prev => ['[WARN] Unit already has 3 items!', ...prev.slice(0, 9)]);
       try { sound.invalidAction?.(); } catch(_) {}
       return;
@@ -798,7 +753,7 @@ function WastelandTactics() {
     if (toLoc === 'board' && fromLoc === 'bench') {
       const boardCount = board.filter(u => u !== null).length;
       const targetOccupied = board[toIdx] !== null;
-      if (boardCount >= level && !targetOccupied) { try { sound.invalidAction?.(); } catch(_) {} return; }
+      if (boardCount >= level && !targetOccupied) { setLog(previous => [`[WARN] Deployment full: level ${level} allows ${level} units. Buy XP or return a unit to the bench.`, ...previous.slice(0, 9)]); try { sound.invalidAction?.(); } catch(_) {} return; }
     }
     const oldSynergies = getActiveSynergies(board);
     const newFrom = fromLoc === 'bench' ? [...bench] : [...board];
@@ -820,6 +775,33 @@ function WastelandTactics() {
     setSelected(null);
   };
 
+  const deploySelected = () => {
+    if (phase !== 'prep' || selected?.location !== 'bench') return;
+    const unit = bench[selected.index];
+    if (!unit) { setSelected(null); return; }
+    if (board.filter(Boolean).length >= level) {
+      setLog(previous => [`[WARN] Deployment full: level ${level} allows ${level} units. Buy XP or return a unit to the bench.`, ...previous.slice(0, 9)]);
+      return;
+    }
+    const front = unit.range === 'melee' || unit.role === 'vanguard';
+    const order = front ? [10, 9, 11, 8, 12, 7, 13, 3, 2, 4, 1, 5, 0, 6] : [3, 2, 4, 1, 5, 0, 6, 10, 9, 11, 8, 12, 7, 13];
+    const position = order.find(index => !board[index]);
+    if (position === undefined) return;
+    moveUnit('bench', selected.index, 'board', position);
+    setLog(previous => [`[DEPLOY] ${unit.name} deployed to the ${position >= 7 ? 'front' : 'back'} row.`, ...previous.slice(0, 9)]);
+  };
+
+  const returnSelectedToBench = () => {
+    if (phase !== 'prep' || selected?.location !== 'board') return;
+    const index = bench.findIndex(unit => !unit);
+    if (index === -1) {
+      setLog(previous => ['[WARN] Bench full. Free a reserve slot before returning this unit.', ...previous.slice(0, 9)]);
+      try { sound.invalidAction?.(); } catch(_) {}
+      return;
+    }
+    moveUnit('board', selected.index, 'bench', index);
+  };
+
   moveUnitRef.current = moveUnit;
   sellUnitRef.current = sellUnit;
 
@@ -827,10 +809,9 @@ function WastelandTactics() {
     if (phase !== 'prep' || combatStartingRef.current) return;
     combatStartingRef.current = true;
     setUnitTooltip(null);
-    if (combatRef.current) {
-      clearInterval(combatRef.current);
-      combatRef.current = null;
-    }
+    cancelCombatSession();
+    const session = new AbortController();
+    combatSessionRef.current = session;
     // Calculate synergy bonuses
     const synergies = getActiveSynergies(board);
     let hpMult = 1, atkMult = 1, defAdd = 0;
@@ -888,7 +869,7 @@ function WastelandTactics() {
     const libertyAtkBonus = liberty3 ? 0.05 : 0;
 
     const boardUnits = board.filter(u => u !== null).map((u, i) => {
-      const starMult = u.stars === 3 ? 2.5 : u.stars === 2 ? 1.8 : 1;
+      const starMult = getStarMultiplier(u.stars);
       const attackSpeed = UNIT_DATABASE[u.id]?.attackSpeed ?? 1.0;
       // === ITEM STAT BONUSES ===
       let itemAtk = 0, itemDef = 0, itemHp = 0, itemDodge = 0, itemApGainBonus = 0, itemAbilityPower = 0;
@@ -1013,6 +994,7 @@ function WastelandTactics() {
       };
     });
     if (boardUnits.length === 0) {
+      session.abort();
       combatStartingRef.current = false;
       setLog(prev => ['[WARN] No units on board!', ...prev.slice(0, 9)]);
       setNoBoardFlash(true);
@@ -1022,7 +1004,10 @@ function WastelandTactics() {
     sound.fight();
     // Ghost players shop from the pool each round
     const aliveGhosts = ghostPlayersRef.current.filter(g => g.alive);
-    aliveGhosts.forEach(g => ghostPlayerShop(g, poolRef.current, round));
+    if (ghostDraftRoundRef.current !== round) {
+      aliveGhosts.forEach(g => ghostPlayerShop(g, poolRef.current, round));
+      ghostDraftRoundRef.current = round;
+    }
     // PvE rounds (1-3 + themed creep waves at 8/15/22/29) and boss rounds use generateEnemies;
     // PvP rounds use ghost army.
     const isPvE = isPveRound(round);
@@ -1047,6 +1032,7 @@ function WastelandTactics() {
     }
     if (!opponent) setCurrentOpponent(null);
     setCombatUnits(boardUnits);
+    arenaEvents.current = [];
     setCombatEnemies(enemyUnits);
     setPhase('combat');
     setCombatTick(0);
@@ -1056,7 +1042,10 @@ function WastelandTactics() {
     // Boss intro cinematic
     const bossData = isBoss ? BOSS_DATABASE[round] : null;
     const launchCombat = () => {
+    if (session.signal.aborted || combatSessionRef.current !== session) return;
     runCombat(boardUnits, enemyUnits, {
+      signal: session.signal,
+      isPaused: () => pausedRef.current,
       board,
       combatRef,
       round,
@@ -1065,7 +1054,9 @@ function WastelandTactics() {
       xpMetaRef,
       XP_TO_LEVEL,
       setAnimations,
-      setFloatingNumbers,
+      onVisualEvent: event => { arenaEvents.current = appendCampaignVisualEvent(arenaEvents.current, event); },
+      is3D: () => !!arenaController.current,
+      setFloatingNumbers: update => { if (!arenaController.current) setFloatingNumbers(update); },
       setLog,
       setCombatUnits,
       setCombatEnemies,
@@ -1094,13 +1085,13 @@ function WastelandTactics() {
         try {
           saveReplay({
             round: entry?.round ?? round,
-            opponent: entry?.opponent || currentOpponent?.name || '?',
-            result: entry?.result || (entry?.win ? 'win' : 'loss'),
+            opponent: entry?.opponent || opponent?.name || '?',
+            result: entry?.result || (entry?.won ? 'win' : 'loss'),
             log: entry?.log || [],
           });
         } catch (e) { logError(e, { source: 'addMatchHistory.saveReplay' }); }
       },
-      currentOpponent: currentOpponent || null,
+      currentOpponent: opponent?.name || null,
       generateShop,
       getRandomComponent,
       setCarouselActive,
@@ -1120,20 +1111,37 @@ function WastelandTactics() {
       try { sound.bossEntrance?.(); } catch(_) {}
       sound.stopBattleMusic();
       try { sound.startBossMusic?.(); } catch(_) {}
-      setTimeout(() => {
-        setBossIntro(null);
-        launchCombat();
-      }, 3500);
+      let remaining = 3500;
+      let launchTimer;
+      const finishIntro = () => {
+        if (session.signal.aborted || combatSessionRef.current !== session || pausedRef.current) return;
+        clearInterval(launchTimer);
+        if (bossLaunchRef.current === launchTimer) bossLaunchRef.current = null;
+        bossReadyRef.current = null;
+        setBossIntro(null); launchCombat();
+      };
+      bossReadyRef.current = finishIntro;
+      launchTimer = setInterval(() => {
+        if (session.signal.aborted) { clearInterval(launchTimer); return; }
+        if (pausedRef.current) return;
+        remaining -= 100;
+        if (remaining > 0) return;
+        finishIntro();
+      }, 100);
+      bossLaunchRef.current = launchTimer;
     } else {
       launchCombat();
     }
   };
   startCombatRef.current = startCombat;
 
-  const restart = () => {
-    if (combatRef.current) clearInterval(combatRef.current);
+  const restart = ({ preserveSave = false } = {}) => {
+    cancelCombatSession();
+    combatStartingRef.current = false;
+    ghostDraftRoundRef.current = 0;
     setFloatingNumbers([]);
     xpMetaRef.current = { xpNeeded: 4, level: 3 };
+    setShopLocked(false);
     setPhase('menu'); setMenuTab('main'); setRound(1); setGold(10); setHp(100); setLevel(3); setXp(0); setXpNeeded(4); setStreak(0);
     setBench(Array(9).fill(null)); setBoard(Array(14).fill(null)); poolRef.current = initPool(); ghostPlayersRef.current = initGhostPlayers(poolRef.current); setCurrentOpponent(null); setShop(generateShop(null)); setLog([]); setTimer(settings.prepTimer || 30);
     setCombatUnits([]); setCombatEnemies([]);  setBonusGold(0);
@@ -1142,11 +1150,12 @@ function WastelandTactics() {
     setAugments([]); setAugmentChoice(null);
     setMatchHistory([]); setDamageStats({});
     // Reset UI states that could leak between games
-    setSettingsOpen(false); setCheatSheetOpen(false); setPaused(false); pausedRef.current = false;
+    setSettingsOpen(false); setMenuExitPending(false); setCheatSheetOpen(false); setProfileOpen(false); setPaused(false); pausedRef.current = false;
     setCarouselActive(false); setBossIntro(null); setShowIncome(false);
     setAnimations({ attacking: [], hit: [], dying: [], ability: [] });
     setNoBoardFlash(false); setIncomeBreakdown(null);
-    localStorage.removeItem('wt_save'); setHasSave(false);
+    if (!preserveSave) localStorage.removeItem('wt_save');
+    setHasSave(!!localStorage.getItem('wt_save'));
   };
 
   const saveGameRef = useRef(null);
@@ -1154,9 +1163,10 @@ function WastelandTactics() {
     const state = {
       version: SAVE_VERSION,
       round, gold, hp: hpRef.current, level, xp, xpNeeded: xpMetaRef.current.xpNeeded, streak,
-      bench: bench.map(u => u ? { id: u.id, stars: u.stars, uid: u.uid, items: u.items || [] } : null),
-      board: board.map(u => u ? { id: u.id, stars: u.stars, uid: u.uid, items: u.items || [] } : null),
+      bench: bench.map(u => u ? { id: u.id, stars: u.stars, uid: u.uid, items: u.items || [], ...(u.scalingBonus ? { scalingBonus: u.scalingBonus } : {}) } : null),
+      board: board.map(u => u ? { id: u.id, stars: u.stars, uid: u.uid, items: u.items || [], ...(u.scalingBonus ? { scalingBonus: u.scalingBonus } : {}) } : null),
       pool: poolRef.current,
+      shop, shopLocked, ghostPlayers: ghostPlayersRef.current, ghostDraftRound: ghostDraftRoundRef.current,
       itemInventory, augments,
     };
     saveRun(state); // quota-aware write (evicts replays and retries on QuotaExceeded)
@@ -1181,16 +1191,19 @@ function WastelandTactics() {
         setLog(prev => ['[WARN] Save was corrupted or incompatible — backed up and cleared.', ...prev.slice(0, 9)]);
         return;
       }
-      if (combatRef.current) clearInterval(combatRef.current);
+      cancelCombatSession();
+      combatStartingRef.current = false;
+      setPaused(false); pausedRef.current = false;
+      setBossIntro(null); setCarouselActive(false);
       setFloatingNumbers([]);
       const restoreUnit = (u) => {
         if (!u || !UNIT_DATABASE[u.id]) return null;
-        return { ...UNIT_DATABASE[u.id], id: u.id, stars: u.stars, uid: u.uid, items: u.items || [] };
+        return { ...UNIT_DATABASE[u.id], id: u.id, stars: u.stars, uid: u.uid, items: u.items || [], ...(u.scalingBonus ? { scalingBonus: u.scalingBonus } : {}) };
       };
       setPhase('prep');
       setRound(state.round || 1);
-      setGold(state.gold || 10);
-      setHp(state.hp || 100);
+      setGold(state.gold ?? 10);
+      setHp(state.hp ?? 100);
       setLevel(state.level || 3);
       setXp(state.xp || 0);
       setXpNeeded(state.xpNeeded || 4);
@@ -1198,13 +1211,30 @@ function WastelandTactics() {
       setStreak(state.streak || 0);
       setBench(state.bench ? state.bench.map(restoreUnit) : Array(9).fill(null));
       setBoard(state.board ? state.board.map(restoreUnit) : Array(14).fill(null));
-      if (state.pool) poolRef.current = state.pool;
+      const hasSupplySnapshot = Array.isArray(state.shop) && Array.isArray(state.ghostPlayers) && state.pool;
+      if (hasSupplySnapshot) {
+        poolRef.current = { ...state.pool };
+        ghostPlayersRef.current = state.ghostPlayers.map(ghost => ({ ...ghost, board: (ghost.board || []).map(unit => ({ ...unit })) }));
+        ghostDraftRoundRef.current = state.ghostDraftRound || 0;
+        setShop(state.shop.map(restoreUnit));
+        setShopLocked(state.shopLocked);
+      } else {
+        // Older saves reserved shop/opponent copies without storing their
+        // holders. Rebuild supply from the preserved player roster once.
+        poolRef.current = initPool();
+        [...(state.bench || []), ...(state.board || [])].forEach(unit => {
+          if (unit && poolRef.current[unit.id] != null) poolRef.current[unit.id] = Math.max(0, poolRef.current[unit.id] - (unit.stars === 3 ? 9 : unit.stars === 2 ? 3 : 1));
+        });
+        ghostPlayersRef.current = initGhostPlayers(poolRef.current);
+        ghostDraftRoundRef.current = 0;
+        setShopLocked(false);
+        setShop(generateShop(null));
+      }
       setItemInventory(state.itemInventory || []);
       setAugments(state.augments || []);
-      setShop(generateShop(null));
       setTimer(settings.prepTimer || 30);
       setCombatUnits([]); setCombatEnemies([]); setBonusGold(0);
-      setUnitTooltip(null); setItemSelection(null); setAugmentChoice(null);
+      setUnitTooltip(null); setSelected(null); setSelectedItem(null); setItemSelection(null); setAugmentChoice(null);
       setLog(['[SAVE] Game loaded!']);
     } catch (e) { setLog(prev => ['[WARN] Failed to load save', ...prev.slice(0, 9)]); }
   };
@@ -1249,13 +1279,34 @@ function WastelandTactics() {
     if (justDraggedRef.current) { justDraggedRef.current = false; return; }
     setUnitTooltip(null);
     if (selectedItem && unit) { equipItem(selectedItem, location, index); return; }
-    if (selected && selected.location !== location) { moveUnit(selected.location, selected.index, location, index); }
-    else { setSelected((selected && selected.location === location && selected.index === index) ? null : { unit, location, index }); }
+    if (selected?.unit && (selected.location !== location || selected.index !== index) && (!unit || e.shiftKey)) { moveUnit(selected.location, selected.index, location, index); }
+    else { setSelected(!unit || (selected && selected.location === location && selected.index === index) ? null : { unit, location, index }); }
   };
+
+  const commandRef = useRef(null);
+  commandRef.current = { phase, settings, paused, settingsOpen, profileOpen, cheatSheetOpen, showTutorial, augmentChoice, itemSelection, carouselActive, bossIntro, selected, buyUnit, refreshShop, buyXP, sellUnit, startCombat };
+  useEffect(() => {
+    const onKey = event => {
+      const state = commandRef.current;
+      if (!state || state.phase !== 'prep' || state.paused || state.settingsOpen || state.profileOpen || state.showTutorial || state.augmentChoice || state.itemSelection || state.carouselActive || state.bossIntro) return;
+      const command = gameCommandFromEvent(event, state.settings.keybinds);
+      if (!command || (state.cheatSheetOpen && command !== 'terminal')) return;
+      event.preventDefault();
+      if (/^buy[1-5]$/.test(command)) state.buyUnit(Number(command.slice(3)) - 1);
+      else if (command === 'refresh') state.refreshShop();
+      else if (command === 'buyxp') state.buyXP();
+      else if (command === 'fight') state.startCombat();
+      else if (command === 'terminal') setCheatSheetOpen(value => !value);
+      else if (command === 'sell' && state.selected?.unit) state.sellUnit(state.selected.location, state.selected.index);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const inGame = phase !== 'menu';
   return (
     <div
+      className={inGame ? 'campaign-layout-v9' : undefined}
       data-theme={inGame ? 'tft' : (settings.uiTheme || 'tactical')}
       data-in-game={inGame ? 'true' : 'false'}
       style={{
@@ -1287,7 +1338,7 @@ function WastelandTactics() {
           {(() => {
             const t = settings.uiTheme || 'tactical';
             const bgs = {
-              tactical: { img: `${BASE}/menu-bg.jpg`, overlay: 'linear-gradient(90deg, rgba(10,6,2,0.6) 0px, rgba(10,6,2,0.3) 600px, rgba(5,3,1,0.15) 1000px, rgba(5,3,1,0.1) 100%)' },
+              tactical: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(10,6,2,0.6) 0px, rgba(10,6,2,0.3) 600px, rgba(5,3,1,0.15) 1000px, rgba(5,3,1,0.1) 100%)' },
               default: { img: `${BASE}/pipboy-bg.jpg`, overlay: 'none' },
               vault: { grad: 'radial-gradient(ellipse at 60% 40%, #0a0a22 0%, #050518 40%, #020210 70%, #010108 100%)', overlay: 'linear-gradient(90deg, rgba(0,0,12,0.7) 0px, rgba(0,0,12,0.4) 600px, transparent 1000px)' },
               nuka: { grad: 'radial-gradient(ellipse at 60% 40%, #1a0808 0%, #100404 40%, #080202 70%, #040101 100%)', overlay: 'linear-gradient(90deg, rgba(12,2,2,0.7) 0px, rgba(12,2,2,0.4) 600px, transparent 1000px)' },
@@ -1355,6 +1406,9 @@ function WastelandTactics() {
               </button>
             ))}
             {/* Spacer */}
+            {onOpenLab && <button className="wt-menu-nav-tab" onClick={onOpenLab} style={{ padding: '0 20px', height: 60, fontSize: 14, fontWeight: 'bold', letterSpacing: 2, background: 'transparent', border: 'none', borderBottom: '2px solid #62c8df', color: '#62c8df', cursor: 'pointer', fontFamily: 'inherit' }}>BATTLE LAB</button>}
+            {onOpenPractice && <button className="wt-menu-nav-tab" onClick={onOpenPractice} style={{ padding: '0 16px', height: 60, fontSize: 14, background: 'transparent', border: 'none', color: '#d4ad67', cursor: 'pointer', fontFamily: 'inherit' }}>PRACTICE</button>}
+            {onOpenBenchmark && <button className="wt-menu-nav-tab" onClick={onOpenBenchmark} style={{ padding: '0 16px', height: 60, fontSize: 14, background: 'transparent', border: 'none', color: '#d4ad67', cursor: 'pointer', fontFamily: 'inherit' }}>LOADOUT LAB</button>}
             <div style={{ flex: 1 }} />
             {/* Profile area — Vault-Tec style */}
             <div className="wt-profile-area" role="button" tabIndex={0} aria-label="Open profile and stats" onClick={() => setProfileOpen(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProfileOpen(true); } }} style={{ '--profile-glow': rank.color, display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px', height: 52, cursor: 'pointer' }}>
@@ -1429,7 +1483,7 @@ function WastelandTactics() {
                       <div style={{ fontSize: 7, color: '#00aa00', marginBottom: 6, opacity: 0.3 }}>VAULT-TEC PIP-BOY MARK IV</div>
                       <img src={LOGO_IMG} alt="Wasteland Tactics" style={{ height: 48, objectFit: 'contain', alignSelf: 'flex-start', filter: 'brightness(0.6) saturate(0) sepia(1) hue-rotate(70deg) saturate(3) brightness(0.7)', mixBlendMode: 'lighten', marginBottom: 4 }} />
                       <div style={{ fontSize: 14, color: '#00ff00', letterSpacing: 3, marginBottom: 2, fontWeight: 'bold', textShadow: '0 0 6px rgba(0,255,0,0.3)' }}>SEASON 1</div>
-                      <div style={{ fontSize: 9, color: '#00aa00', letterSpacing: 2, marginBottom: 8, opacity: 0.5 }}>THE COMMONWEALTH</div>
+                      <div style={{ fontSize: 9, color: '#00aa00', letterSpacing: 2, marginBottom: 8, opacity: 0.5 }}>VAULT 38 · TACTICAL TRIALS</div>
                       <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                         {[{ l: '37 UNITS' }, { l: '13 SYNERGIES' }, { l: '25 ITEMS' }].map((c, i) => (
                           <div key={i} style={{ padding: '2px 8px', border: '1px solid #00ff0033', borderRadius: 2, fontSize: 8, color: '#00ff00' }}>{c.l}</div>
@@ -1460,11 +1514,11 @@ function WastelandTactics() {
                         <div style={{ fontSize: 7, color: '#00ff00', letterSpacing: 1, marginBottom: 2, opacity: 0.5 }}>WASTELAND TIP</div>
                         <div style={{ fontSize: 8, color: '#00aa00', lineHeight: 1.3, opacity: 0.6 }}>{[
                           'Place tanks in the front row to absorb damage for your backline carries.',
-                          'Save gold to earn interest — 1 bonus gold per 10 saved, up to +5 per round.',
+                          'Save caps to earn interest — 1 bonus cap per 10 saved, up to +5 caps per round.',
                           'Buy 3 copies of a unit to upgrade to 2-star. 3 two-stars make a 3-star.',
                           'Check the Overseer Terminal for item recipes and shop odds.',
                           'Scout your opponents before combat to counter their positioning.',
-                          'Loss streaking gives bonus gold too — sometimes losing early is a strategy.',
+                          'Loss streaking gives bonus caps too — sometimes losing early is a strategy.',
                           'Higher level means better shop odds for rare units. Level up strategically.',
                         ][Math.floor(Date.now() / 86400000) % 7]}</div>
                       </div>
@@ -1519,7 +1573,7 @@ function WastelandTactics() {
                       {/* Logo image */}
                       <img src={LOGO_IMG} alt="Wasteland Tactics" style={{ height: 'min(220px, 20vh)', objectFit: 'contain', display: 'block', position: 'relative', mixBlendMode: 'lighten', opacity: 0.7, filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.9)) brightness(0.75) saturate(0.7) contrast(1.05)' }} />
                     </div>
-                    <div style={{ fontSize: 18, color: 'var(--ui-text-dim)', letterSpacing: 5, marginBottom: 32, textShadow: '0 0 10px var(--ui-glow)', overflow: 'hidden', whiteSpace: 'nowrap', borderRight: '2px solid var(--ui-text-dim)', display: 'inline-block', opacity: menuFirstLoad ? 0 : 0.8, animation: menuFirstLoad ? 'wt-menu-fade-in 0.6s ease-out 1.2s forwards, wt-typewriter-reveal 1.8s steps(16) 1.5s both, wt-typewriter-cursor-blink 0.8s step-end 3.3s infinite' : 'wt-typewriter-cursor-blink 0.8s step-end infinite' }}>{'>'} THE COMMONWEALTH</div>
+                    <div style={{ fontSize: 18, color: 'var(--ui-text-dim)', letterSpacing: 5, marginBottom: 32, textShadow: '0 0 10px var(--ui-glow)', overflow: 'hidden', whiteSpace: 'nowrap', borderRight: '2px solid var(--ui-text-dim)', display: 'inline-block', opacity: menuFirstLoad ? 0 : 0.8, animation: menuFirstLoad ? 'wt-menu-fade-in 0.6s ease-out 1.2s forwards, wt-typewriter-reveal 1.8s steps(16) 1.5s both, wt-typewriter-cursor-blink 0.8s step-end 3.3s infinite' : 'wt-typewriter-cursor-blink 0.8s step-end infinite' }}>{'>'} VAULT 38 · TACTICAL TRIALS</div>
 
                     {/* Featured info cards */}
                     <div style={{ display: 'flex', gap: 10, marginBottom: 20, opacity: menuFirstLoad ? 0 : 1, animation: menuFirstLoad ? 'wt-menu-fade-in 0.6s ease-out 1.8s forwards' : 'none' }}>
@@ -1540,11 +1594,11 @@ function WastelandTactics() {
                       <div style={{ fontSize: 9, color: 'var(--ui-primary)', letterSpacing: 2, marginBottom: 3 }}>WASTELAND TIP</div>
                       <div style={{ fontSize: 11, color: 'var(--ui-text-dim)', lineHeight: 1.4 }}>{[
                         'Place tanks in the front row to absorb damage for your backline carries.',
-                        'Save gold to earn interest — 1 bonus gold per 10 saved, up to +5 per round.',
+                        'Save caps to earn interest — 1 bonus cap per 10 saved, up to +5 caps per round.',
                         'Buy 3 copies of a unit to upgrade to 2-star. 3 two-stars make a 3-star.',
                         'Check the Overseer Terminal for item recipes and shop odds.',
                         'Scout your opponents before combat to counter their positioning.',
-                        'Loss streaking gives bonus gold too — sometimes losing early is a strategy.',
+                        'Loss streaking gives bonus caps too — sometimes losing early is a strategy.',
                         'Synergies activate at 2 and 3 units. Check the codex for breakpoints.',
                         'Higher level means better shop odds for rare units. Level up strategically.',
                       ][Math.floor(Date.now() / 86400000) % 8]}</div>
@@ -1598,6 +1652,11 @@ function WastelandTactics() {
                   <div style={{ background: 'rgba(10,6,2,0.8)', border: '1px solid rgba(200,148,42,0.2)', borderRadius: 6, padding: 14, backdropFilter: 'blur(6px)' }}>
                     <div style={{ fontSize: 11, color: 'var(--ui-primary)', letterSpacing: 2, marginBottom: 8, fontWeight: 'bold' }}>WHAT'S NEW</div>
                     <div className="wt-menu-scroll" style={{ maxHeight: 200, overflowY: 'auto', fontSize: 11, lineHeight: 1.7 }}>
+                      <div style={{ color: '#f4dfb5', background: '#24576c', border: '1px solid #d9b459', borderRadius: 6, padding: 12, marginBottom: 14 }}>
+                        <strong style={{ display: 'block', fontSize: 14, color: '#f4cc60', marginBottom: 5 }}>WELCOME TO VAULT 38</strong>
+                        <div>A new home for your wasteland squad.</div>
+                        <div>Cutaway vault battlefield · expressive dwellers · blue-and-gold command room.</div>
+                      </div>
                       <div style={{ color: 'var(--ui-text-dim)', marginBottom: 6 }}><span style={{ color: 'var(--ui-primary)' }}>ALPHA 0.4</span> — Combat Overhaul & Authentic Audio <span style={{ fontSize: 8, color: '#5a4020' }}>by Psyche</span></div>
                       <div style={{ color: '#8a7040', fontSize: 9, marginBottom: 4 }}>COMBAT ANIMATIONS</div>
                       <div style={{ color: '#7a6030' }}>- Weapon-specific attack VFX: muzzle flash, energy beams, melee lunge</div>
@@ -2321,7 +2380,7 @@ function WastelandTactics() {
                           flex: 1, padding: '8px', fontSize: 11, background: 'rgba(60,10,5,0.4)', border: '1px solid #aa4422', borderRadius: 4, color: '#ff6644', cursor: 'pointer', fontFamily: 'inherit',
                         }}>RESET ALL DATA</button>
                       </div>
-                      <button onClick={() => { sound.terminalTab(); setShowTutorial(true); setTutorialStep(0); }} style={{
+                      <button onClick={() => { sound.terminalTab(); setShowTutorial(true); setTutorialStep(0); setMenuTutorialOpen(true); }} style={{
                         width: '100%', padding: '8px', fontSize: 11,
                         background: 'rgba(20,15,40,0.4)', border: '1px solid #6666aa', borderRadius: 4,
                         color: '#aaaaff', cursor: 'pointer', fontFamily: 'inherit',
@@ -2352,7 +2411,9 @@ function WastelandTactics() {
                           { action: 'Start Combat', key: settings.keybinds?.fight || 'Space', id: 'fight' },
                           { action: 'Refresh Shop', key: settings.keybinds?.refresh || 'D', id: 'refresh' },
                           { action: 'Buy XP', key: settings.keybinds?.buyxp || 'F', id: 'buyxp' },
-                          { action: 'Toggle Terminal', key: settings.keybinds?.terminal || 'Tab', id: 'terminal' },
+                          { action: 'Toggle Terminal', key: settings.keybinds?.terminal || 'T', id: 'terminal' },
+                          { action: 'Sell Selected Unit', key: settings.keybinds?.sell || 'E', id: 'sell' },
+                          ...[1, 2, 3, 4, 5].map(slot => ({ action: `Buy Shop Slot ${slot}`, key: settings.keybinds?.[`buy${slot}`] || String(slot), id: `buy${slot}` })),
                         ].map(bind => (
                           <React.Fragment key={bind.id}>
                             <div style={{ color: '#a08040', display: 'flex', alignItems: 'center' }}>{bind.action}</div>
@@ -2594,14 +2655,39 @@ function WastelandTactics() {
                 <button onClick={() => { sound.terminalTab(); saveGame(); setSettingsOpen(false); }} style={{ flex: 1, padding: '8px', fontSize: 11, fontWeight: 'bold', background: 'var(--ui-hover)', border: '1px solid var(--ui-border-dim)', borderRadius: 4, color: 'var(--ui-primary)', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 1 }}>SAVE</button>
                 <button onClick={() => { sound.terminalTab(); loadGame(); setSettingsOpen(false); }} disabled={!hasSave} style={{ flex: 1, padding: '8px', fontSize: 11, fontWeight: 'bold', background: hasSave ? 'var(--ui-hover)' : 'rgba(30,30,30,0.3)', border: `1px solid ${hasSave ? 'var(--ui-border-dim)' : '#333'}`, borderRadius: 4, color: hasSave ? 'var(--ui-primary)' : '#555', cursor: hasSave ? 'pointer' : 'not-allowed', fontFamily: 'inherit', letterSpacing: 1 }}>LOAD</button>
                 <button onClick={() => { sound.terminalTab(); setSettings({ volume: 80, musicVolume: 80, sfxVolume: 100, uiSoundVolume: 80, ambientVolume: 60, animationSpeed: 1, scanlines: true, phosphor: true, crtMode: false, screenShake: true, particleFx: true, abilityVfx: true, reducedAnimations: false, boardSkin: 'arena2', uiTheme: settings.uiTheme }); }} style={{ flex: 1, padding: '8px', fontSize: 11, fontWeight: 'bold', background: 'rgba(40,30,10,0.4)', border: '1px solid var(--ui-border-dim)', borderRadius: 4, color: 'var(--ui-text-dim)', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 1 }}>DEFAULTS</button>
-                <button onClick={() => { if (confirm('Return to main menu? Unsaved progress will be lost.')) { sound.terminalTab(); restart(); } }} style={{ flex: 1, padding: '8px', fontSize: 11, fontWeight: 'bold', background: 'rgba(60,10,5,0.3)', border: '1px solid #664422', borderRadius: 4, color: '#cc8844', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 1 }}>MENU</button>
+                <button ref={menuExitTriggerRef} onClick={() => setMenuExitPending(true)} style={{ flex: 1, padding: '8px', fontSize: 11, fontWeight: 'bold', background: 'rgba(60,10,5,0.3)', border: '1px solid #664422', borderRadius: 4, color: '#cc8844', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 1 }}>MENU</button>
               </div>
+
+              <button onClick={() => { sound.terminalTab(); setTutorialStep(0); setShowTutorial(true); }} style={{ width: '100%', minHeight: 40, marginBottom: 12, padding: '10px 16px', border: '1px solid var(--ui-border-dim)', borderRadius: 5, background: 'var(--ui-hover)', color: 'var(--ui-primary)', fontFamily: 'inherit', fontSize: 12, fontWeight: 'bold', cursor: 'pointer' }}>REPLAY TUTORIAL</button>
 
               {/* ─── DEV TOOLS ─── */}
               <div style={{ borderTop: '1px solid #ff660033', paddingTop: 14, marginTop: 6 }}>
                 <button onClick={() => { setSettingsOpen(false); setDevToolsActivate(true); }} style={{ width: '100%', padding: '10px 16px', fontSize: 11, fontWeight: 'bold', background: 'rgba(80,20,0,0.2)', border: '1px solid #ff6600', borderRadius: 4, color: '#ff8844', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 2, transition: 'all 0.15s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(120,40,0,0.3)'; e.currentTarget.style.boxShadow = '0 0 12px rgba(255,102,0,0.2)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'rgba(80,20,0,0.2)'; e.currentTarget.style.boxShadow = 'none'; }}>DEV TOOLS</button>
                 <div style={{ fontSize: 8, color: '#885533', marginTop: 4, textAlign: 'center' }}>Visual element inspector — select and adjust any UI element</div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {menuExitPending && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 3200, background: 'rgba(0,0,0,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="wt-menu-exit-title" aria-describedby="wt-menu-exit-message"
+            onKeyDown={event => {
+              if (event.key === 'Escape') { event.preventDefault(); setMenuExitPending(false); menuExitTriggerRef.current?.focus({ preventScroll: true }); }
+              if (event.key === 'Tab') {
+                const buttons = [...event.currentTarget.querySelectorAll('button')];
+                const first = buttons[0], last = buttons[buttons.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+              }
+            }}
+            style={{ maxWidth: 420, width: '100%', padding: 24, border: '2px solid var(--ui-border)', borderRadius: 8, background: 'var(--ui-panel, #102018)', boxShadow: '0 12px 48px #000', color: 'var(--ui-text)' }}>
+            <h2 id="wt-menu-exit-title" style={{ fontSize: 20, margin: '0 0 12px', color: 'var(--ui-primary)' }}>Return to menu?</h2>
+            <p id="wt-menu-exit-message" style={{ fontSize: 14, lineHeight: 1.5, margin: '0 0 20px' }}>Your saved checkpoint will be kept. Progress since your last save will be lost.</p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button type="button" autoFocus onClick={() => { setMenuExitPending(false); menuExitTriggerRef.current?.focus({ preventScroll: true }); }} style={{ flex: 1, padding: '10px 14px', minHeight: 42, borderRadius: 4, border: '1px solid var(--ui-border)', background: 'var(--ui-hover)', color: 'var(--ui-primary)', font: 'inherit', cursor: 'pointer' }}>Keep playing</button>
+              <button type="button" onClick={() => { sound.terminalTab(); restart({ preserveSave: true }); }} style={{ flex: 1, padding: '10px 14px', minHeight: 42, borderRadius: 4, border: '1px solid #c59464', background: '#633f26', color: '#fff1d1', font: 'inherit', cursor: 'pointer' }}>Return to menu</button>
             </div>
           </div>
         </div>
@@ -2634,20 +2720,23 @@ function WastelandTactics() {
       {(() => {
         const currentStage = Math.ceil(round / ROUNDS_PER_STAGE);
         const roundInStage = ((round - 1) % ROUNDS_PER_STAGE) + 1;
-        const totalStages = Math.max(currentStage + 2, 7);
+        const totalStages = 3;
         const isBoss = round > 3 && round % 7 === 0;
         const stageType = currentStage <= 1 ? 'PvE' : isBoss ? 'BOSS' : 'PvP';
         const stageTypeColor = isBoss ? '#ff4444' : currentStage <= 1 ? '#ff9900' : 'var(--ui-primary)';
         return (
           <div className="wt-top-bar" style={{ position: 'relative' }}>
             {/* Left — Logo + Settings */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative', zIndex: 2 }}>
+            <div className="wt-top-actions" style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative', zIndex: 2 }}>
               {LOGO_IMG ? <img src={LOGO_IMG} alt="WT" style={{ height: 32, objectFit: 'contain', filter: 'drop-shadow(0 0 8px rgba(0,255,0,0.5))' }} /> : <span style={{ fontSize: 18, fontWeight: 'bold', textShadow: '0 0 10px var(--ui-primary)' }}>WT</span>}
               <button onClick={() => setSettingsOpen(o => !o)} aria-label="Open settings" style={{ background: 'transparent', border: '1px solid var(--ui-border)', borderRadius: 4, color: 'var(--ui-primary)', cursor: 'pointer', padding: '3px 6px', fontSize: 14 }} title="Settings"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 7a3 3 0 100 6 3 3 0 000-6zm7.3 2.2l-1.4-.3a5.8 5.8 0 00-.7-1.7l.8-1.2-1.4-1.4-1.2.8a5.8 5.8 0 00-1.7-.7L11.4.3h-2l-.3 1.4a5.8 5.8 0 00-1.7.7L6.2 1.6 4.8 3l.8 1.2a5.8 5.8 0 00-.7 1.7l-1.4.3v2l1.4.3c.1.6.4 1.2.7 1.7l-.8 1.2 1.4 1.4 1.2-.8c.5.3 1.1.6 1.7.7l.3 1.4h2l.3-1.4a5.8 5.8 0 001.7-.7l1.2.8 1.4-1.4-.8-1.2c.3-.5.6-1.1.7-1.7l1.4-.3z" fill="currentColor"/></svg></button>
+              <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Resume game' : 'Pause game'} aria-pressed={paused} style={{ background: paused ? '#412f16' : 'transparent', border: '1px solid var(--ui-border)', borderRadius: 4, color: 'var(--ui-primary)', cursor: 'pointer', padding: '5px 8px', fontSize: 12 }}>{paused ? 'Resume' : 'Pause'}</button>
+              {phase === 'prep' && onAnalyzeSquad && <button onClick={() => { saveGame(); onAnalyzeSquad(board.map((unit, position) => unit ? { ...unit, position } : null)); }} disabled={!board.some(Boolean)} title="Save this checkpoint and copy up to eight unique units into the Battle Lab" style={{ background: '#0c1c27', border: '1px solid #477083', borderRadius: 4, color: '#80cfe4', cursor: 'pointer', padding: '5px 8px', fontSize: 12 }}>Analyze squad</button>}
+              <button onClick={() => setCampaign3D(value => !value)} title="Switch between the vault arena and tactical board" style={{ background: '#0c1c27', border: '1px solid #7c704b', borderRadius: 4, color: '#dfc581', cursor: 'pointer', padding: '5px 8px', fontSize: 12 }}>{campaign3D ? 'Vault view' : 'Tactical view'}</button>
             </div>
 
             {/* Center — Stage + Progress (absolutely centered, TFT-style) */}
-            <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, zIndex: 1, pointerEvents: 'none' }}>
+            <div className="wt-top-stage-group" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, zIndex: 1, pointerEvents: 'none' }}>
               <div style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
               <div className="wt-stage-badge">
                 <span className={`wt-stage-type ${isBoss ? 'wt-stage-type-boss' : currentStage <= 1 ? 'wt-stage-type-pve' : 'wt-stage-type-pvp'}`}>{isBoss ? 'BOSS' : currentStage <= 1 ? 'ENCOUNTER' : 'SKIRMISH'}</span>
@@ -2657,7 +2746,7 @@ function WastelandTactics() {
               {/* Progress dots */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 {Array.from({ length: totalStages }, (_, si) => {
-                  const stageNum = si + 1;
+                  const stageNum = Math.max(1, currentStage - 1) + si;
                   const isCurrentStage = stageNum === currentStage;
                   const isPast = stageNum < currentStage;
                   return (
@@ -2748,48 +2837,72 @@ function WastelandTactics() {
               </div>{/* end pointerEvents inner */}
             </div>
 
-            {/* Stats moved to bottom-right HUD */}
+            <div className="campaign-battle-status" aria-label="Battle status">
+              <CampaignClock phase={phase} timer={timer} paused={paused} />
+              <div className="wt-stat-block campaign-health"><span className="wt-stat-label">OVERSEER HP</span><strong className="wt-stat-value">{hp}<small>/100</small></strong><div className="wt-hp-bar-frame"><div className="wt-hp-bar-fill" style={{ width: `${Math.max(0, hp)}%` }} /></div></div>
+              <div className="wt-stat-block campaign-streak" title={streak ? `${Math.abs(streak)} ${streak > 0 ? 'wins' : 'losses'} in a row` : 'No streak'}><span className="wt-stat-label">STREAK</span><strong className="wt-stat-value">{streak > 0 ? `▲ ${streak}` : streak < 0 ? `▼ ${Math.abs(streak)}` : '—'}</strong></div>
+            </div>
           </div>
         );
       })()}
 
-      {/* Player Stats HUD — Bottom bar, full width */}
-      <div className="wt-stats-hud" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', background: 'var(--ui-panel)', borderTop: '1px solid var(--ui-border-dim)', padding: '4px 10px', zIndex: 100, backdropFilter: 'blur(6px)' }}>
-        <div className="wt-stat-block">
-          <div className="wt-stat-label">TIMER</div>
-          <div className={`wt-stat-value ${timer <= 5 ? 'wt-timer-urgent' : ''}`} style={{ fontSize: 18, color: timer <= 10 && timer > 5 ? '#ffaa00' : timer <= 5 ? '#ff0000' : 'var(--ui-primary)' }}>{timer}s</div>
-        </div>
-        <div className="wt-stat-block">
-          <div className="wt-stat-label">CAPS</div>
-          <div className="wt-stat-value" style={{ fontSize: 16, color: '#ffd700', display: 'flex', alignItems: 'center', gap: 3 }}>{CAPS_IMG ? <img src={CAPS_IMG} alt="" style={{ width: 14, height: 14 }} /> : '$'}{gold}</div>
-        </div>
-        <div className="wt-stat-block">
-          <div className="wt-stat-label">HP</div>
-          <div className="wt-hp-bar-frame">
-            <div className="wt-hp-bar-fill" style={{ width: `${hp}%`, background: hp > 50 ? '#00cc00' : hp > 25 ? '#ddaa00' : '#cc2222' }} />
-          </div>
-          <div style={{ fontSize: 7, marginTop: 1, color: hp > 50 ? '#00cc00' : hp > 25 ? '#ddaa00' : '#cc2222', fontFamily: "'Share Tech Mono', monospace" }}>{hp}/100</div>
-        </div>
-        <div className="wt-stat-block">
-          <div className="wt-stat-label">LV</div>
-          <div className="wt-stat-value" style={{ fontSize: 14 }}>{level}</div>
-          <div className="wt-xp-bar"><div className="wt-xp-bar-fill" style={{ width: `${(xp / xpNeeded) * 100}%` }} /></div>
-        </div>
-        <div className="wt-stat-block">
-          <div className="wt-stat-label">STREAK</div>
-          <div className={`wt-stat-value ${streak > 0 ? 'wt-streak-win' : streak < 0 ? 'wt-streak-lose' : ''}`} style={{ fontSize: 12 }}>
-            {streak > 0 ? `${'▲'.repeat(Math.min(streak, 5))}` : streak < 0 ? `${'▼'.repeat(Math.min(Math.abs(streak), 5))}` : '—'}
-          </div>
-        </div>
-      </div>
-
       {/* Main game area — TFT-style layout */}
       <div className="wt-main-layout">
         {/* Left panel - Synergies */}
-        <SynergyPanel synergies={synergies} augments={augments} />
+        <aside className="campaign-left-rail">
+          <SynergyPanel synergies={synergies} augments={augments} />
+            {/* Items — left of bench */}
+            <section className="campaign-equipment-rack" aria-label="Equipment inventory">
+              <div className="wt-items-header">ITEMS{itemInventory.length > 0 ? ` (${itemInventory.length})` : ''}</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                {itemInventory.length === 0 ? (
+                  <div style={{ fontSize: 9, opacity: 0.4 }}>No items</div>
+                ) : itemInventory.map((itemKey, idx) => {
+                  const comp = ITEM_COMPONENTS[itemKey] || COMPLETED_ITEMS[itemKey];
+                  if (!comp) return null;
+                  const recipes = ITEM_COMPONENTS[itemKey] ? Object.values(COMPLETED_ITEMS).filter(item => item.recipe.includes(itemKey)).map(item => `${item.icon} ${item.name}: ${item.desc}`) : [];
+                  const tooltip = `${comp.name} (${comp.desc})${recipes.length ? `\n\nCombines into:\n${recipes.join('\n')}` : ''}`;
+                  return React.createElement('button', {
+                    key: idx,
+                    type: 'button',
+                    'aria-label': `Equip ${comp.name}`,
+                    'aria-pressed': selectedItem === itemKey,
+                    disabled: phase !== 'prep',
+                    title: tooltip,
+                    onClick: () => { if (phase === 'prep') setSelectedItem(selectedItem === itemKey ? null : itemKey); },
+                    onPointerDown: (e) => {
+                      if (phase !== 'prep' || e.button !== 0) return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setItemDrag({ itemKey, invIndex: idx, startX: e.clientX, startY: e.clientY });
+                    },
+                    style: {
+                      width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: selectedItem === itemKey ? 'rgba(0,255,0,0.3)' : 'rgba(0,0,0,0.4)',
+                      border: selectedItem === itemKey ? '2px solid var(--ui-border)' : '1px solid #555',
+                      borderRadius: 3, cursor: phase === 'prep' ? 'grab' : 'pointer', fontSize: 16,
+                      userSelect: 'none', touchAction: 'none', padding: 0,
+                    }
+                  }, createGameIcon(comp.iconImg, comp.icon, 24));
+                })}
+              </div>
+              {/* Income under items */}
+              <div style={{ marginTop: 2, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 3 }}>
+                <div style={{ fontSize: 8, fontWeight: 'bold', color: 'var(--ui-primary)', letterSpacing: 1 }}>INCOME</div>
+                {incomeBreakdown ? (<>
+                  <div style={{ fontSize: 8, color: '#00cc00' }}>Base +{incomeBreakdown.base} · Int +{incomeBreakdown.interest} · Str +{incomeBreakdown.streak}</div>
+                  <div style={{ fontSize: 9, fontWeight: 'bold', color: '#44ff44' }}>= +{incomeBreakdown.total} caps</div>
+                </>) : <div style={{ fontSize: 8, opacity: 0.4 }}>Round 1</div>}
+              </div>
+              {selectedItem && (() => {
+                const selComp = ITEM_COMPONENTS[selectedItem] || COMPLETED_ITEMS[selectedItem];
+                return React.createElement('div', { style: { fontSize: 8, color: '#aaffaa', marginTop: 2 } }, `Select a unit to equip ${selComp?.name}`);
+              })()}
+            </section>
+        </aside>
 
         {/* Center column — Board, Bench, Shop stacked */}
-        <div className="wt-center-column">
+        <div className={`wt-center-column${campaign3D ? ' has-integrated-bench' : ''}`}>
           {/* Arena */}
           <div className="wt-combat-arena wt-arena-frame" style={(() => {
             const imageSkins = {
@@ -2814,7 +2927,7 @@ function WastelandTactics() {
                 <BossIntro
                   boss={bossIntro}
                   frames={Array.isArray(bossIntro.introFrames) ? bossIntro.introFrames : null}
-                  onDone={() => { /* boss intro auto-dismiss handled by existing timeout in setBossIntro flow */ }}
+                  onDone={() => bossReadyRef.current?.()}
                 />
               </Suspense>
             )}
@@ -2823,7 +2936,7 @@ function WastelandTactics() {
             {isPveRound(round) && !(round > 3 && round % 7 === 0 && BOSS_DATABASE[round]) && getPveWave(round) && (() => {
               const wave = getPveWave(round);
               return (
-                <div style={{
+                <div className="campaign-encounter-banner" title={wave.flavour} style={{
                   maxWidth: 780, width: '100%', margin: '0 auto 6px',
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '4px 12px',
@@ -2841,7 +2954,6 @@ function WastelandTactics() {
                 </div>
               );
             })()}
-            {phase === 'combat' && <CombatProgressBar />}
             {/* Enemy board / Scout preview — only for ghost PvP rounds (not PvE creep waves, not bosses) */}
             {phase === 'prep' && round > 3 && !isPveRound(round) && !(round % 7 === 0 && BOSS_DATABASE[round]) && (() => {
               const aliveGhosts = ghostPlayersRef.current.filter(g => g.alive);
@@ -2849,7 +2961,7 @@ function WastelandTactics() {
               const sIdx = scoutIndex % aliveGhosts.length;
               const scouted = aliveGhosts[sIdx];
               return (
-                <div style={{ marginBottom: 4, position: 'relative' }}>
+                <details className="campaign-scout-preview"><summary>Scout intel · {scouted.name}</summary>
                   <div className="wt-scouting-scope" />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                     <span style={{ fontSize: 11, color: '#ff9900', fontWeight: 'bold' }}>SCOUTING:</span>
@@ -2885,7 +2997,7 @@ function WastelandTactics() {
                             <div style={{ display: 'flex', gap: 1, marginTop: 1, justifyContent: 'center' }}>
                               {uDef.traits.slice(0, 2).map(t => {
                                 const trait = TRAITS[t];
-                                return trait ? <GameIcon key={t} iconImg={trait.iconImg} icon={trait.icon} size={8} /> : null;
+                                return trait ? <GameIcon key={t} iconImg={trait.iconImg} icon={trait.icon} size={16} /> : null;
                               })}
                             </div>
                           )}
@@ -2894,10 +3006,23 @@ function WastelandTactics() {
                     })}
                     {scouted.board.length === 0 && <div style={{ fontSize: 10, opacity: 0.4 }}>No units yet</div>}
                   </div>
-                </div>
+                </details>
               );
             })()}
+            <div className="campaign-board-capacity" aria-label="Squad capacity"><span>DEPLOYED</span><strong>{board.filter(Boolean).length}<small> / {level}</small></strong></div>
             {/* Isometric perspective wrapper — tilts the board like a TFT table */}
+            {campaign3D && <div className="wt-campaign-3d"><Suspense fallback={<div className="arena-loading">Loading 3D battlefield…</div>}><CampaignArena board={board} bench={bench} combatUnits={combatUnits} combatEnemies={combatEnemies} phase={phase} paused={gamePaused} animations={animations} eventsRef={arenaEvents} selection={selected?.unit ? { side: 'blue', id: selected.unit.uid } : null}
+              onBenchLayout={setProjectedBenchSlots} benchHoverIndex={dragOverTarget?.location === 'bench' ? dragOverTarget.index : null}
+              draggedBenchIndex={draggedFrom?.location === 'bench' ? draggedFrom.index : null}
+              benchOverlay={<CampaignBench integrated projectedSlots={projectedBenchSlots} bench={bench} selected={selected} draggedFrom={draggedFrom} dragOverTarget={dragOverTarget} itemDrag={itemDrag} selectedItem={selectedItem} phase={phase} onUnitClick={handleUnitClick} onUnitPointerDown={handleUnitPointerDown} onUnitContextMenu={handleUnitContextMenu} />}
+              pendingPlacement={phase === 'prep' && selected?.location === 'bench' ? { id: selected.unit.uid, name: selected.unit.name } : null}
+              onReady={controller => { arenaController.current = controller; }}
+              onUnitClick={unit => { if (phase === 'prep' && unit.side === 'blue') { const location = unit.zone === 'bench' ? 'bench' : 'board'; handleUnitClick({ shiftKey: false }, (location === 'bench' ? bench : board)[unit.localIndex], location, unit.localIndex); } }}
+              onCellClick={(side, row, col) => { if (phase !== 'prep' || side !== 'blue' || ![0, 3].includes(row)) return; const index = (row === 3 ? 0 : 7) + col; if (selected?.unit && !board[index]) moveUnit(selected.location, selected.index, 'board', index); else if (board[index]) handleUnitClick({ shiftKey: false }, board[index], 'board', index); }}
+              onUnitMove={(unit, cell) => { if (phase !== 'prep' || unit.side !== 'blue') return; if (cell.zone === 'bench') moveUnit('board', unit.localIndex, 'bench', cell.index); else if (cell.side === 'blue' && [0, 3].includes(cell.row)) moveUnit('board', unit.localIndex, 'board', (cell.row === 3 ? 0 : 7) + cell.col); }}
+              onUnavailable={() => { setCampaign3D(false); setLog(previous => ['[INFO] Tactical view enabled because 3D is unavailable.', ...previous.slice(0, 9)]); }}
+            /></Suspense></div>}
+            <div className={`campaign-tactical-board${campaign3D ? ' arena-accessible-grid' : ''}`}>
             <div className="wt-iso-perspective">
             <div className="wt-iso-tilt">
             <div className={phase === 'combat' ? 'wt-enter-enemy' : ''}>
@@ -2995,218 +3120,20 @@ function WastelandTactics() {
             </div>
             </div>{/* end wt-iso-tilt */}
             </div>{/* end wt-iso-perspective */}
+            </div>{/* end accessible tactical grid */}
           </div>
 
-          {/* Bench — directly under arena, same width */}
-          <div className="wt-bench-strip">
-            {/* Items — left of bench */}
-            <div style={{ width: 120, display: 'flex', flexDirection: 'column', gap: 3, paddingRight: 8, borderRight: '1px solid var(--ui-border-dim)', flexShrink: 0 }}>
-              <div className="wt-items-header">ITEMS{itemInventory.length > 0 ? ` (${itemInventory.length})` : ''}</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-                {itemInventory.length === 0 ? (
-                  <div style={{ fontSize: 9, opacity: 0.4 }}>No items</div>
-                ) : itemInventory.map((itemKey, idx) => {
-                  const comp = ITEM_COMPONENTS[itemKey];
-                  if (!comp) return null;
-                  const recipes = Object.values(COMPLETED_ITEMS).filter(item => item.recipe.includes(itemKey)).map(item => `${item.icon} ${item.name}: ${item.desc}`);
-                  const tooltip = `${comp.name} (${comp.desc})\n\nCombines into:\n${recipes.join('\n')}`;
-                  return React.createElement('div', {
-                    key: idx,
-                    title: tooltip,
-                    onClick: () => { if (phase === 'prep') setSelectedItem(selectedItem === itemKey ? null : itemKey); },
-                    onPointerDown: (e) => {
-                      if (phase !== 'prep' || e.button !== 0) return;
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setItemDrag({ itemKey, invIndex: idx, startX: e.clientX, startY: e.clientY });
-                    },
-                    style: {
-                      width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: selectedItem === itemKey ? 'rgba(0,255,0,0.3)' : 'rgba(0,0,0,0.4)',
-                      border: selectedItem === itemKey ? '2px solid var(--ui-border)' : '1px solid #555',
-                      borderRadius: 3, cursor: phase === 'prep' ? 'grab' : 'pointer', fontSize: 16,
-                      userSelect: 'none', touchAction: 'none',
-                    }
-                  }, createGameIcon(comp.iconImg, comp.icon, 16));
-                })}
-              </div>
-              {/* Income under items */}
-              <div style={{ marginTop: 2, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 3 }}>
-                <div style={{ fontSize: 8, fontWeight: 'bold', color: 'var(--ui-primary)', letterSpacing: 1 }}>INCOME</div>
-                {incomeBreakdown ? (<>
-                  <div style={{ fontSize: 8, color: '#00cc00' }}>Base +{incomeBreakdown.base} · Int +{incomeBreakdown.interest} · Str +{incomeBreakdown.streak}</div>
-                  <div style={{ fontSize: 9, fontWeight: 'bold', color: '#44ff44' }}>= +{incomeBreakdown.total}g</div>
-                </>) : <div style={{ fontSize: 8, opacity: 0.4 }}>Round 1</div>}
-              </div>
-              {selectedItem && (() => {
-                const selComp = ITEM_COMPONENTS[selectedItem];
-                return React.createElement('div', { style: { fontSize: 8, color: '#aaffaa', marginTop: 2 } }, `Drag ${selComp?.name} onto unit`);
-              })()}
-            </div>
-            {/* Bench slots */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 8px' }}>
-              <div style={{ fontSize: 9, fontWeight: 'bold', marginBottom: 2, opacity: 0.7 }}>BENCH ({bench.filter(u => u).length}/9)</div>
-              <div style={{ display: 'flex', gap: 3, justifyContent: 'center' }}>
-                {bench.map((unit, i) => (
-                  <div key={i}
-                    data-slot-location="bench"
-                    data-slot-index={i}
-                    onClick={() => {
-                      if (justDraggedRef.current) { justDraggedRef.current = false; return; }
-                      if (selected && !unit) { moveUnit(selected.location, selected.index, 'bench', i); }
-                      else if (unit) { setSelected(selected?.location === 'bench' && selected?.index === i ? null : { unit, location: 'bench', index: i }); }
-                    }}
-                    style={(() => {
-                      const isItemDragOver = itemDrag && dragOverTarget?.location === 'bench' && dragOverTarget?.index === i && unit;
-                      const isUnitDragOver = !itemDrag && dragOverTarget?.location === 'bench' && dragOverTarget?.index === i;
-                      return {
-                        width: 'calc((100% - 24px) / 9)', minWidth: 48, aspectRatio: '1/1.1',
-                        background: isItemDragOver ? 'rgba(255,170,0,0.3)' : isUnitDragOver ? 'rgba(0,255,0,0.25)' : (unit ? 'transparent' : 'rgba(0,100,0,0.3)'),
-                        border: `2px ${(isItemDragOver || isUnitDragOver) ? 'solid' : 'dashed'} ${isItemDragOver ? '#ffaa00' : isUnitDragOver ? '#00ff00' : (unit ? 'transparent' : '#00660044')}`,
-                        borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
-                        transition: 'background 0.15s, border-color 0.15s',
-                        boxShadow: isItemDragOver ? '0 0 14px rgba(255,170,0,0.5)' : 'none',
-                      };
-                    })()}>
-                    {unit ? <UnitCard unit={unit} location="bench" index={i} small
-                      selected={selected} draggedFrom={draggedFrom} phase={phase}
-                      combatUnits={combatUnits} animations={animations}
-                      onPointerDown={handleUnitPointerDown} onContextMenu={handleUnitContextMenu}
-                      onClick={handleUnitClick} selectedItem={selectedItem} />
-                    : <span style={{ fontSize: 10, color: 'var(--ui-text-dim)', opacity: 0.5, fontWeight: 'bold', userSelect: 'none' }}>{i + 1}</span>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Shop bar — TFT style: stacked Buy XP/Reroll left, large portrait cards center, fight+sell right */}
-          <div className="wt-shop-bar">
-            {/* Left — Reroll + Buy XP stacked vertically (TFT layout) */}
-            {phase === 'prep' ? (
-              <div className="wt-shop-controls" style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0, minWidth: 96 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 9, color: 'var(--ui-text-dim)', fontFamily: "'Share Tech Mono', monospace", padding: '0 2px' }}>
-                  <span>LV.{level}</span>
-                  <span>{xp}/{xpNeeded}</span>
-                </div>
-                {/* XP progress bar above the buttons */}
-                <div style={{ height: 4, width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid var(--ui-border-dim)', borderRadius: 2, overflow: 'hidden' }}>
-                  <div style={{ width: `${Math.min(100, (xp / xpNeeded) * 100)}%`, height: '100%', background: 'linear-gradient(90deg, #4488ff, #88ccff)' }} />
-                </div>
-                <button onClick={buyXP} disabled={gold < 4 || level >= 9} className={`wt-shop-btn ${gold < 4 || level >= 9 ? 'wt-shop-btn-disabled' : ''}`} style={{ fontSize: 11, padding: '6px 4px', '--ui-primary': gold >= 4 && level < 9 ? '#4488ff' : undefined, '--ui-border': gold >= 4 && level < 9 ? '#4488ff' : undefined, '--ui-glow': gold >= 4 && level < 9 ? 'rgba(68,136,255,0.3)' : undefined }}>
-                  BUY XP <span style={{ color: '#ffd700', marginLeft: 4 }}>4g</span>
-                </button>
-                <button onClick={refreshShop} disabled={gold < 2} className={`wt-shop-btn ${gold < 2 ? 'wt-shop-btn-disabled' : ''}`} style={{ fontSize: 11, padding: '6px 4px' }}>
-                  REROLL <span style={{ color: '#ffd700', marginLeft: 4 }}>2g</span>
-                </button>
-              </div>
-            ) : <div style={{ width: 96 }} />}
-
-            {/* Center — Shop cards (large TFT-style portrait cards) */}
-            <div className="wt-shop-cards" style={{ display: 'flex', gap: 8, flex: 1, alignItems: 'stretch' }}>
-              {shop.map((unit, i) => (
-                <div key={unit ? `${i}-${unit.uid}` : `empty-${i}`} onClick={() => { setUnitTooltip(null); unit && buyUnit(i); }}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    if (!unit) return;
-                    setUnitTooltip(prev => (prev?.unit?.uid === unit.uid ? null : { unit, x: e.clientX, y: e.clientY, sticky: true }));
-                  }}
-                  onMouseEnter={() => { if (unit) { try { sound.hover?.(); } catch(_) {} } }}
-                  className={`wt-shop-card ${shopFlipping ? 'wt-shop-flip' : 'wt-shop-deal'} ${shopLocked[i] ? 'wt-shop-card-locked' : ''}`}
-                  style={{
-                    flex: 1, minWidth: 110, height: 100,
-                    animationDelay: `${i * 0.08}s`,
-                    background: unit ? `linear-gradient(180deg, ${getColor(unit.cost)}44 0%, rgba(15,15,15,0.85) 60%)` : 'rgba(30,30,30,0.5)',
-                    border: `2px solid ${shopLocked[i] ? '#ffaa00' : (unit ? getColor(unit.cost) : '#333')}`,
-                    borderRadius: 4,
-                    display: 'flex', flexDirection: 'column',
-                    cursor: unit && gold >= unit.cost ? 'pointer' : 'not-allowed',
-                    opacity: unit ? (gold >= unit.cost ? 1 : 0.55) : 0.3,
-                    '--shop-glow-color': unit ? getColor(unit.cost) : 'transparent',
-                    position: 'relative', overflow: 'hidden',
-                    boxShadow: shopLocked[i] ? '0 0 10px rgba(255,170,0,0.55), inset 0 0 8px rgba(255,170,0,0.18)' : undefined,
-                  }}>
-                  {unit ? (<>
-                    {/* Lock toggle — small padlock button top-right. Locked slots
-                        survive `refreshShop` rerolls. Cleared automatically when
-                        the player buys the locked unit or advances combat phase. */}
-                    <button
-                      onClick={(e) => { e.stopPropagation(); setShopLocked(prev => { const next = [...prev]; next[i] = !next[i]; return next; }); }}
-                      className={`wt-shop-lock-btn ${shopLocked[i] ? 'wt-shop-lock-active' : ''}`}
-                      title={shopLocked[i] ? 'Locked — slot keeps this unit across rerolls (click to unlock)' : 'Lock this slot so reroll keeps the unit'}
-                      aria-label={shopLocked[i] ? 'Unlock slot' : 'Lock slot'}
-                    >
-                      {/* Inline padlock SVG — open or closed shackle based on state. */}
-                      <svg width="10" height="11" viewBox="0 0 10 11" fill="none" stroke={shopLocked[i] ? '#ffaa00' : '#aa8044'} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                        {shopLocked[i] ? (
-                          <path d="M2 5 v -1.5 a 3 3 0 0 1 6 0 V 5" />
-                        ) : (
-                          <path d="M2 5 v -1.5 a 3 3 0 0 1 6 0 V 3" />
-                        )}
-                        <rect x="1.5" y="5" width="7" height="5" rx="1" fill={shopLocked[i] ? 'rgba(255,170,0,0.18)' : 'rgba(0,0,0,0.25)'} />
-                        <circle cx="5" cy="7.5" r="0.7" fill={shopLocked[i] ? '#ffaa00' : '#aa8044'} stroke="none" />
-                      </svg>
-                    </button>
-                    {/* Big padlock overlay when locked — fades in via CSS animation. */}
-                    {shopLocked[i] && (
-                      <svg className="wt-shop-lock-icon" viewBox="0 0 24 24" fill="none" stroke="#ffaa00" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="5" y="11" width="14" height="10" rx="2" fill="rgba(255,170,0,0.15)" />
-                        <path d="M8 11 V 7 a 4 4 0 0 1 8 0 V 11" />
-                        <circle cx="12" cy="16" r="1.2" fill="#ffaa00" stroke="none" />
-                        <line x1="12" y1="16" x2="12" y2="18.5" />
-                      </svg>
-                    )}
-                    {/* Cost badge removed — the colored border conveys the tier
-                        cleanly and the redundant number was visual noise. */}
-
-                    {/* Big portrait fills the upper portion — uses the new
-                        public/images/units/<id>/1.png (1-star variant) with
-                        graceful fallback through PortraitImg's chain. */}
-                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px 4px 0', overflow: 'hidden' }}>
-                      <PortraitImg unit={{ ...unit, stars: 1 }} unitDef={UNIT_DATABASE[unit.id]} size={56} alt={unit.name} />
-                    </div>
-
-                    {/* Bottom info strip: name on top, trait icons below */}
-                    <div style={{
-                      background: `linear-gradient(180deg, ${getColor(unit.cost)}55, ${getColor(unit.cost)}88)`,
-                      padding: '3px 4px',
-                      borderTop: `1px solid ${getColor(unit.cost)}`,
-                    }}>
-                      <div style={{ fontSize: 10, fontWeight: 'bold', textAlign: 'center', textShadow: '0 1px 2px rgba(0,0,0,0.9)', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{unit.name}</div>
-                      <div style={{ display: 'flex', gap: 3, justifyContent: 'center', marginTop: 2 }}>
-                        {(UNIT_DATABASE[unit.id]?.traits || []).map(t => {
-                          const trait = TRAITS[t];
-                          return trait ? (
-                            <span key={t} title={trait.name} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 8, color: trait.color, fontWeight: 'bold', padding: '1px 4px', background: 'rgba(0,0,0,0.55)', borderRadius: 2, border: `1px solid ${trait.color}66` }}>
-                              <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={9} />{trait.name}
-                            </span>
-                          ) : null;
-                        })}
-                      </div>
-                    </div>
-                  </>) : <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, opacity: 0.5, color: 'var(--ui-text-dim)' }}>SOLD</div>}
-                </div>
-              ))}
-            </div>
-
-            {/* Right — Fight + Sell stacked */}
-            {phase === 'prep' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-                <button
-                  onClick={startCombat}
-                  className="wt-fightBtn wt-fightBtn-prep wt-pipboy-btn wt-pipboy-btn--fight"
-                >
-                  <span>FIGHT</span>
-                </button>
-                <div
-                  data-sell-zone
-                  className={`wt-pipboy-btn wt-pipboy-btn--sell${dragOverSell ? ' wt-sell-dragover' : ''}`}
-                >
-                  <span>SELL</span>
-                </div>
-              </div>
-            ) : <div style={{ width: 110 }} />}
-          </div>
+          {!campaign3D && <CampaignBench bench={bench} selected={selected} draggedFrom={draggedFrom} dragOverTarget={dragOverTarget} itemDrag={itemDrag} selectedItem={selectedItem} phase={phase}
+            onUnitClick={handleUnitClick} onUnitPointerDown={handleUnitPointerDown} onUnitContextMenu={handleUnitContextMenu} />}
+          <CampaignShop shop={shop} shopLocked={shopLocked} gold={gold} level={level} xp={xp} xpNeeded={xpNeeded} phase={phase} refreshing={shopFlipping}
+            onBuy={index => { setUnitTooltip(null); buyUnit(index); }} onRefresh={refreshShop} onBuyXp={buyXP}
+            onToggleLock={() => setShopLocked(locked => !locked)}
+            onInspect={(event, unit) => { event.preventDefault(); setUnitTooltip(previous => previous?.unit?.uid === unit.uid ? null : { unit, x: event.clientX, y: event.clientY, sticky: true }); }}
+            onHover={() => { try { sound.hover?.(); } catch (_) {} }}
+            actions={<>
+              <button type="button" className="campaign-fight-action" onClick={startCombat} disabled={phase !== 'prep'}>{phase === 'prep' ? 'FIGHT' : phase === 'combat' ? 'COMBAT' : 'WAIT'}</button>
+              <button type="button" data-sell-zone className={`campaign-sell-action${dragOverSell ? ' is-drop-target' : ''}`} aria-label="Sell selected unit" aria-disabled={!selected?.unit} disabled={phase !== 'prep'} title="Drag a companion here to sell, or select one and click Sell" onClick={() => { if (selected?.unit) sellUnit(selected.location, selected.index); }}>{dragOverSell ? 'Release to sell' : 'SELL'}</button>
+            </>} />
         </div>
 
         {/* Right panel — Unit Info · Players · Combat Log (reordered per user feedback;
@@ -3214,7 +3141,7 @@ function WastelandTactics() {
             intact while flipping the visual stack. */}
         <div className="wt-info-panel" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {/* PLAYERS — TFT-style vertical roster: current player + ghost opponents */}
-          <div style={{ background: 'var(--ui-bg)', border: '2px solid var(--ui-border-dim)', borderRadius: 4, padding: 6, order: 2 }}>
+          <div className="campaign-player-panel" style={{ background: 'var(--ui-bg)', border: '2px solid var(--ui-border-dim)', borderRadius: 4, padding: 6, order: 2 }}>
             <div className="wt-panel-header">PLAYERS</div>
             {(() => {
               const all = [
@@ -3230,16 +3157,16 @@ function WastelandTactics() {
               const canScout = phase === 'prep' && round > 3 && !isPveRound(round) && !(round % 7 === 0 && BOSS_DATABASE[round]);
               const PLAYER_ICON_MAP = {
                 'Raider Boss': `${BASE}/images/icons/trait-raider.svg`,
-                'Vault Dweller': `${BASE}/images/icons/trait-vault-dweller.svg`,
-                'Brotherhood Knight': `${BASE}/images/icons/trait-brotherhood.svg`,
-                'Railroad Agent': `${BASE}/images/icons/trait-railroad.svg`,
-                'Institute Synth': `${BASE}/images/icons/trait-institute.svg`,
-                'Minuteman General': `${BASE}/images/icons/trait-minutemen.svg`,
-                'Wasteland Drifter': `${BASE}/images/icons/trait-wasteland.svg`,
+                'Vault Dweller': TRAITS['vault-dweller'].iconImg,
+                'Brotherhood Knight': TRAITS.brotherhood.iconImg,
+                'Railroad Agent': TRAITS.railroad.iconImg,
+                'Institute Synth': TRAITS.institute.iconImg,
+                'Minuteman General': TRAITS.minutemen.iconImg,
+                'Wasteland Drifter': TRAITS.wastelander.iconImg,
               };
               return sorted.map((p, rank) => {
                 const rankStr = String(rank + 1).padStart(2, '0');
-                const iconSrc = p.isMe ? `${BASE}/images/icons/trait-vanguard.svg` : PLAYER_ICON_MAP[p.name];
+                const iconSrc = p.isMe ? TRAITS.vanguard.iconImg : PLAYER_ICON_MAP[p.name];
                 const hpColor = !p.alive ? '#444' : p.hp > 60 ? '#44ff44' : p.hp > 25 ? '#ffaa00' : '#ff4444';
                 const isCurrentOpp = currentOpponent && p.name === currentOpponent;
                 const ghostIdx = !p.isMe ? aliveGhosts.findIndex(g => g.name === p.name) : -1;
@@ -3248,6 +3175,7 @@ function WastelandTactics() {
                 return (
                   <div
                     key={p.id}
+                    className="campaign-player-row"
                     onClick={isClickable ? () => setScoutIndex(ghostIdx) : undefined}
                     style={{
                       display: 'flex', alignItems: 'center', gap: 6,
@@ -3285,7 +3213,7 @@ function WastelandTactics() {
                       boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.15), 0 1px 2px rgba(0,0,0,0.5)',
                     }}>
                       {iconSrc ? (
-                        <img src={iconSrc} alt="" style={{ width: 16, height: 16, filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.6))' }} />
+                        <img src={iconSrc} alt="" style={{ width: 20, height: 20, objectFit: 'contain', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.6))' }} />
                       ) : (
                         <span style={{ fontSize: 10, fontWeight: 'bold', color: '#1a1208' }}>{(p.name || '?').trim().charAt(0).toUpperCase()}</span>
                       )}
@@ -3300,15 +3228,15 @@ function WastelandTactics() {
           </div>
 
           {/* Unit Info (ordered FIRST in the right panel per user feedback) */}
-          <div style={{ background: 'var(--ui-bg)', border: '2px solid var(--ui-border-dim)', borderRadius: 4, padding: 8, order: 1 }}>
+          <div className={`wt-unit-info-panel${selected?.unit ? ' has-selection' : ''}`} style={{ background: 'var(--ui-bg)', border: '2px solid var(--ui-border-dim)', borderRadius: 4, padding: 8, order: 1 }}>
             <div className="wt-panel-header">UNIT INFO</div>
             {selected ? (
               <div>
                 <div style={{ fontSize: 13, fontWeight: 'bold', marginBottom: 3 }}>{selected.unit.name}</div>
                 <div style={{ fontSize: 10, marginBottom: 3 }}>{stars(selected.unit.stars)}</div>
-                <div style={{ fontSize: 9, opacity: 0.8, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>{selected.unit.traits.map((t, i) => { const tr = TRAITS[t]; return tr ? <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>{i > 0 && ' \u2022 '}<GameIcon iconImg={tr.iconImg} icon={tr.icon} size={10} /> {t}</span> : null; })}</div>
-                <div style={{ fontSize: 9, marginBottom: 6 }}><div><span style={{color:'#44ff44'}}>HP {selected.unit.hp}</span> <span style={{color:'#ff6666'}}>ATK {selected.unit.atk}</span> <span style={{color:'#6688ff'}}>DEF {selected.unit.def}</span></div></div>
-                <div style={{ fontSize: 9, padding: 4, background: 'rgba(0,0,0,0.3)', borderRadius: 3 }}><div style={{ fontWeight: 'bold', color: '#ffff00' }}>{selected.unit.ability}</div><div style={{ opacity: 0.7 }}>{selected.unit.abilityDesc}</div>{UNIT_DATABASE[selected.unit.id]?.passiveDesc && (<div style={{ borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: 2, marginTop: 3 }}><div style={{ fontWeight: 'bold', color: selected.unit.stars >= 3 ? '#ff9900' : '#666', fontSize: 8 }}>{selected.unit.stars >= 3 ? '\u2605' : '\u2606'} 3\u2605 Passive</div><div style={{ opacity: selected.unit.stars >= 3 ? 0.9 : 0.4, fontSize: 8 }}>{UNIT_DATABASE[selected.unit.id].passiveDesc}</div></div>)}</div>
+                <div style={{ fontSize: 9, opacity: 0.8, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>{selected.unit.traits.map((t, i) => { const tr = TRAITS[t]; return tr ? <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>{i > 0 && ' \u2022 '}<GameIcon iconImg={tr.iconImg} icon={tr.icon} size={18} /> {t}</span> : null; })}</div>
+                <div style={{ fontSize: 9, marginBottom: 6 }}><div><span style={{color:'#44ff44'}}>Base HP {selected.unit.hp}</span> <span style={{color:'#ff6666'}}>Base ATK {selected.unit.atk}</span> <span style={{color:'#6688ff'}}>Base DEF {selected.unit.def}</span></div><div style={{ opacity: 0.7, marginTop: 3 }}>Gear and trait bonuses apply in combat.</div></div>
+                <div style={{ fontSize: 9, padding: 4, background: 'rgba(0,0,0,0.3)', borderRadius: 3 }}><div style={{ fontWeight: 'bold', color: '#ffff00' }}>{selected.unit.ability}</div><div style={{ opacity: 0.7 }}>{selected.unit.abilityDesc}</div>{UNIT_DATABASE[selected.unit.id]?.passiveDesc && (<div style={{ borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: 2, marginTop: 3 }}><div style={{ fontWeight: 'bold', color: selected.unit.stars >= 3 ? '#ff9900' : '#666', fontSize: 8 }}>{selected.unit.stars >= 3 ? '\u2605' : '\u2606'} 3-star passive</div><div style={{ opacity: selected.unit.stars >= 3 ? 0.9 : 0.4, fontSize: 8 }}>{UNIT_DATABASE[selected.unit.id].passiveDesc}</div></div>)}</div>
                 {selected.unit.items && selected.unit.items.length > 0 && (
                   <div style={{ marginTop: 4, padding: 3, background: 'rgba(0,0,0,0.3)', borderRadius: 3 }}>
                     <div style={{ fontSize: 8, fontWeight: 'bold', color: '#ffaa00', marginBottom: 2 }}>Items:</div>
@@ -3319,10 +3247,12 @@ function WastelandTactics() {
                       const desc = comp?.desc || completed?.desc || '';
                       const iconImg = comp?.iconImg || completed?.iconImg;
                       const icon = comp?.icon || completed?.icon || '?';
-                      return React.createElement('div', { key: idx, style: { fontSize: 8, marginBottom: 1, display: 'flex', alignItems: 'center', gap: 2 } }, createGameIcon(iconImg, icon, 9), ` ${name}: ${desc}`);
+                      return React.createElement('div', { key: idx, style: { fontSize: 8, minHeight: 22, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 5 } }, createGameIcon(iconImg, icon, 20, { flexShrink: 0, borderRadius: 2 }), ` ${name}: ${desc}`);
                     })}
                   </div>
                 )}
+                {selected.location === 'bench' && phase === 'prep' && <button className="wt-deploy-selected" onClick={deploySelected} style={{ marginTop: 8, width: '100%', padding: '10px 8px', fontSize: 14, fontWeight: 'bold', background: '#24617a', border: '1px solid #86b8c7', borderRadius: 4, color: '#fff1d1', cursor: 'pointer', fontFamily: 'inherit' }}>Deploy to board</button>}
+                {selected.location === 'board' && phase === 'prep' && <button className="wt-deploy-selected" onClick={returnSelectedToBench} style={{ marginTop: 8, width: '100%', padding: '10px 8px', fontSize: 14, fontWeight: 'bold', background: '#24617a', border: '1px solid #86b8c7', borderRadius: 4, color: '#fff1d1', cursor: 'pointer', fontFamily: 'inherit' }}>Return to bench</button>}
                 {(selected.location === 'bench' || (selected.location === 'board' && phase !== 'combat')) && (
                   <button onClick={() => sellUnit(selected.location, selected.index)} style={{ marginTop: 6, width: '100%', padding: '3px 6px', fontSize: 9, background: 'rgba(100,0,0,0.6)', border: '1px solid #ff0000', borderRadius: 3, color: '#ff0000', cursor: 'pointer', fontFamily: 'inherit' }}>
                     Sell for {selected.unit.cost * (selected.unit.stars === 3 ? 9 : selected.unit.stars === 2 ? 3 : 1)} caps
@@ -3332,7 +3262,7 @@ function WastelandTactics() {
             ) : <div style={{ textAlign: 'center', opacity: 0.5, fontSize: 10 }}>Select a unit</div>}
           </div>
           {/* Combat Log — Theme-matching terminal */}
-          <div style={{ flex: 1, background: 'var(--ui-bg)', border: '2px solid var(--ui-border-dim)', borderRadius: 4, padding: 8, display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative', overflow: 'hidden' }}>
+          <div className="campaign-log-panel" style={{ flex: 1, background: 'var(--ui-bg)', border: '2px solid var(--ui-border-dim)', borderRadius: 4, padding: 8, display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative', overflow: 'hidden' }}>
             <div className="wt-panel-header">COMBAT LOG</div>
             <LogPanel round={round} />
             <div style={{ color: 'var(--ui-text-dim)', fontFamily: "'Share Tech Mono', monospace", fontSize: 7, marginTop: 4, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 3, opacity: 0.4 }}>TERMLINK PROTOCOL<span className="wt-terminal-cursor" style={{ marginLeft: 4 }}>█</span></div>
@@ -3341,7 +3271,7 @@ function WastelandTactics() {
       </div>
 
       {/* Overseer Terminal — fixed above the bottom HUD bar */}
-      <div style={{ position: 'fixed', bottom: 36, left: 0, right: 0, zIndex: 1050, display: 'flex', flexDirection: 'column', alignItems: 'stretch', pointerEvents: 'none' }}>
+      <div className="wt-overseer-dock" style={{ position: 'fixed', bottom: 36, left: 0, right: 0, zIndex: 1050, display: 'flex', flexDirection: 'column', alignItems: 'stretch', pointerEvents: 'none' }}>
         {/* Terminal panel — expands upward */}
         {cheatSheetOpen && (
           <div className="wt-terminal" style={{
@@ -3441,7 +3371,7 @@ function WastelandTactics() {
                           borderRadius: 4, transition: 'all 0.15s',
                           boxShadow: isSelected ? '0 0 10px rgba(0,255,0,0.3)' : 'none',
                         }}>
-                          <div style={{ fontSize: 24 }}><GameIcon iconImg={comp.iconImg} icon={comp.icon} size={24} /></div>
+                          <div style={{ fontSize: 32 }}><GameIcon iconImg={comp.iconImg} icon={comp.icon} size={32} /></div>
                           <div style={{ fontSize: 9, color: isSelected ? 'var(--ui-primary)' : 'var(--ui-secondary)', marginTop: 2 }}>{comp.name}</div>
                           {isSelected && <div style={{ fontSize: 8, color: '#44ff44', fontWeight: 'bold', marginTop: 2 }}>#{selIdx + 1}</div>}
                         </div>
@@ -3458,34 +3388,34 @@ function WastelandTactics() {
                   }}>
                     {pick.length < 2 ? (
                       <div style={{ fontSize: 11, color: 'var(--ui-secondary)', opacity: 0.5 }}>
-                        {pick.length === 0 ? 'Select first component...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={14} /> {ITEM_COMPONENTS[pick[0]]?.name} + ?</span>}
+                        {pick.length === 0 ? 'Select first component...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> {ITEM_COMPONENTS[pick[0]]?.name} + ?</span>}
                       </div>
                     ) : resultItem ? (
                       <div>
                         <div style={{ fontSize: 14, color: 'var(--ui-primary)', marginBottom: 4 }}>
-                          <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={14} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={14} /> =
+                          <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={20} /> =
                         </div>
-                        <div style={{ fontSize: 28, marginBottom: 4 }}><GameIcon iconImg={resultItem[1].iconImg} icon={resultItem[1].icon} size={28} /></div>
+                        <div style={{ fontSize: 32, marginBottom: 4 }}><GameIcon iconImg={resultItem[1].iconImg} icon={resultItem[1].icon} size={32} /></div>
                         <div style={{ fontSize: 16, fontWeight: 'bold', color: 'var(--ui-primary)', textShadow: '0 0 8px var(--ui-glow)' }}>{resultItem[1].name}</div>
                         <div style={{ fontSize: 11, color: '#00cc00', marginTop: 4 }}>{resultItem[1].desc}</div>
                       </div>
                     ) : (
                       <div style={{ fontSize: 11, color: '#44ccff' }}>
-                        <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={14} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={14} /> = No known schematic
+                        <GameIcon iconImg={ITEM_COMPONENTS[pick[0]]?.iconImg} icon={ITEM_COMPONENTS[pick[0]]?.icon} size={20} /> + <GameIcon iconImg={ITEM_COMPONENTS[pick[1]]?.iconImg} icon={ITEM_COMPONENTS[pick[1]]?.icon} size={20} /> = No known schematic
                       </div>
                     )}
                   </div>
                   {/* Combo Grid */}
-                  <div style={{ marginTop: 12, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 8 }}>
+                  <div style={{ marginTop: 12, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 8, overflowX: 'auto' }}>
                     <div style={{ fontSize: 10, color: 'var(--ui-secondary)', marginBottom: 6, letterSpacing: 1 }}>{'>'} FULL COMBINATION GRID:</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '100px repeat(6, 1fr)', gap: 2, fontSize: 10 }}>
+                    <div className="wt-item-combination-grid" style={{ display: 'grid', gridTemplateColumns: `100px repeat(${ITEM_COMPONENT_KEYS.length}, minmax(40px, 1fr))`, minWidth: 410, gap: 2, fontSize: 10 }}>
                       <div style={{ color: 'var(--ui-secondary)', fontSize: 9, padding: 4 }}>COMPONENTS</div>
                       {Object.entries(ITEM_COMPONENTS).map(([key, c]) => (
                         <div key={key} onClick={() => togglePick(key)} style={{
                           textAlign: 'center', padding: 3, borderBottom: '1px solid var(--ui-border-dim)', cursor: 'pointer',
                           background: pick.includes(key) ? 'rgba(0,255,0,0.1)' : 'transparent',
                         }}>
-                          <div style={{ fontSize: 16 }}><GameIcon iconImg={c.iconImg} icon={c.icon} size={16} /></div>
+                          <div style={{ fontSize: 24 }}><GameIcon iconImg={c.iconImg} icon={c.icon} size={24} /></div>
                           <div style={{ fontSize: 7, color: '#00cc00', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
                         </div>
                       ))}
@@ -3496,7 +3426,7 @@ function WastelandTactics() {
                             borderRight: '1px solid var(--ui-border-dim)', cursor: 'pointer',
                             background: pick.includes(rowKey) ? 'rgba(0,255,0,0.1)' : 'transparent',
                           }}>
-                            <span style={{ fontSize: 14 }}><GameIcon iconImg={rowComp.iconImg} icon={rowComp.icon} size={14} /></span>
+                            <span style={{ fontSize: 20 }}><GameIcon iconImg={rowComp.iconImg} icon={rowComp.icon} size={20} style={{ flexShrink: 0 }} /></span>
                             <span style={{ fontSize: 8, color: '#00cc00', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rowComp.name}</span>
                           </div>
                           {Object.keys(ITEM_COMPONENTS).map(colKey => {
@@ -3517,7 +3447,7 @@ function WastelandTactics() {
                                 transition: 'all 0.15s',
                                 boxShadow: isHighlighted ? '0 0 8px rgba(0,255,0,0.4)' : 'none',
                               }}>
-                                {combo ? <GameIcon iconImg={combo.iconImg} icon={combo.icon} size={15} /> : <span style={{ color: '#003300' }}>·</span>}
+                                {combo ? <GameIcon iconImg={combo.iconImg} icon={combo.icon} size={24} /> : <span style={{ color: '#003300' }}>·</span>}
                               </div>
                             );
                           })}
@@ -3679,23 +3609,23 @@ function WastelandTactics() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: 9, color: '#00cc00' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="#ffd700" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#ffd700" strokeWidth="2"/><text x="12" y="16" textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#ffd700">$</text></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Interest:</span> +1g per 10g saved (max 5)</span>
+                        <span><span style={{ color: 'var(--ui-primary)' }}>Interest:</span> +1 cap per 10 caps saved (max 5)</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#88ddff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 12 A8 8 0 0 1 18 7 L18 4 L22 8 L18 12 L18 9"/><path d="M20 12 A8 8 0 0 1 6 17 L6 20 L2 16 L6 12 L6 15"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Reroll:</span> 2g to refresh shop</span>
+                        <span><span style={{ color: 'var(--ui-primary)' }}>Reroll:</span> 2 caps to refresh shop</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#88ff88" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 18 L9 12 L13 16 L21 6"/><path d="M16 6 L21 6 L21 11"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Buy XP:</span> 4g for 4 XP</span>
+                        <span><span style={{ color: 'var(--ui-primary)' }}>Buy XP:</span> 4 caps for 4 XP</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="#ff6600" aria-hidden="true"><path d="M12 2 C8 8 6 10 6 14 A6 6 0 0 0 18 14 C18 11 16 9 14 6 C14 9 13 10 12 10 C13 7 13 5 12 2 Z"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Win streak:</span> +1/2/3g at 2/4/6+ wins</span>
+                        <span><span style={{ color: 'var(--ui-primary)' }}>Win streak:</span> +1/2/3 caps at 2/4/6+ wins</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="#ff4444" aria-hidden="true"><path d="M12 2 C7 2 4 5 4 10 C4 13 5 14 6 15 L6 18 L8 18 L8 20 L10 20 L10 18 L14 18 L14 20 L16 20 L16 18 L18 18 L18 15 C19 14 20 13 20 10 C20 5 17 2 12 2 Z M9 10 A1.5 1.5 0 1 1 9 10.001 Z M15 10 A1.5 1.5 0 1 1 15 10.001 Z"/></svg>
-                        <span><span style={{ color: 'var(--ui-primary)' }}>Loss streak:</span> +1/2/3g at 2/4/6+ losses</span>
+                        <span><span style={{ color: 'var(--ui-primary)' }}>Loss streak:</span> +1/2/3 caps at 2/4/6+ losses</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="#ffd700" aria-hidden="true"><path d="M12 2 L14 9 L21 9 L15 13 L17 20 L12 16 L7 20 L9 13 L3 9 L10 9 Z"/></svg>
@@ -3724,18 +3654,19 @@ function WastelandTactics() {
                       const traitUnits = UNIT_KEYS.filter(k => UNIT_DATABASE[k].traits.includes(traitKey));
                       const activeSyn = synergies.find(s => s.trait === traitKey);
                       const activeCount = activeSyn?.count || 0;
+                      const traitActive = Object.keys(trait.bonuses).some(threshold => activeCount >= Number(threshold));
                       return (
                         <div key={traitKey} style={{
-                          padding: 8, background: activeCount >= 2 ? 'rgba(0,40,0,0.5)' : 'rgba(0,15,0,0.4)',
-                          border: `1px solid ${activeCount >= 2 ? trait.color + '88' : 'var(--ui-border-dim)'}`,
+                          padding: 8, background: traitActive ? 'rgba(0,40,0,0.5)' : 'rgba(0,15,0,0.4)',
+                          border: `1px solid ${traitActive ? trait.color + '88' : 'var(--ui-border-dim)'}`,
                           borderLeft: `3px solid ${trait.color}`,
                           borderRadius: 3,
                         }}>
                           {/* Trait header */}
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                            <span style={{ fontSize: 18 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /></span>
-                            <span style={{ fontSize: 13, fontWeight: 'bold', color: trait.color, textShadow: activeCount >= 2 ? `0 0 8px ${trait.color}66` : 'none' }}>{trait.name}</span>
-                            {activeCount >= 2 && (
+                            <span style={{ fontSize: 18 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={34} /></span>
+                            <span style={{ fontSize: 13, fontWeight: 'bold', color: trait.color, textShadow: traitActive ? `0 0 8px ${trait.color}66` : 'none' }}>{trait.name}</span>
+                            {traitActive && (
                               <span style={{ marginLeft: 'auto', fontSize: 10, padding: '1px 6px', background: `${trait.color}33`, border: `1px solid ${trait.color}66`, borderRadius: 2, color: trait.color, fontWeight: 'bold' }}>
                                 {activeCount} ACTIVE
                               </span>
@@ -3798,7 +3729,7 @@ function WastelandTactics() {
                         </div>
                         {/* Preferred traits */}
                         <div style={{ fontSize: 9, color: 'var(--ui-secondary)', marginBottom: 6 }}>
-                          Favors: {ghost.preferredTraits.map((t, i) => { const tr = TRAITS[t]; return tr ? <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>{i > 0 && ' \u00B7 '}<GameIcon iconImg={tr.iconImg} icon={tr.icon} size={9} /> {t}</span> : t; })}
+                          Favors: {ghost.preferredTraits.map((t, i) => { const tr = TRAITS[t]; return tr ? <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>{i > 0 && ' \u00B7 '}<GameIcon iconImg={tr.iconImg} icon={tr.icon} size={16} /> {t}</span> : t; })}
                         </div>
                         {/* HP bar */}
                         <div style={{ width: '100%', height: 4, background: 'rgba(0,0,0,0.5)', borderRadius: 2, overflow: 'hidden', marginBottom: 6 }}>
@@ -4046,7 +3977,7 @@ function WastelandTactics() {
                                   const trait = TRAITS[t];
                                   return trait ? (
                                     <span key={t} style={{ fontSize: 10, padding: '2px 8px', borderRadius: 3, background: `${trait.color}22`, border: `1px solid ${trait.color}66`, color: trait.color }}>
-                                      <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={10} /> {t}
+                                      <GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {t}
                                     </span>
                                   ) : null;
                                 })}
@@ -4095,7 +4026,7 @@ function WastelandTactics() {
                               if (!trait || others.length === 0) return null;
                               return (
                                 <div key={t} style={{ marginBottom: 6 }}>
-                                  <div style={{ fontSize: 10, color: trait.color, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={10} /> {t} — shares trait with:</div>
+                                  <div style={{ fontSize: 10, color: trait.color, marginBottom: 3, display: 'flex', alignItems: 'center', gap: 3 }}><GameIcon iconImg={trait.iconImg} icon={trait.icon} size={18} /> {t} — shares trait with:</div>
                                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
                                     {others.map(o => (
                                       <span key={o.key}
@@ -4134,7 +4065,7 @@ function WastelandTactics() {
                       <div style={{ fontSize: 10, fontWeight: 'bold', color: '#00cc00', letterSpacing: 1, marginBottom: 6 }}>CURRENT STATUS</div>
                       <div style={{ display: 'flex', gap: 20, fontSize: 11 }}>
                         <span>Level: <span style={{ color: '#44ff44', fontWeight: 'bold' }}>{level}</span></span>
-                        <span>Gold: <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>{gold}</span></span>
+                        <span>Caps: <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>{gold}</span></span>
                         <span>XP: <span style={{ color: '#cc66ff', fontWeight: 'bold' }}>{xp}/{xpNeeded}</span></span>
                         <span>Round: <span style={{ color: '#44ff44', fontWeight: 'bold' }}>{round}</span></span>
                         <span>Streak: <span style={{ color: streak > 0 ? '#44ff44' : streak < 0 ? '#ff6644' : 'var(--ui-secondary)', fontWeight: 'bold' }}>{streak}</span></span>
@@ -4148,7 +4079,7 @@ function WastelandTactics() {
                         <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Target</div>
                         <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>XP Needed</div>
                         <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Natural (2/rnd)</div>
-                        <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Buying XP (4g)</div>
+                        <div style={{ fontWeight: 'bold', color: 'var(--ui-secondary)' }}>Buying XP (4 caps)</div>
                       </div>
                       {Array.from({ length: Math.max(0, 9 - level) }, (_, i) => {
                         const targetLvl = level + 1 + i;
@@ -4185,14 +4116,14 @@ function WastelandTactics() {
                               background: isActive ? 'rgba(0,60,0,0.4)' : 'rgba(0,0,0,0.3)',
                               border: `1px solid ${isActive ? '#ffcc0066' : 'var(--ui-border-dim)'}`,
                             }}>
-                              <div style={{ fontSize: 12, fontWeight: 'bold', color: isActive ? '#ffcc00' : '#666' }}>{threshold}g</div>
-                              <div style={{ fontSize: 10, color: isActive ? '#44ff44' : '#555' }}>+{intGold}g</div>
+                              <div style={{ fontSize: 12, fontWeight: 'bold', color: isActive ? '#ffcc00' : '#666' }}>{threshold} caps</div>
+                              <div style={{ fontSize: 10, color: isActive ? '#44ff44' : '#555' }}>+{intGold} caps</div>
                             </div>
                           );
                         })}
                       </div>
                       <div style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.6, marginTop: 6 }}>
-                        Current gold: {gold}g = +{interest}g interest (max +5g at 50g)
+                        Current caps: {gold} = +{interest} caps interest (max +5 caps at 50 caps)
                       </div>
                     </div>
 
@@ -4202,22 +4133,22 @@ function WastelandTactics() {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span style={{ color: 'var(--ui-secondary)' }}>Base Income:</span>
-                          <span style={{ color: '#44ff44', fontWeight: 'bold' }}>+{baseIncome}g</span>
+                          <span style={{ color: '#44ff44', fontWeight: 'bold' }}>+{baseIncome} caps</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span style={{ color: 'var(--ui-secondary)' }}>Interest ({gold}g):</span>
-                          <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>+{interest}g</span>
+                          <span style={{ color: 'var(--ui-secondary)' }}>Interest ({gold} caps):</span>
+                          <span style={{ color: '#ffcc00', fontWeight: 'bold' }}>+{interest} caps</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span style={{ color: 'var(--ui-secondary)' }}>Streak Bonus ({streak >= 0 ? '+' : ''}{streak}):</span>
-                          <span style={{ color: absStreak > 0 ? '#44ff44' : '#666', fontWeight: 'bold' }}>+{streakBonus}g</span>
+                          <span style={{ color: absStreak > 0 ? '#44ff44' : '#666', fontWeight: 'bold' }}>+{streakBonus} caps</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--ui-border-dim)', paddingTop: 4, marginTop: 2 }}>
                           <span style={{ color: 'var(--ui-primary)', fontWeight: 'bold' }}>Projected Total:</span>
-                          <span style={{ color: '#44ff44', fontWeight: 'bold', fontSize: 13 }}>+{baseIncome + interest + streakBonus}g</span>
+                          <span style={{ color: '#44ff44', fontWeight: 'bold', fontSize: 13 }}>+{baseIncome + interest + streakBonus} caps</span>
                         </div>
                         <div style={{ fontSize: 9, color: 'var(--ui-secondary)', opacity: 0.5, marginTop: 4 }}>
-                          * Win bonus (+1g) not included. Augment bonuses calculated separately.
+                          * Win bonus (+1 cap) not included. Augment bonuses calculated separately.
                         </div>
                       </div>
                     </div>
@@ -4295,7 +4226,7 @@ function WastelandTactics() {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 22,
           }
-        }, createGameIcon(comp.iconImg, comp.icon, 22));
+        }, createGameIcon(comp.iconImg, comp.icon, 32));
       })()}
 
       {/* Floating damage numbers */}
@@ -4417,7 +4348,7 @@ function WastelandTactics() {
       {/* Continue Prompt */}
       {showContinuePrompt && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 3100 }}>
-          <div style={{ background: 'linear-gradient(180deg, #001a00 0%, #0a0a00 100%)', border: '3px solid var(--ui-border)', borderRadius: 8, padding: 30, textAlign: 'center', boxShadow: '0 0 50px var(--ui-glow)' }}>
+          <div className="wt-continue-panel" role="dialog" aria-modal="true" aria-label="Saved campaign" style={{ background: 'linear-gradient(180deg, #001a00 0%, #0a0a00 100%)', border: '3px solid var(--ui-border)', borderRadius: 8, padding: 30, textAlign: 'center', boxShadow: '0 0 50px var(--ui-glow)' }}>
             <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }} aria-hidden="true">
               <svg viewBox="0 0 24 24" width="32" height="32" fill="var(--ui-primary, #33ff33)">
                 <circle cx="12" cy="12" r="2.4"/>
@@ -4435,69 +4366,6 @@ function WastelandTactics() {
           </div>
         </div>
       )}
-
-      {/* Tutorial Overlay */}
-      {showTutorial && (() => {
-        // Inline SVG glyphs for each tutorial step. The previous emoji icons
-        // (rad/cart/clipboard/star/sparkles/bolt) were replaced with simple
-        // monochrome silhouettes that inherit the panel's primary color.
-        const svgRad = (
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="var(--ui-primary)" aria-hidden="true">
-            <circle cx="12" cy="12" r="2.4"/>
-            <path d="M12 2 A10 10 0 0 1 20.66 7 L13.5 11.13 A2 2 0 0 0 12 10 Z"/>
-            <path d="M20.66 17 A10 10 0 0 1 3.34 17 L10.5 12.87 A2 2 0 0 0 13.5 12.87 Z"/>
-            <path d="M3.34 7 A10 10 0 0 1 12 2 L12 10 A2 2 0 0 0 10.5 11.13 Z"/>
-          </svg>
-        );
-        const svgCart = (
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--ui-primary)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 4 L6 4 L8 16 L20 16 L22 8 L7 8"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/>
-          </svg>
-        );
-        const svgClipboard = (
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--ui-primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-            <rect x="6" y="4" width="12" height="18" rx="1.5"/><rect x="9" y="2" width="6" height="3" rx="0.6" fill="var(--ui-primary)"/>
-            <line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="9" y1="18" x2="13" y2="18"/>
-          </svg>
-        );
-        const svgStar = (
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="var(--ui-primary)" aria-hidden="true">
-            <path d="M12 2 L14.5 8.5 L21 9 L16 13.5 L17.5 20 L12 16.5 L6.5 20 L8 13.5 L3 9 L9.5 8.5 Z"/>
-          </svg>
-        );
-        const svgSparkle = (
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="var(--ui-primary)" aria-hidden="true">
-            <path d="M12 2 L13 9 L20 10 L13 11 L12 18 L11 11 L4 10 L11 9 Z"/>
-            <path d="M19 14 L19.6 17 L22 17.5 L19.6 18 L19 21 L18.4 18 L16 17.5 L18.4 17 Z"/>
-          </svg>
-        );
-        const svgBolt = (
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="var(--ui-primary)" aria-hidden="true">
-            <path d="M13 2 L5 14 L11 14 L9 22 L19 9 L13 9 Z"/>
-          </svg>
-        );
-        const steps = [
-          { title: 'Welcome to Wasteland Tactics!', text: 'A Fallout-themed auto-battler. Build a team, fight enemies, survive as long as you can!', svg: svgRad },
-          { title: 'Buy Units', text: 'Spend Caps in the shop to recruit Wasteland companions. Reroll the shop for 2 caps.', svg: svgCart },
-          { title: 'Place Your Team', text: 'Drag units from your bench onto the battlefield. Your level determines how many units can fight.', svg: svgClipboard },
-          { title: 'Synergies Matter', text: 'Match unit traits (Minutemen, Wasteland, Scout, etc.) for powerful team bonuses!', svg: svgStar },
-          { title: 'Upgrade Stars', text: 'Buy 3 copies of the same unit to upgrade to 2-star, then 3 copies of 2-star for 3-star!', svg: svgSparkle },
-          { title: 'Items & Augments', text: 'Win PvE rounds for item components. Combine 2 components on a unit for powerful completed items. Choose augments at key rounds!', svg: svgBolt },
-        ];
-        const step = steps[tutorialStep];
-        return React.createElement('div', { style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 3000 } },
-          React.createElement('div', { style: { background: 'linear-gradient(180deg, #001a00 0%, #0a0a00 100%)', border: '3px solid var(--ui-border)', borderRadius: 8, padding: 30, textAlign: 'center', maxWidth: 400, boxShadow: '0 0 50px var(--ui-glow)' } },
-            React.createElement('div', { style: { marginBottom: 12, display: 'flex', justifyContent: 'center' } }, step.svg),
-            React.createElement('div', { style: { fontSize: 20, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 8 } }, step.title),
-            React.createElement('div', { style: { fontSize: 14, color: '#aaffaa', marginBottom: 20, lineHeight: 1.5 } }, step.text),
-            React.createElement('div', { style: { fontSize: 10, color: '#666', marginBottom: 12 } }, `${tutorialStep + 1} / ${steps.length}`),
-            React.createElement('div', { style: { display: 'flex', gap: 12, justifyContent: 'center' } },
-              React.createElement('button', { onClick: () => { setShowTutorial(false); localStorage.setItem('wt_tutorial_seen', '1'); }, style: { padding: '8px 16px', fontSize: 12, background: 'rgba(100,0,0,0.4)', border: '1px solid #ff6666', borderRadius: 4, color: '#ff6666', cursor: 'pointer', fontFamily: 'inherit' } }, 'Skip'),
-              React.createElement('button', { onClick: () => { if (tutorialStep < steps.length - 1) setTutorialStep(s => s + 1); else { setShowTutorial(false); localStorage.setItem('wt_tutorial_seen', '1'); } }, style: { padding: '8px 24px', fontSize: 12, background: 'rgba(0,100,0,0.6)', border: '2px solid var(--ui-border)', borderRadius: 4, color: 'var(--ui-primary)', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold' } }, tutorialStep < steps.length - 1 ? 'Next →' : "Let's Go!")
-            )
-          )
-        );
-      })()}
 
       {/* Augment Choice Overlay — extracted to AugmentPicker.jsx */}
       <AugmentPicker
@@ -4616,10 +4484,16 @@ function WastelandTactics() {
 
       {/* Game Over */}
       {phase === 'gameover' && (
-        <GameOverScreen round={round} level={level} augments={augments} itemInventory={itemInventory} onRestart={restart} />
+        <GameOverScreen round={round} level={level} augments={augments} itemInventory={itemInventory} onRestart={() => restart()} />
       )}
 
       </>)}
+      {/* Available during a run and through an explicit main-menu replay. */}
+      {showTutorial && (phase !== 'menu' || menuTutorialOpen) && <TutorialGuide step={tutorialStep} onStepChange={setTutorialStep} onClose={() => {
+        setShowTutorial(false);
+        setMenuTutorialOpen(false);
+        localStorage.setItem('wt_tutorial_seen', '1');
+      }} />}
       {import.meta.env.DEV && <Suspense fallback={null}><DevTools externalActivate={devToolsActivate} onActivateConsumed={() => setDevToolsActivate(false)} /></Suspense>}
     </div>
   );

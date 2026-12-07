@@ -1,0 +1,23 @@
+{
+  "version": 14,
+  "tool": "built-in image_gen.imagegen",
+  "asset": "t_60_power_helmet",
+  "original": "C:/Users/Psyche/.codex/generated_images/01a1f756-cea8-7c83-a0da-4c1d754ddc3c/exec-b8c89e04-249f-49cb-a08d-3eabe120cd19.png",
+  "source": "public/images/items/v14/t_60_power_helmet.png",
+  "prompt": "Use case: stylized-concept. Asset type: one illustrated inventory item icon for Wasteland Tactics. Input Image1 is a game-inventory screenshot used ONLY as a visual shape reference for the single unoccupied T-60 helmet floating near its upper middle. Input Image2 is the approved illustration style and petrol backdrop ONLY; do not draw its syringe. Draw the recognizable T-60 helmet from Image1 as one large centered object, complete and uncropped, in square full-color Fallout Shelter cartoon inventory art. Preserve its angular reinforced brow, dark horizontal visor, round front respirator, side filter housing and two short ribbed breathing hoses, with a muted steel-gray body and warm ivory highlights. It is an empty piece of fictional protective costume equipment, no person or face inside. Match the thick confident charcoal outlines and broad flat hand-painted shadow shapes of Image2; generous simple shapes readable at24px, object fills85% of square. Opaque deep petrol-blue #173947 full-bleed backdrop. No interface, text, item stats, numbers, labels, icons, border, hexagon, character, extra objects, scenery, photorealism, 3D rendering, glossy plastic, tiny rivets or clutter. Keep the actual game equipment design rather than a generic space helmet.",
+  "referenceImages": [
+    {
+      "role": "Game-equipment shape reference",
+      "url": "https://cdn.mos.cms.futurecdn.net/sTJEcRqx7gbjBK8jhyKXD9.jpg",
+      "sourcePage": "https://www.windowscentral.com/how-find-power-armor-fallout-76",
+      "localPath": "C:/Users/Psyche/AppData/Local/Temp/wt-t60-game-reference.jpg",
+      "note": "Game-inventory screenshot used for reference only; not shipped as game asset."
+    },
+    {
+      "role": "Approved generated art style",
+      "path": "public/images/items/v14/stimpak.png"
+    }
+  ],
+  "inspection": "Recognizable angular brow, visor, round front filter and ribbed breathing hoses; steel and bronze paint, thick ink and petrol backdrop; opaque original PNG unchanged.",
+  "note": "Earlier text-only output rejections are recorded in item-generation-c-v14.json. This successful reference-guided illustration preserves the same benign game-equipment request."
+}

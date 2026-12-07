@@ -1,0 +1,730 @@
+{
+  "generator": "scripts/build-illustrated-roster.py",
+  "alphaThreshold": 192,
+  "count": 39,
+  "sourceImagesUnmodified": true,
+  "units": [
+    {
+      "unit": "cade",
+      "atlas": "public/models/illustrated/roster-a1-v7.png",
+      "cell": [
+        0,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        94,
+        35,
+        321,
+        715
+      ],
+      "parts": 6,
+      "opaquePixels": 124450,
+      "contourPoints": 570
+    },
+    {
+      "unit": "curie",
+      "atlas": "public/models/illustrated/roster-a1-v7.png",
+      "cell": [
+        512,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        620,
+        34,
+        269,
+        716
+      ],
+      "parts": 6,
+      "opaquePixels": 98467,
+      "contourPoints": 608
+    },
+    {
+      "unit": "glory",
+      "atlas": "public/models/illustrated/roster-a1-v7.png",
+      "cell": [
+        0,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        113,
+        788,
+        324,
+        730
+      ],
+      "parts": 6,
+      "opaquePixels": 121635,
+      "contourPoints": 803
+    },
+    {
+      "unit": "irma",
+      "atlas": "public/models/illustrated/roster-a1-v7.png",
+      "cell": [
+        512,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        598,
+        787,
+        326,
+        731
+      ],
+      "parts": 6,
+      "opaquePixels": 114798,
+      "contourPoints": 678
+    },
+    {
+      "unit": "maccready",
+      "atlas": "public/models/illustrated/roster-a2-v7.png",
+      "cell": [
+        0,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        129,
+        28,
+        297,
+        717
+      ],
+      "parts": 6,
+      "opaquePixels": 123764,
+      "contourPoints": 842
+    },
+    {
+      "unit": "magnolia",
+      "atlas": "public/models/illustrated/roster-a2-v7.png",
+      "cell": [
+        512,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        599,
+        47,
+        288,
+        697
+      ],
+      "parts": 6,
+      "opaquePixels": 91560,
+      "contourPoints": 552
+    },
+    {
+      "unit": "moira",
+      "atlas": "public/models/illustrated/roster-a2-v7.png",
+      "cell": [
+        0,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        121,
+        795,
+        320,
+        720
+      ],
+      "parts": 6,
+      "opaquePixels": 106191,
+      "contourPoints": 642
+    },
+    {
+      "unit": "preston",
+      "atlas": "public/models/illustrated/roster-a2-v7.png",
+      "cell": [
+        512,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        603,
+        791,
+        289,
+        724
+      ],
+      "parts": 6,
+      "opaquePixels": 125517,
+      "contourPoints": 706
+    },
+    {
+      "unit": "ronnie",
+      "atlas": "public/models/illustrated/roster-a3-v7.png",
+      "cell": [
+        0,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        118,
+        38,
+        279,
+        710
+      ],
+      "parts": 5,
+      "opaquePixels": 108770,
+      "contourPoints": 619
+    },
+    {
+      "unit": "sturges",
+      "atlas": "public/models/illustrated/roster-a3-v7.png",
+      "cell": [
+        512,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        608,
+        34,
+        338,
+        714
+      ],
+      "parts": 6,
+      "opaquePixels": 122041,
+      "contourPoints": 768
+    },
+    {
+      "unit": "tom",
+      "atlas": "public/models/illustrated/roster-a3-v7.png",
+      "cell": [
+        0,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        139,
+        792,
+        310,
+        721
+      ],
+      "parts": 6,
+      "opaquePixels": 122048,
+      "contourPoints": 742
+    },
+    {
+      "unit": "cait",
+      "atlas": "public/models/illustrated/roster-a3-v7.png",
+      "cell": [
+        512,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        577,
+        798,
+        357,
+        715
+      ],
+      "parts": 5,
+      "opaquePixels": 111003,
+      "contourPoints": 709
+    },
+    {
+      "unit": "deacon",
+      "atlas": "public/models/illustrated/roster-b1-v7.png",
+      "cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "bounds": [
+        204,
+        16,
+        241,
+        598
+      ],
+      "parts": 6,
+      "opaquePixels": 73459,
+      "contourPoints": 465
+    },
+    {
+      "unit": "nick",
+      "atlas": "public/models/illustrated/roster-b1-v7.png",
+      "cell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "bounds": [
+        799,
+        13,
+        250,
+        601
+      ],
+      "parts": 6,
+      "opaquePixels": 84875,
+      "contourPoints": 529
+    },
+    {
+      "unit": "fahrenheit",
+      "atlas": "public/models/illustrated/roster-b1-v7.png",
+      "cell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "bounds": [
+        192,
+        652,
+        298,
+        591
+      ],
+      "parts": 6,
+      "opaquePixels": 86455,
+      "contourPoints": 558
+    },
+    {
+      "unit": "hancock",
+      "atlas": "public/models/illustrated/roster-b1-v7.png",
+      "cell": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "bounds": [
+        792,
+        644,
+        262,
+        599
+      ],
+      "parts": 6,
+      "opaquePixels": 91463,
+      "contourPoints": 517
+    },
+    {
+      "unit": "ingram",
+      "atlas": "public/models/illustrated/roster-b2-v7.png",
+      "cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "bounds": [
+        168,
+        15,
+        294,
+        591
+      ],
+      "parts": 6,
+      "opaquePixels": 103806,
+      "contourPoints": 652
+    },
+    {
+      "unit": "mother-isolde",
+      "atlas": "public/models/illustrated/roster-b2-v7.png",
+      "cell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "bounds": [
+        812,
+        20,
+        254,
+        580
+      ],
+      "parts": 6,
+      "opaquePixels": 72241,
+      "contourPoints": 502
+    },
+    {
+      "unit": "pickman",
+      "atlas": "public/models/illustrated/roster-b2-v7.png",
+      "cell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "bounds": [
+        195,
+        644,
+        254,
+        600
+      ],
+      "parts": 6,
+      "opaquePixels": 82186,
+      "contourPoints": 482
+    },
+    {
+      "unit": "strong",
+      "atlas": "public/models/illustrated/roster-b2-v7.png",
+      "cell": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "bounds": [
+        687,
+        646,
+        443,
+        596
+      ],
+      "parts": 6,
+      "opaquePixels": 164101,
+      "contourPoints": 608
+    },
+    {
+      "unit": "danse",
+      "atlas": "public/models/illustrated/roster-b3-v7.png",
+      "cell": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "bounds": [
+        190,
+        16,
+        312,
+        594
+      ],
+      "parts": 6,
+      "opaquePixels": 88177,
+      "contourPoints": 543
+    },
+    {
+      "unit": "desdemona",
+      "atlas": "public/models/illustrated/roster-b3-v7.png",
+      "cell": [
+        627,
+        0,
+        627,
+        627
+      ],
+      "bounds": [
+        803,
+        25,
+        338,
+        585
+      ],
+      "parts": 6,
+      "opaquePixels": 82216,
+      "contourPoints": 532
+    },
+    {
+      "unit": "jack-cabot",
+      "atlas": "public/models/illustrated/roster-b3-v7.png",
+      "cell": [
+        0,
+        627,
+        627,
+        627
+      ],
+      "bounds": [
+        206,
+        643,
+        286,
+        597
+      ],
+      "parts": 6,
+      "opaquePixels": 88286,
+      "contourPoints": 510
+    },
+    {
+      "unit": "kellogg",
+      "atlas": "public/models/illustrated/roster-b3-v7.png",
+      "cell": [
+        627,
+        627,
+        627,
+        627
+      ],
+      "bounds": [
+        783,
+        651,
+        317,
+        589
+      ],
+      "parts": 6,
+      "opaquePixels": 90460,
+      "contourPoints": 584
+    },
+    {
+      "unit": "madison-li",
+      "atlas": "public/models/illustrated/roster-c1-v7.png",
+      "cell": [
+        0,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        119,
+        46,
+        320,
+        695
+      ],
+      "parts": 6,
+      "opaquePixels": 109910,
+      "contourPoints": 645
+    },
+    {
+      "unit": "sarah-lyon",
+      "atlas": "public/models/illustrated/roster-c1-v7.png",
+      "cell": [
+        512,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        557,
+        47,
+        395,
+        694
+      ],
+      "parts": 6,
+      "opaquePixels": 151428,
+      "contourPoints": 799
+    },
+    {
+      "unit": "zeek",
+      "atlas": "public/models/illustrated/roster-c1-v7.png",
+      "cell": [
+        0,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        62,
+        784,
+        399,
+        721
+      ],
+      "parts": 6,
+      "opaquePixels": 158467,
+      "contourPoints": 621
+    },
+    {
+      "unit": "cross",
+      "atlas": "public/models/illustrated/roster-c1-v7.png",
+      "cell": [
+        512,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        544,
+        800,
+        427,
+        706
+      ],
+      "parts": 6,
+      "opaquePixels": 170810,
+      "contourPoints": 819
+    },
+    {
+      "unit": "dima",
+      "atlas": "public/models/illustrated/roster-c2-v7.png",
+      "cell": [
+        0,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        120,
+        20,
+        292,
+        727
+      ],
+      "parts": 6,
+      "opaquePixels": 113168,
+      "contourPoints": 768
+    },
+    {
+      "unit": "maxson",
+      "atlas": "public/models/illustrated/roster-c2-v7.png",
+      "cell": [
+        512,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        598,
+        18,
+        320,
+        731
+      ],
+      "parts": 6,
+      "opaquePixels": 128217,
+      "contourPoints": 610
+    },
+    {
+      "unit": "shaun",
+      "atlas": "public/models/illustrated/roster-c2-v7.png",
+      "cell": [
+        0,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        115,
+        791,
+        311,
+        726
+      ],
+      "parts": 6,
+      "opaquePixels": 121335,
+      "contourPoints": 587
+    },
+    {
+      "unit": "silver-shroud",
+      "atlas": "public/models/illustrated/roster-c2-v7.png",
+      "cell": [
+        512,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        601,
+        789,
+        322,
+        728
+      ],
+      "parts": 6,
+      "opaquePixels": 131950,
+      "contourPoints": 588
+    },
+    {
+      "unit": "sole-survivor",
+      "atlas": "public/models/illustrated/roster-c3-v7.png",
+      "cell": [
+        0,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        104,
+        38,
+        336,
+        707
+      ],
+      "parts": 6,
+      "opaquePixels": 117082,
+      "contourPoints": 653
+    },
+    {
+      "unit": "virgil",
+      "atlas": "public/models/illustrated/roster-c3-v7.png",
+      "cell": [
+        512,
+        0,
+        512,
+        768
+      ],
+      "bounds": [
+        512,
+        28,
+        460,
+        728
+      ],
+      "parts": 6,
+      "opaquePixels": 208183,
+      "contourPoints": 841
+    },
+    {
+      "unit": "x6-88",
+      "atlas": "public/models/illustrated/roster-c3-v7.png",
+      "cell": [
+        0,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        118,
+        788,
+        304,
+        729
+      ],
+      "parts": 6,
+      "opaquePixels": 117269,
+      "contourPoints": 654
+    },
+    {
+      "unit": "dogmeat",
+      "atlas": "public/models/illustrated/roster-c3-v7.png",
+      "cell": [
+        512,
+        768,
+        512,
+        768
+      ],
+      "bounds": [
+        542,
+        972,
+        404,
+        535
+      ],
+      "parts": 5,
+      "opaquePixels": 115457,
+      "contourPoints": 486
+    },
+    {
+      "unit": "deathclaw",
+      "atlas": "public/models/illustrated/roster-c4-v7.png",
+      "cell": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "bounds": [
+        17,
+        13,
+        814,
+        843
+      ],
+      "parts": 6,
+      "opaquePixels": 344073,
+      "contourPoints": 1072
+    },
+    {
+      "unit": "robot-dog",
+      "atlas": "public/models/illustrated/roster-c4-v7.png",
+      "cell": [
+        887,
+        0,
+        887,
+        887
+      ],
+      "bounds": [
+        946,
+        100,
+        744,
+        734
+      ],
+      "parts": 5,
+      "opaquePixels": 241679,
+      "contourPoints": 766
+    }
+  ]
+}

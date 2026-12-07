@@ -1,0 +1,94 @@
+{
+  "tool": "Built-in ImageGen; Pillow format/size optimization only",
+  "sourcePixelsEdited": false,
+  "promptSets": [
+    "docs/art/imagegen-tutorial-a-v8.json",
+    "docs/art/imagegen-tutorial-b-v8.json"
+  ],
+  "assets": [
+    {
+      "source": "public/images/tutorial/01-welcome-v8.png",
+      "runtime": "public/images/tutorial/01-welcome-v8.webp",
+      "sourceSha256": "df52b3e12c139636c6acf98f37bea29a2f80f163755f5c589e2fe774757ca447",
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "runtimeSize": [
+        1200,
+        900
+      ],
+      "runtimeBytes": 209172
+    },
+    {
+      "source": "public/images/tutorial/02-recruit-v8.png",
+      "runtime": "public/images/tutorial/02-recruit-v8.webp",
+      "sourceSha256": "2177203396c0c24908a038980515123e12fccd686c21e429d3702867627d07fd",
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "runtimeSize": [
+        1200,
+        900
+      ],
+      "runtimeBytes": 185462
+    },
+    {
+      "source": "public/images/tutorial/03-deploy-v8.png",
+      "runtime": "public/images/tutorial/03-deploy-v8.webp",
+      "sourceSha256": "e48600d2501a201b40e0f0ecff10c6e74bec8349eb248c1663c20cd17d91ca4a",
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "runtimeSize": [
+        1200,
+        900
+      ],
+      "runtimeBytes": 176264
+    },
+    {
+      "source": "public/images/tutorial/04-synergies-v8.png",
+      "runtime": "public/images/tutorial/04-synergies-v8.webp",
+      "sourceSha256": "6fedd7d290e44cb4e272c7dc58c2420aceabeae283e9ca3612af1f12cfa1a680",
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "runtimeSize": [
+        1200,
+        900
+      ],
+      "runtimeBytes": 169078
+    },
+    {
+      "source": "public/images/tutorial/05-upgrade-v8.png",
+      "runtime": "public/images/tutorial/05-upgrade-v8.webp",
+      "sourceSha256": "ac2fc6deb962399ac65be04b3513c8187467d5bd29060eacb12a2e7bcc54fa75",
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "runtimeSize": [
+        1200,
+        900
+      ],
+      "runtimeBytes": 125930
+    },
+    {
+      "source": "public/images/tutorial/06-equipment-v8.png",
+      "runtime": "public/images/tutorial/06-equipment-v8.webp",
+      "sourceSha256": "adbe64bdc95eb3fd1afba03ce39a04d9f8ad82b26c9c25fc120a61c3f506ec9e",
+      "sourceSize": [
+        1448,
+        1086
+      ],
+      "runtimeSize": [
+        1200,
+        900
+      ],
+      "runtimeBytes": 130740
+    }
+  ]
+}

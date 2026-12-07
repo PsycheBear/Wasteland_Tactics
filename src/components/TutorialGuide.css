@@ -1,0 +1,72 @@
+.wt-guide-overlay { position: fixed; inset: 0; z-index: 4000; display: grid; place-items: center; padding: 24px; background: #101c20de; backdrop-filter: blur(5px); }
+.wt-tutorial-guide { --guide-ink: #274c59; --guide-blue: #285b70; --guide-gold: #e6b846; display: flex; flex-direction: column; width: min(100%, 1000px); max-height: calc(100dvh - 48px); overflow: hidden; color: var(--guide-ink); background: #f6edcf; border: 2px solid #233f4b; border-radius: 15px; box-shadow: 0 3px 0 #c4a963, 0 14px 0 #101b2240, 0 24px 90px #0007; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; text-align: left; text-shadow: none; isolation: isolate; }
+.wt-tutorial-guide *, .wt-tutorial-guide *::before, .wt-tutorial-guide *::after { box-sizing: border-box; }
+:where(.wt-tutorial-guide) button { font: inherit; cursor: pointer; text-shadow: none; transition: background-color .15s, border-color .15s; }
+.wt-tutorial-guide button:focus-visible { outline: 3px solid #bd7824; outline-offset: 3px; }
+.wt-guide-masthead { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 18px; min-height: 76px; padding: 14px 25px; color: #fff0c7; background: var(--guide-blue); border-bottom: 3px solid #e8bd54; box-shadow: inset 0 2px 0 #ffffff20; }
+.wt-guide-brand { display: flex; align-items: center; gap: 12px; }
+.wt-guide-vault-number { display: grid; place-items: center; width: 43px; height: 43px; border: 2px solid #e8bd54; border-radius: 50%; color: #f1ca64; font-size: 25px; font-weight: 900; letter-spacing: -2px; padding-right: 2px; }
+.wt-guide-brand strong { display: block; font-size: 18px; letter-spacing: 1.4px; line-height: 1.1; }
+.wt-guide-brand div > span { display: block; margin-top: 5px; color: #cadbcf; font-size: 9px; font-weight: 700; letter-spacing: 2.2px; }
+.wt-tutorial-guide .wt-guide-skip { display: inline-flex; align-items: center; gap: 14px; min-height: 38px; padding: 7px 0 7px 12px; border: 0; background: transparent; color: #f2e5bf; font-size: 13px; font-weight: 700; }
+.wt-guide-skip > span { font-size: 27px; line-height: 1; font-weight: 400; }
+.wt-guide-skip:hover { color: #fff9e6; }
+.wt-guide-chapters { flex: 0 0 auto; padding: 0 24px; background: #eee3bd; border-bottom: 1px solid #c3c4a3; }
+.wt-guide-chapters ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.wt-guide-chapters li { flex: 1; min-width: 0; }
+.wt-guide-chapters button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 55px; padding: 8px 5px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #53695e; font-size: 12px; }
+.wt-guide-chapters button > span { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #aab59b; border-radius: 50%; font-size: 10px; font-weight: 800; }
+.wt-guide-chapters button b { font-weight: 700; }
+.wt-guide-chapters button:hover { background: #e4dab3; color: #285b70; }
+.wt-guide-chapters button.is-current { border-bottom-color: #bc8629; color: #285b70; }
+.wt-guide-chapters button.is-current > span { color: #fff4d1; background: #285b70; border-color: #285b70; }
+.wt-guide-chapters button.is-complete { color: #3f635d; }
+.wt-guide-body { display: grid; grid-template-columns: 55% 45%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.wt-guide-artwork { position: relative; min-height: 410px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #e9ddbb; border-right: 1px solid #c2bea0; }
+.wt-guide-artwork > img { display: block; width: 100%; height: 100%; min-height: 410px; object-fit: contain; }
+.wt-guide-art-caption { position: absolute; left: 20px; bottom: 15px; padding: 5px 7px; border: 1px solid #496e6540; color: #365e62; background: #f8edcce8; font-size: 8px; font-weight: 700; letter-spacing: 1.7px; }
+.wt-guide-lesson { display: flex; flex-direction: column; justify-content: center; padding: 30px 31px 27px; background: #f8efd4; }
+.wt-guide-category { margin: 0 0 12px; color: #81612f; font-size: 10px; font-weight: 800; letter-spacing: 1.7px; line-height: 1.5; }
+.wt-guide-lesson h2 { margin: 0 0 16px; color: #294e5c; font-size: clamp(29px, 3.3vw, 39px); font-weight: 900; line-height: 1.06; letter-spacing: -1.5px; outline: none; }
+.wt-guide-description { margin: 0; color: #49635e; font-size: 15px; line-height: 1.6; }
+.wt-guide-rule { display: flex; flex-direction: column; gap: 6px; margin-top: 23px; padding: 14px 0 14px 15px; border-left: 3px solid #ce9b38; background: linear-gradient(90deg, #eadba770, transparent); }
+.wt-guide-rule > span { color: #687563; font-size: 11px; line-height: 1.4; }
+.wt-guide-rule > strong { color: #315c67; font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -.4px; }
+.wt-guide-tip { margin: 18px 0 0; color: #5f6f5e; font-size: 11px; line-height: 1.5; }
+.wt-guide-footer { display: grid; flex: 0 0 auto; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 15px; min-height: 77px; padding: 15px 25px; border-top: 1px solid #c6c5a4; background: #efe5c0; }
+.wt-guide-back { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 0; color: #476860; background: transparent; border: 0; font-size: 13px; font-weight: 700; }
+.wt-guide-back:disabled { opacity: .35; cursor: default; }
+.wt-guide-page { color: #315c67; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.wt-guide-page > span { padding: 0 5px; color: #a3a98d; }
+.wt-guide-next { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 20px; min-width: 153px; min-height: 42px; padding: 10px 17px; border: 1px solid #a7782b; border-radius: 6px; color: #294b56; background: #e9bd50; box-shadow: inset 0 1px 0 #fff0ad, 0 3px 0 #9b782e; font-size: 13px; font-weight: 800; }
+.wt-guide-next:hover { background: #f1cb6d; }
+.wt-guide-next:active { box-shadow: inset 0 1px 0 #fff0ad, 0 1px 0 #9b782e; }
+.wt-guide-art-unavailable { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; gap: 10px; padding: 28px; color: #315c67; text-align: center; }
+.wt-guide-art-unavailable strong { font-size: 20px; }
+.wt-guide-art-unavailable p { font-size: 13px; }
+.wt-guide-art-unavailable button { min-height: 40px; padding: 8px 14px; color: #f8efd4; background: #315c67; border: 1px solid #254e60; border-radius: 5px; }
+@media (max-width: 760px) {
+  .wt-guide-overlay { padding: 12px; }
+  .wt-tutorial-guide { max-height: calc(100dvh - 24px); border-radius: 12px; }
+  .wt-guide-masthead { min-height: 67px; padding: 11px 18px; }
+  .wt-guide-brand strong { font-size: 16px; }
+  .wt-guide-brand div > span { font-size: 8px; letter-spacing: 1.4px; }
+  .wt-guide-vault-number { width: 37px; height: 37px; font-size: 22px; }
+  .wt-guide-chapters { padding: 0 10px; }
+  .wt-guide-chapters button { flex-direction: column; gap: 4px; min-height: 58px; font-size: 9px; }
+  .wt-guide-chapters button > span { width: 21px; height: 21px; font-size: 9px; }
+  .wt-guide-body { grid-template-columns: 1fr; }
+  .wt-guide-artwork { min-height: 0; height: clamp(190px, 32vh, 270px); border-right: 0; border-bottom: 1px solid #c2bea0; }
+  .wt-guide-artwork > img { min-height: 0; height: 100%; object-fit: contain; }
+  .wt-guide-art-caption { left: 12px; bottom: 10px; font-size: 7px; }
+  .wt-guide-lesson { padding: 24px; }
+  .wt-guide-category { margin-bottom: 9px; font-size: 9px; }
+  .wt-guide-lesson h2 { margin-bottom: 12px; font-size: 31px; }
+  .wt-guide-description { font-size: 14px; line-height: 1.5; }
+  .wt-guide-rule { margin-top: 18px; padding-block: 10px; }
+  .wt-guide-rule > strong { font-size: 18px; }
+  .wt-guide-tip { margin-top: 12px; }
+  .wt-guide-footer { min-height: 72px; padding: 13px 18px; gap: 10px; }
+  .wt-guide-next { min-width: 137px; gap: 13px; padding-inline: 13px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .wt-tutorial-guide button { transition: none; } .wt-guide-overlay { backdrop-filter: none; } }

@@ -1,0 +1,90 @@
+{
+  "version": 8,
+  "tool": "built-in image_gen.imagegen",
+  "intent": "Original production tutorial illustrations for steps4–6",
+  "style": "Approved Piper adult ink-and-flat-paint illustration, Fallout Shelter Vault setting",
+  "jobs": [
+    {
+      "key": "04-synergies",
+      "output": "public/images/tutorial/04-synergies-v8.png",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/glory/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/deacon/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/tom/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/environments/vault-training-wall-v4.png"
+      ],
+      "prompt": "Use case: illustration-story.\nAsset type: finished in-game tutorial illustration, not a screenshot, mockup or concept collage.\nCreate a single polished LANDSCAPE 4:3 illustration for an original Fallout-universe auto-battler's Vault training handbook. Match the FIRST attached image's approved Fallout Shelter illustration style: adult cartoon people about four heads tall, elongated oval faces with tiny flat black ink eyes and brows, angular drawn noses, expressive simple mouths, confident clean dark exterior ink and finer interior lines. Use broad opaque muted flat paint and one simple cel-painted shadow. Warm ivory cream, enamel blue, mustard yellow, sage and restrained clothing colors. A disciplined, professional game illustration with specific storytelling, carefully designed silhouettes, naturally posed readable hands, clean anatomy and readable props. No 3D rendering, vinyl or Funko toys, photoreal skin, excessive gradients, grain, grunge, random scratches, fuzzy painterly detail, generic floating icons or visual clutter.\nComposition: one clear focal action, central 80% of the canvas is safe for modest responsive cropping. Keep heads, hands and the instructional objects inside that safe area. Clean calm cream-and-blue cutaway Vault interior, sparse specific retro-atomic fixtures and soft grounded shadows, generous clear breathing space. Artwork must fill the canvas; no outer border, frame, card, UI, text box or empty fake interface.\nThe attached Vault wall is setting and palette reference only; simplify it into calm background structure rather than copying its lettering. No words, letters, captions, numbers, logos or watermark anywhere. All interface text will be real UI outside the image. Fully opaque illustrated background.\nSubject: THREE recognizable adult Railroad companions cooperating confidently around one small Vault strategy worktable, a lively friendly team portrait with a clear shared plan. Image2 is Glory identity, image3 Deacon, image4 Tinker Tom, image5 the Vault setting. Do NOT include Piper (image1 is STYLE ONLY).\nGlory on the LEFT: athletic dark-brown-skinned adult woman with asymmetric silver-white swept fringe, warm burgundy lips, tan Railroad field jacket, white neck scarf, dark trousers. She holds one edge of a cream blueprint flat on the table with a relaxed gloved hand.\nDeacon near CENTER: slim light-skinned adult man with short swept black hair, black sunglasses with soft gray-blue lenses, pale gray short sleeve T-shirt, blue jeans and brown belt. He confidently points to a simple route on the shared plan with one visible finger; other hand relaxed on the table.\nTinker Tom on the RIGHT: smiling brown-skinned adult male tinkerer in tan aviator cap and round goggles, white T-shirt and blue work overalls. He places a small radio transmitter next to the plan, holding one compact wrench in his other hand at his side.\nOn the worktable the blueprint has a simple thick mustard route connecting three plain blue circular dots and a small physical radio beside it, visually explaining coordinated squad bonuses. Draw only the route/dots, no writing, faction symbols, logos or labels. Everyone looks engaged with the same plan, distinct faces readable, natural hands not merged together. No weapons needed. Background: a few enamel-blue lockers and one warm caged lamp, calm cream wall, not a busy workshop. Near-front mildly three-quarter editorial composition, figures from knees up, large enough to read clearly. Friendly Fallout Shelter crew chemistry, not a generic corporate teamwork stock photo.",
+      "transparent_background": false,
+      "status": "complete",
+      "original": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2231f-4de8-7cf2-8eb8-4817b650eec0\\exec-ef3311ed-2e9b-46b8-b9c1-83c3f722b5a8.png",
+      "validation": {
+        "file": "public/images/tutorial/04-synergies-v8.png",
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "mode": "RGB",
+        "sha256": "6fedd7d290e44cb4e272c7dc58c2420aceabeae283e9ca3612af1f12cfa1a680",
+        "sizeBytes": 2216537,
+        "visuallyInspected": true,
+        "fullyOpaque": true,
+        "sourcePixelsUnmodified": true,
+        "noBakedTextOrUI": true
+      }
+    },
+    {
+      "key": "05-upgrade",
+      "output": "public/images/tutorial/05-upgrade-v8.png",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/environments/vault-training-wall-v4.png"
+      ],
+      "prompt": "Use case: illustration-story.\nAsset type: finished in-game tutorial illustration, not a screenshot, mockup or concept collage.\nCreate a single polished LANDSCAPE 4:3 illustration for an original Fallout-universe auto-battler's Vault training handbook. Match the FIRST attached image's approved Fallout Shelter illustration style: adult cartoon people about four heads tall, elongated oval faces with tiny flat black ink eyes and brows, angular drawn noses, expressive simple mouths, confident clean dark exterior ink and finer interior lines. Use broad opaque muted flat paint and one simple cel-painted shadow. Warm ivory cream, enamel blue, mustard yellow, sage and restrained clothing colors. A disciplined, professional game illustration with specific storytelling, carefully designed silhouettes, naturally posed readable hands, clean anatomy and readable props. No 3D rendering, vinyl or Funko toys, photoreal skin, excessive gradients, grain, grunge, random scratches, fuzzy painterly detail, generic floating icons or visual clutter.\nComposition: one clear focal action, central 80% of the canvas is safe for modest responsive cropping. Keep heads, hands and the instructional objects inside that safe area. Clean calm cream-and-blue cutaway Vault interior, sparse specific retro-atomic fixtures and soft grounded shadows, generous clear breathing space. Artwork must fill the canvas; no outer border, frame, card, UI, text box or empty fake interface.\nThe attached Vault wall is setting and palette reference only; simplify it into calm background structure rather than copying its lettering. No words, letters, captions, numbers, logos or watermark anywhere. All interface text will be real UI outside the image. Fully opaque illustrated background.\nSubject: an elegant, immediately readable THREE-COPIES-BECOME-ONE character-upgrade handbook diagram, illustrated entirely in the same drawn Fallout Shelter language.\nExactly FOUR full-body adult male Vault dwellers total: THREE smaller IDENTICAL copies grouped on the LEFT, and ONE larger upgraded version on the RIGHT. Each is the SAME friendly adult character with swept chestnut hair, clean ink smile, the same fitted blue jumpsuit with mustard-yellow collar and front piping, brown belt and brown boots, no hat, empty relaxed hands. All clearly adults, not babies or children.\nThe three smaller copies stand side-by-side in one compact left group with separated silhouettes, all the same size and same outfit. A single broad clean mustard-gold arrow points from that group toward the one larger identical dweller on the right. The upgraded dweller stands in an easy confident pose, subtly larger and proud but with the same identity and clothing. Exactly TWO small solid mustard-gold five-point stars float neatly above the upgraded dweller's head; they are the instructional upgrade rating, no extra stars or sparkles. There are no individual stars over the three source copies.\nEvery entire figure and both stars must remain inside the central safe area with visible boots and space above heads. Main visual group centered on ivory cream. The very sparse background is merely pale cream-and-blue Vault wall trim and a low storage cabinet, enough to belong to the same game without competing with the clear diagram. No chairs or clutter. No text, numerals, plus signs, duplicate arrows, frames or labels. Balanced thoughtful instructional composition, not a busy party scene. The three identical smaller people must be visually counted at a glance.",
+      "transparent_background": false,
+      "status": "complete",
+      "original": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2231f-4de8-7cf2-8eb8-4817b650eec0\\exec-1246c618-31d0-4479-ba89-30f067077804.png",
+      "validation": {
+        "file": "public/images/tutorial/05-upgrade-v8.png",
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "mode": "RGB",
+        "sha256": "ac2fc6deb962399ac65be04b3513c8187467d5bd29060eacb12a2e7bcc54fa75",
+        "sizeBytes": 1977055,
+        "visuallyInspected": true,
+        "fullyOpaque": true,
+        "sourcePixelsUnmodified": true,
+        "noBakedTextOrUI": true
+      }
+    },
+    {
+      "key": "06-equipment",
+      "output": "public/images/tutorial/06-equipment-v8.png",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/curie/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/environments/vault-training-wall-v4.png"
+      ],
+      "prompt": "Use case: illustration-story.\nAsset type: finished in-game tutorial illustration, not a screenshot, mockup or concept collage.\nCreate a single polished LANDSCAPE 4:3 illustration for an original Fallout-universe auto-battler's Vault training handbook. Match the FIRST attached image's approved Fallout Shelter illustration style: adult cartoon people about four heads tall, elongated oval faces with tiny flat black ink eyes and brows, angular drawn noses, expressive simple mouths, confident clean dark exterior ink and finer interior lines. Use broad opaque muted flat paint and one simple cel-painted shadow. Warm ivory cream, enamel blue, mustard yellow, sage and restrained clothing colors. A disciplined, professional game illustration with specific storytelling, carefully designed silhouettes, naturally posed readable hands, clean anatomy and readable props. No 3D rendering, vinyl or Funko toys, photoreal skin, excessive gradients, grain, grunge, random scratches, fuzzy painterly detail, generic floating icons or visual clutter.\nComposition: one clear focal action, central 80% of the canvas is safe for modest responsive cropping. Keep heads, hands and the instructional objects inside that safe area. Clean calm cream-and-blue cutaway Vault interior, sparse specific retro-atomic fixtures and soft grounded shadows, generous clear breathing space. Artwork must fill the canvas; no outer border, frame, card, UI, text box or empty fake interface.\nThe attached Vault wall is setting and palette reference only; simplify it into calm background structure rather than copying its lettering. No words, letters, captions, numbers, logos or watermark anywhere. All interface text will be real UI outside the image. Fully opaque illustrated background.\nSubject: recognizable Curie demonstrating equipment crafting at a tidy retro-atomic Vault workbench. Image2 is Curie's identity: fair adult woman with short glossy black pixie/bob hair, tiny ink eyes and a warm intelligent smile, tan checked collared blouse with rolled cuffs, brown belt and blue trousers. Do not replace her checked blouse with a lab coat or Piper's red coat. Piper image1 is STYLE ONLY.\nCurie stands behind the workbench, shown from thighs upward, slightly left of center. With one carefully drawn hand she sets a compact copper-wire coil on a small cream parts mat; her other relaxed hand gestures toward the mat. On that same mat, beside the coil, is a separate green-tinted glass optical sight in a simple blue metal housing. These are TWO distinct salvaged components, neither fused into her hands. To their RIGHT lies ONE neatly assembled compact retro laser rifle on the bench, distinct silhouette, muzzle pointing safely toward the right margin, no laser beam or firing. A small wrench and two screws may sit at the very front edge but no miscellaneous clutter. The coil, optic and finished rifle all have generous separation and readable physical silhouettes, visually making a simple crafting demonstration.\nBehind Curie, a sparse pegboard carries THREE individual simple enamel upgrade cassettes in mustard, blue and sage, each a physical rectangular module with a different plain knob or vent pattern, not cards with text or floating UI. One warm caged lamp and a short curved pipe provide Fallout Shelter setting. Cream walls, blue workbench doors, warm yellow accent trim. Friendly confident practical science, clean purposeful illustration. No explosions, dangerous action, energy swirls, abstract sparkles, crosshair symbols, letters, words, labels or diagrams printed on the objects.",
+      "transparent_background": false,
+      "status": "complete",
+      "original": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2231f-4de8-7cf2-8eb8-4817b650eec0\\exec-f2350ef8-2e63-4ee4-814c-a84789ebb2d3.png",
+      "validation": {
+        "file": "public/images/tutorial/06-equipment-v8.png",
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "mode": "RGB",
+        "sha256": "adbe64bdc95eb3fd1afba03ce39a04d9f8ad82b26c9c25fc120a61c3f506ec9e",
+        "sizeBytes": 2060088,
+        "visuallyInspected": true,
+        "fullyOpaque": true,
+        "sourcePixelsUnmodified": true,
+        "noBakedTextOrUI": true
+      }
+    }
+  ]
+}

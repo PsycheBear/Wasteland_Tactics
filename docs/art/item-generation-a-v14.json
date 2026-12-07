@@ -1,0 +1,201 @@
+{
+  "version": 14,
+  "asset_family": "item inventory illustrations",
+  "agent": "campaign_bench_v9",
+  "mode": "built-in image_gen",
+  "transparent_background": false,
+  "status": "complete; all 10 originals inspected and copied",
+  "assets": [
+    {
+      "id": "stimpak",
+      "file": "public/images/items/v14/stimpak.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-0f005487-0173-4d6a-bb79-4801c0037afc.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: ONE classic Fallout 4 STIMPAK, shown alone as a large complete object, centered diagonally from lower-left needle to upper-right red finger grip. Silver metal and glass syringe body, one round pressure gauge with a plain cream dial, a clearly RED broad finger grip, compact red fluid chamber, and one thin needle. Preserve the recognizable Fallout Stimpak proportions; this is a medical syringe device, not a gun or bottle. All of the silhouette must remain inside the image with a small even margin. The object fills 80–88% of the canvas.\nScene/backdrop: completely opaque, full-bleed, flat deep petrol-blue background #173947; no border, frame, hexagon, badge, decorative plate, interface, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted silver/ivory and red colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail.\nConstraints: square composition, a single recognizable object, no text, lettering, numbers, tiny gauge ticks, watermarks or labels. No monochrome glyph, photorealism, 3D render, glossy plastic, gradients in the backdrop, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1430684,
+        "sha256": "b3a7a5dea09c98ed1b1e6dbd8b3518f538883b67ca9706c80eaab035fbf1a805"
+      },
+      "inspection": "Large complete diagonal silver-and-glass Stimpak with round cream pressure gauge, red grip and fluid chamber, thin needle, and thick dark painted contours. Opaque full-bleed petrol background; no text, frame, badge or scene.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "scrap_metal",
+      "file": "public/images/items/v14/scrap_metal.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-5305361b-4ed1-4612-bd9b-3c20131a43ad.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: A single tidy overlapping stack of two or three salvaged steel plates, chunky bent gray metal sheets with two or three large round rivets and one broad chipped corner. Clearly separate the broad plates with simple shadows. Steel gray and muted brown metal, with only one large warm rust patch; no screws or fine scratches, no tools.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "scrap_metal",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1454836,
+        "sha256": "0a51367fd64e71ff0dc47176f569420c04151ee8119cccbd0f8b82456ceb4c2c"
+      },
+      "inspection": "A complete three-plate salvaged steel stack, three large rivets, broad chipped corner and one broad rust area. Strong outlined equipment silhouette on petrol.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "fusion_cell",
+      "file": "public/images/items/v14/fusion_cell.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-b2bf4e7e-01f0-4a52-a07b-da5ddd1f5871.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: A recognizable Fallout 4 FUSION CORE: one large yellow industrial cylindrical reactor battery with chunky silver ribbed endcaps, broad silver reinforcing ribs, and one large simple BLACK radiation trefoil on its yellow side. Slight diagonal orientation so the cylinder and endcaps read clearly. It is a yellow nuclear reactor core, NOT a fusion-cell ammunition pack, NOT a cartridge cluster, NOT a glowing green plasma canister. Use authentic muted mustard yellow, silver gray and black.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "fusion_cell",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1650916,
+        "sha256": "3e5454e3200317652efb7dc4de41f5b84193c58a7e991ae9b28722e3d10c897b"
+      },
+      "inspection": "Yellow industrial Fusion Core cylinder with thick silver ribbed endcaps, silver reinforcing ribs and a large black radiation trefoil. Distinct from fusion ammunition and green plasma.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "targeting_module",
+      "file": "public/images/items/v14/targeting_module.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-48e4c0c8-ab0c-4bdb-b556-a90f6a8758d9.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: One chunky olive military targeting circuit module: a compact rectangular olive-gray mechanical electronics box with one large vivid RED glass lens inset in its face and one thick insulated cable curling from its side. Only two or three broad circuit/metal details. The red lens is the dominant accent and should remain obvious at 24 pixels. No screen, no lettering, no hairline circuit traces or tiny controls.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "targeting_module",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1543628,
+        "sha256": "cf4a31f748f84a3548b2bfd3dfe50c735480505ad6adb157cbf91d0bd3ad7959"
+      },
+      "inspection": "Chunky olive targeting module with a large red lens and one thick curved cable. Simple military box shape, no text or tiny circuit detail.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "stealth_boy",
+      "file": "public/images/items/v14/stealth_boy.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-a9f414d4-2f14-4544-8e9b-503a904ad549.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: A recognizable Fallout 4 STEALTH BOY personal stealth generator: one squat olive rectangular handheld machine, a thick BLACK carry grip across the top, one large simple cream circular dial on the front, and one short stout aerial. Muted olive enamel, charcoal handle, warm silver fittings. Use broad front-facing shapes with a little painted side depth. No Pip-Boy screen, no gun, no canister, no lettering or fine dial markings.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "stealth_boy",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1573233,
+        "sha256": "eb36303deda7b62547d3a74667dd9ef7a0474b1f05925d556643d48c6a4730a1"
+      },
+      "inspection": "Complete squat olive Stealth Boy with oversized black carry handle, cream front dial, and short silver aerial. Heavy charcoal outlines and no screen/text.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "nuka_quantum",
+      "file": "public/images/items/v14/nuka_quantum.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-b4ec054f-2470-457b-b1cd-23d555467046.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: One classic curvy Nuka-Cola Quantum glass bottle, with a gently waisted retro soda-bottle silhouette, bright CYAN glowing liquid visible through the blue glass, a small silver-and-red crown cap, and one large RED oval label containing only one broad WHITE wave shape, absolutely NO lettering. Keep glass highlights broad and restrained and the cyan fluid readable. The cap and whole bottle must be inside the square. No extra bottles, splashes or scenery.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "nuka_quantum",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1460272,
+        "sha256": "f4504daf0ab1c7414cb59ca5889d4320bab57b2929c1686f0f3163a9a2fcc13c"
+      },
+      "inspection": "Complete curved cyan Quantum bottle with silver/red crown cap and red oval label containing a white wave and no letters. Strong painted bottle silhouette.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "plasma_core",
+      "file": "public/images/items/v14/plasma_core.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-de9d9215-1552-45d4-9739-fbbb9845ef71.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: One compact GREEN plasma-energy canister, a thick glowing green central chamber held inside a simple cage of chunky COPPER contacts and broad copper end fittings. Only three or four large cage struts, generous green windows, and a squat industrial silhouette. Copper-orange and vivid muted green distinguish it immediately from a yellow silver-capped fusion core. No radiation label, no ammunition cluster, no tiny wires or controls.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "plasma_core",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1635605,
+        "sha256": "5c288745c97d7ce1f4dac0799a6276f9433c568ce1160692eaed0e44341285e5"
+      },
+      "inspection": "Complete diagonal green energy canister in a chunky copper cage; clearly different green/copper palette and open energy windows from the yellow/silver Fusion Core.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "power_armor",
+      "file": "public/images/items/v14/power_armor.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-de36d203-635c-4221-a6ff-beb6d32cb155.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: One EMPTY, exposed Fallout 4 POWER ARMOR FRAME exoskeleton as an inventory equipment object. Make the broad torso and articulated arms read as a strong open metal scaffold: shoulder crossbar, empty neck mount, open torso cage with a large clearly visible empty center, jointed bare arm struts and a waist support. A compact lower frame may be included but the torso-and-arms scaffold dominates the icon. Silver-gray exposed framework with a few muted olive mechanical joints. NO helmet, NO head, NO armor plating or chest shell, NO person inside, NO humanoid armored suit. Keep the whole equipment frame silhouette contained, recognizable as an unoccupied skeletal frame.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "power_armor",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1569007,
+        "sha256": "1e1677f8416c7330849eccc044809b6dbf2a5a2f6f564615a9a11609c15df9de"
+      },
+      "inspection": "An empty open silver/olive Power Armor Frame upper assembly with broad shoulder crossbar, bare articulated arms, waist support and large open torso cavity. No helmet, head, armor shell, person or suit.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "super_stimpak",
+      "file": "public/images/items/v14/super_stimpak.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-16d8730a-58eb-41ad-ace0-d2f99ebb5db7.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: One SUPER STIMPAK, a larger heavy twin-barrel medical injector clearly distinct from a standard Stimpak. Two thick parallel silver-and-glass RED-fluid barrels joined into one syringe device, one large round cream pressure gauge, an oversized broad RED double finger grip, and a short joined injection tip. Diagonal arrangement with its whole silhouette contained. Silver, red and warm ivory, chunky functional shapes, no text or tiny dial ticks. It must read as one powerful twin-barrel Stimpak, not two loose syringes or a gun.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "super_stimpak",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1459123,
+        "sha256": "142371e25e0042f253d24457ee80a381db6de4f0d4d2d0f5ba0578410c49a2ac"
+      },
+      "inspection": "One complete heavy twin-barrel red-fluid syringe with a large pressure gauge, broad red looped finger grip and short joined injection tip. Clearly different from the single-barrel standard Stimpak.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    },
+    {
+      "id": "vats_module",
+      "file": "public/images/items/v14/vats_module.png",
+      "original": "C:/Users/Psyche/.codex/generated_images/01a2232c-8fc5-7a42-a02b-0a7d5bbb2eee/exec-16f49309-5100-4065-ba95-565ccb5d782c.png",
+      "prompt": "Use case: stylized-concept\nAsset type: final square 1:1 opaque inventory item illustration for a Fallout Shelter-style game; instant TFT-like equipment clarity at 24–32 pixels.\nPrimary request: One chunky Fallout PIP-BOY wrist computer used as a V.A.T.S. module. Recognizable olive-green rounded rectangular computer with a thick wrist strap, two or three large knobs, and one large open dark-green CRT screen. The screen contains only a bright green simple standing HUMAN TARGET SILHOUETTE made of broad connected shapes, no letters or numbers. The CRT and human target are the dominant feature. Friendly hand-painted olive metal, charcoal strap, strong green screen, no external UI, no person or hand wearing it.\nComposition: ONE large centered recognizable equipment object (or the specified single coherent scrap stack) filling 80–88% of the square canvas. Use a diagonal arrangement for a long object. Keep the entire object silhouette inside the image, with a small even margin.\nScene/backdrop: completely opaque, full-bleed flat deep petrol-blue #173947; no border, frame, hexagon, badge, decorative plate, interface outside the actual equipment, floor, scenery, hands or people.\nStyle/medium: Fallout Shelter retro 2D hand-painted equipment art, clean thick charcoal ink contours, large simplified authentic equipment shapes, muted authentic colors, one broad cel-shaded shadow and a restrained painted highlight. Bold readable silhouette and carefully limited detail, consistent with a friendly retro Fallout equipment inventory.\nConstraints: square composition, no text, lettering, numbers, watermarks, tiny gauge ticks or tiny labels. A specified simple equipment pictogram is allowed. No monochrome glyph, photorealism, 3D render, glossy plastic, backdrop gradients, excessive glow, fine grunge, hairline machinery, or tiny loose accessories.",
+      "metadata": {
+        "id": "vats_module",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "bytes": 1679413,
+        "sha256": "64f3f7c20b1b7f097789d55af511b475f18740d26f37ccccc2ef00e759302ba0"
+      },
+      "inspection": "A complete olive Pip-Boy wrist computer with chunky knobs/strap and a large green CRT containing only a bright green human target silhouette. No letters, numbers or external interface.",
+      "postprocessing": "None. Original built-in PNG copied unchanged."
+    }
+  ],
+  "review": "Root inspected and approved the Stimpak before the remaining item calls.",
+  "failures": []
+}

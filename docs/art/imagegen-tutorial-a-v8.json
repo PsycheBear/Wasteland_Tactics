@@ -1,0 +1,114 @@
+{
+  "version": 8,
+  "generator": "built-in image_gen.imagegen",
+  "intent": "generate scene illustrations from approved style and identity references",
+  "notes": "Each approved image is copied unchanged from its generated original. Initial welcome/deploy outputs were rejected by output moderation; a single exact-prompt retry succeeded for each. No API or CLI fallback used.",
+  "jobs": [
+    {
+      "step": 1,
+      "key": "welcome",
+      "output": "public/images/tutorial/01-welcome-v8.png",
+      "prompt": "Use case: illustration-story.\nAsset type: finished in-game onboarding illustration for Wasteland Tactics, a Fallout-universe tactical game. This is one illustrated scene, not a UI mockup.\nCreate a polished LANDSCAPE 4:3 composition with an opaque full-bleed background. The attached references have separate roles: Image1 is the APPROVED exact character illustration style and Piper identity; Image2 is Preston's identity/outfit; Image3 is the friendly Vault dweller identity/outfit; Image4 is the Vault38 environment design and palette, not a request to reproduce its signage.\nSTYLE: confident hand-drawn Fallout Shelter cartoon illustration, adult cartoon proportions, elongated friendly oval heads, tiny flat black ink eyes, drawn angular noses, expressive simple ink mouths, clean dark outer contours and finer purposeful clothing lines, flowing silhouettes. Muted enamel blue, mustard yellow, warm cream, sage, brown and dusty red. Flat paint with one broad gentle shadow. Carefully designed, professionally finished game illustration with a readable narrative and authentic retro-futuristic props. No photorealism, 3D rendering, vinyl/plastic characters, chibi toddlers, gritty noise, glossy gradients, airbrushed blur, random grunge, meaningless detail or pseudo-text.\nCOMPOSITION: one obvious central action, medium-wide scene at character eye level with a little perspective. Essential characters, faces, hands and teaching props must stay within the central80%width and central85%height so the art can be cropped gently at the sides. Clear separation of silhouettes and a calm uncluttered background. Thoughtful visual hierarchy: characters and interaction first, supporting Vault architecture second. Keep complete visible hands anatomically clean, no extra fingers, fused hands or floating props. Friendly, optimistic, slightly wry 1950s atomic-age mood.\nABSOLUTELY NO interface, tutorial text, captions, buttons, borders, labels, watermarks, logos, speech bubbles or decorative word fragments. No readable writing anywhere; only the door number38 may appear if a door is visible. Do not build a paper card or poster frame around the illustration.\n\nSCENE1 — WELCOME TO THE VAULT: A friendly adult male Overseer in the blue jumpsuit with yellow collar from Image3 stands slightly left of center inside the welcoming Vault38 training room, one open palm inviting the newly arrived companions inward. Piper, recognizable by red cap, black bob, dusty red belted coat and olive scarf, and Preston, a dark-brown-skinned adult male in a tan Minutemen coat and dark tricorn, smile toward him while entering together. Happy German shepherd Dogmeat stands beside their boots. Three adults and one dog, distinct faces and silhouettes. A large blue-and-gold cog Vault door38 forms a simple architectural backdrop; a blue railing, warm caged lamp and one green CRT terminal provide restrained world detail. No weapons held or battle. Make this feel like the friendly welcome vignette in an expertly art-directed Fallout Shelter player's handbook. Keep the characters large enough to read at half-screen size, not tiny in a cavernous room.",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/preston/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/sole-survivor/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/environments/vault-training-wall-v4.png"
+      ],
+      "transparent_background": false,
+      "status": "complete",
+      "generatedOriginal": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2231f-05f0-71c0-9b41-6ca6e4654f50\\exec-c1f2e254-a7ec-4b2c-ad9f-36a1a7606e2c.png",
+      "attempts": [
+        {
+          "status": "output_rejected",
+          "category": "other",
+          "assetProduced": false
+        },
+        {
+          "status": "complete",
+          "promptChanged": false
+        }
+      ],
+      "validation": {
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "mode": "RGB",
+        "opaque": true,
+        "subjectVerified": true,
+        "handAnatomy": "Inspected; clean stylized hands and coherent poses",
+        "noBakedUI": true,
+        "sourceImageUnmodified": true,
+        "sha256": "df52b3e12c139636c6acf98f37bea29a2f80f163755f5c589e2fe774757ca447"
+      }
+    },
+    {
+      "step": 2,
+      "key": "recruit",
+      "output": "public/images/tutorial/02-recruit-v8.png",
+      "prompt": "Use case: illustration-story.\nAsset type: finished in-game onboarding illustration for Wasteland Tactics, a Fallout-universe tactical game. This is one illustrated scene, not a UI mockup.\nCreate a polished LANDSCAPE 4:3 composition with an opaque full-bleed background. The attached references have separate roles: Image1 is the APPROVED exact character illustration style and Piper identity; Image2 is Preston's identity/outfit; Image3 is the friendly Vault dweller identity/outfit; Image4 is the Vault38 environment design and palette, not a request to reproduce its signage.\nSTYLE: confident hand-drawn Fallout Shelter cartoon illustration, adult cartoon proportions, elongated friendly oval heads, tiny flat black ink eyes, drawn angular noses, expressive simple ink mouths, clean dark outer contours and finer purposeful clothing lines, flowing silhouettes. Muted enamel blue, mustard yellow, warm cream, sage, brown and dusty red. Flat paint with one broad gentle shadow. Carefully designed, professionally finished game illustration with a readable narrative and authentic retro-futuristic props. No photorealism, 3D rendering, vinyl/plastic characters, chibi toddlers, gritty noise, glossy gradients, airbrushed blur, random grunge, meaningless detail or pseudo-text.\nCOMPOSITION: one obvious central action, medium-wide scene at character eye level with a little perspective. Essential characters, faces, hands and teaching props must stay within the central80%width and central85%height so the art can be cropped gently at the sides. Clear separation of silhouettes and a calm uncluttered background. Thoughtful visual hierarchy: characters and interaction first, supporting Vault architecture second. Keep complete visible hands anatomically clean, no extra fingers, fused hands or floating props. Friendly, optimistic, slightly wry 1950s atomic-age mood.\nABSOLUTELY NO interface, tutorial text, captions, buttons, borders, labels, watermarks, logos, speech bubbles or decorative word fragments. No readable writing anywhere; only the door number38 may appear if a door is visible. Do not build a paper card or poster frame around the illustration.\n\nSCENE2 — RECRUIT A COMPANION WITH CAPS: A friendly adult Vault dweller in blue-and-yellow jumpsuit stands on the LEFT side of a compact blue-and-cream recruitment counter, passing a small short stack of unmistakable RED BOTTLE CAPS across the counter with one open hand. Piper, in her red cap, black bob, dusty red coat and olive scarf, stands on the RIGHT side smiling, her hand resting near a recruitment clipboard and a small folded travel bag; the exchange should clearly suggest she is joining the dweller's team. The two people make warm eye contact. The bottle caps are clearly visible in the lower-center focal action, illustrated as ridged metal caps, not gold coins. On the counter are exactly THREE physical cream personnel cards with simple distinct portrait drawings and no writing. A calm Vault interior has enamel-blue cabinet, warm cream wall, one mustard stripe and a warm industrial lamp. Waist-up figures with clear torso silhouettes and cleanly drawn hands; no shopping-cart glyph, no fake shop interface, no price labels, no busy clutter. This should communicate spending bottle caps to recruit companions at a glance.",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/preston/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/sole-survivor/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/environments/vault-training-wall-v4.png"
+      ],
+      "transparent_background": false,
+      "status": "complete",
+      "generatedOriginal": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2231f-05f0-71c0-9b41-6ca6e4654f50\\exec-44f6dc85-ee26-439e-be29-96e2260e02ae.png",
+      "validation": {
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "mode": "RGB",
+        "opaque": true,
+        "subjectVerified": true,
+        "handAnatomy": "Inspected; clean stylized hands and coherent poses",
+        "noBakedUI": true,
+        "sourceImageUnmodified": true,
+        "sha256": "2177203396c0c24908a038980515123e12fccd686c21e429d3702867627d07fd"
+      }
+    },
+    {
+      "step": 3,
+      "key": "deploy",
+      "output": "public/images/tutorial/03-deploy-v8.png",
+      "prompt": "Use case: illustration-story.\nAsset type: finished in-game onboarding illustration for Wasteland Tactics, a Fallout-universe tactical game. This is one illustrated scene, not a UI mockup.\nCreate a polished LANDSCAPE 4:3 composition with an opaque full-bleed background. The attached references have separate roles: Image1 is the APPROVED exact character illustration style and Piper identity; Image2 is Preston's identity/outfit; Image3 is the friendly Vault dweller identity/outfit; Image4 is the Vault38 environment design and palette, not a request to reproduce its signage.\nSTYLE: confident hand-drawn Fallout Shelter cartoon illustration, adult cartoon proportions, elongated friendly oval heads, tiny flat black ink eyes, drawn angular noses, expressive simple ink mouths, clean dark outer contours and finer purposeful clothing lines, flowing silhouettes. Muted enamel blue, mustard yellow, warm cream, sage, brown and dusty red. Flat paint with one broad gentle shadow. Carefully designed, professionally finished game illustration with a readable narrative and authentic retro-futuristic props. No photorealism, 3D rendering, vinyl/plastic characters, chibi toddlers, gritty noise, glossy gradients, airbrushed blur, random grunge, meaningless detail or pseudo-text.\nCOMPOSITION: one obvious central action, medium-wide scene at character eye level with a little perspective. Essential characters, faces, hands and teaching props must stay within the central80%width and central85%height so the art can be cropped gently at the sides. Clear separation of silhouettes and a calm uncluttered background. Thoughtful visual hierarchy: characters and interaction first, supporting Vault architecture second. Keep complete visible hands anatomically clean, no extra fingers, fused hands or floating props. Friendly, optimistic, slightly wry 1950s atomic-age mood.\nABSOLUTELY NO interface, tutorial text, captions, buttons, borders, labels, watermarks, logos, speech bubbles or decorative word fragments. No readable writing anywhere; only the door number38 may appear if a door is visible. Do not build a paper card or poster frame around the illustration.\n\nSCENE3 — PLAN YOUR TEAM ON THE HEX BOARD: A friendly adult Vault Overseer in blue-and-yellow jumpsuit stands behind an enamel-blue waist-high tactical table, concentrating with an encouraging smile. He uses ONE clearly drawn hand to set a small complete painted dweller figurine onto an empty hex near the middle-front of the table. The other hand rests naturally on the table edge. The tabletop is a clean cream HEX GRID with approximately four rows by seven columns, not squares; show the board in modest three-quarter perspective so its pattern is obvious. Three other small painted adult-cartoon figurines are already arranged: two sturdy gray-armored frontline protectors near the far/opponent-facing edge, one slimmer red-coat ranged/support companion further back toward the Overseer. Each miniature has its own empty space around it and both feet on its hex; no crowds, no oversized pieces covering the grid. The placement action is central and unmistakable, with a restrained painted mustard pointer arc only if helpful. Calm Vault training room background, large simple blue-and-gold wall panels, muted pipes and one warm caged light. No computer UI, no arrows with text, no battle, no explosions. This is thoughtful strategic positioning in an elegant Fallout Shelter-style training illustration.",
+      "referenced_image_paths": [
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/models/illustrated/piper-v6.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/preston/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/units/sole-survivor/1.png",
+        "C:/Users/Psyche/source/repos/PsycheBear/Wasteland_Tactics/public/images/environments/vault-training-wall-v4.png"
+      ],
+      "transparent_background": false,
+      "status": "complete",
+      "generatedOriginal": "C:\\Users\\Psyche\\.codex\\generated_images\\01a2231f-05f0-71c0-9b41-6ca6e4654f50\\exec-a12a23fc-f38b-4a40-b5cb-537a06382f67.png",
+      "attempts": [
+        {
+          "status": "output_rejected",
+          "category": "other",
+          "assetProduced": false
+        },
+        {
+          "status": "complete",
+          "promptChanged": false
+        }
+      ],
+      "validation": {
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "mode": "RGB",
+        "opaque": true,
+        "subjectVerified": true,
+        "handAnatomy": "Inspected; clean stylized hands and coherent poses",
+        "noBakedUI": true,
+        "sourceImageUnmodified": true,
+        "sha256": "e48600d2501a201b40e0f0ecff10c6e74bec8349eb248c1663c20cd17d91ca4a"
+      }
+    }
+  ]
+}

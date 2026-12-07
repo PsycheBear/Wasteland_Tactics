@@ -1,0 +1,12 @@
+{
+  "created": "2026-11-20",
+  "mode": "built-in image_gen",
+  "purpose": "Isolated Piper art-direction pilot; does not replace the roster.",
+  "assets": [
+    {
+      "path": "public/models/illustrated/piper-v6.png",
+      "reference": "public/images/units/piper/1.png",
+      "prompt": "Use case: stylized-concept. Asset type: full-body illustrated character art for a game art-direction pilot. The supplied image is the CHARACTER IDENTITY AND DRAWING STYLE reference, not a pixel-edit target. Create ONE full-body adult Piper Wright figure, recognizable red newsboy cap, chin-length dark hair, dusty red fitted reporter coat with tan lapels and belt, olive scarf, fitted dark trousers, ordinary brown boots. Follow the reference's Fallout Shelter / Vault Boy western cartoon illustration language closely: elongated expressive face with an asymmetric smile and a small nose drawn with ink, black oval eyes and curved brows, clean dark hand-inked contour lines, flat matte muted colors, one simple painted shadow tone. More humanoid proportions about THREE AND A QUARTER heads tall with a defined waist, elbows, knees, slim rounded hands, and flowing curved garment silhouettes. This must NOT look like a Funko Pop, vinyl toy, bobblehead, Minecraft model, baby, anime figure, 3D primitive, glossy render or overstuffed mascot. Keep the head large enough for the Shelter cartoon language, but not half the whole body. Full figure in a neutral relaxed standing pose turned slightly three-quarter to the viewer's right, both arms held slightly away from the coat with empty open relaxed hands, feet separated so all four limbs are distinct and visible. No gun or other held object. The feet and cap must be fully visible with generous transparent margin. Clean production illustration, no background, no ground, no shadow on a floor, no scenery, no borders, no text, no labels, no watermark. Preserve the adult character, costume colors and illustrated identity of the reference. Transparent background."
+    }
+  ]
+}

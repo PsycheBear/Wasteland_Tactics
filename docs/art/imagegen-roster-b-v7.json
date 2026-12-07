@@ -1,0 +1,172 @@
+{
+  "version": 7,
+  "tool": "Built-in image_gen.imagegen",
+  "intent": "Generate transparent roster atlases using approved Piper style and viewed identity portraits",
+  "styleReference": "public/models/illustrated/piper-v6.png",
+  "validation": {
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ],
+    "quadrantSize": [
+      627,
+      627
+    ],
+    "alphaTraceThreshold": 32,
+    "allCharactersPresent": true,
+    "allHatsAndFeetComplete": true,
+    "noOpaquePixelsTouchQuarterBorders": true,
+    "visualStyle": "Painted flat-ink adult Shelter figures matching approved Piper; visible character identities match supplied portraits.",
+    "spacingNote": "Figures occupy92.8–96.2%of quarter height, tighter than the85–90%requested prompt; all opaque silhouettes remain inside quarters with complete footwear/headwear. Lowalpha edge noise below32exists; trace at32as existing pipeline.",
+    "opaqueBoundsByAtlas": {
+      "b1": [
+        [
+          203,
+          16,
+          446,
+          615
+        ],
+        [
+          171,
+          12,
+          423,
+          615
+        ],
+        [
+          191,
+          24,
+          492,
+          616
+        ],
+        [
+          164,
+          17,
+          428,
+          617
+        ]
+      ],
+      "b2": [
+        [
+          167,
+          14,
+          463,
+          607
+        ],
+        [
+          184,
+          19,
+          440,
+          601
+        ],
+        [
+          194,
+          16,
+          450,
+          618
+        ],
+        [
+          59,
+          18,
+          504,
+          616
+        ]
+      ],
+      "b3": [
+        [
+          189,
+          16,
+          503,
+          611
+        ],
+        [
+          175,
+          24,
+          515,
+          611
+        ],
+        [
+          205,
+          15,
+          493,
+          613
+        ],
+        [
+          155,
+          23,
+          475,
+          613
+        ]
+      ]
+    }
+  },
+  "gridOrder": [
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right"
+  ],
+  "atlases": [
+    {
+      "id": "b1",
+      "output": "public/models/illustrated/roster-b1-v7.png",
+      "units": [
+        "deacon",
+        "nick",
+        "fahrenheit",
+        "hancock"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production transparent character sprite atlas for a Fallout-universe auto-battler. Generate ONE SQUARE image containing EXACTLY FOUR different complete full-body characters in an invisible precise 2x2 grid. No fifth character, no duplicated characters, no text labels or divider lines.\nINPUT IMAGE 1 is the USER-APPROVED painted Piper full-body: use it ONLY as the exact visual STYLE and PROPORTION reference, not as a character to include. Match its adult Fallout Shelter drawn character look: elongated oversized oval heads, compact adult bodies and limbs, small flat black ink oval eyes, drawn expressive brows/nose/mouth, matte muted color fills, strong dark outline and thinner interior garment marks, one simple broad painted shadow. This is a flat 2D ink-and-paint illustration, NOT a3D render, NOT vinyl dolls, NOT baby/chibi toys, NOT photorealism, no shiny/plastic surfaces, no realistic texture noise.\nINPUT IMAGES2,3,4,5 identify the FOUR characters in top-left,top-right,bottom-left,bottom-right order. Copy their face, hairstyle, costume, colors and defining gear faithfully while extending the waist-cropped portraits into complete full-body standing characters. Character identity portraits take priority over generic faction costume assumptions.\nCOMPOSITION IS A TECHNICAL REQUIREMENT: canvas square, each character confined entirely to its own quarter. Cell boundaries at50%width and50%height; keep a transparent gutter around every character. Each figure centered in its quarter, full hat/hair to complete soles, about85–90%of that quarter's height with at least5%empty margin at every edge. Consistent scale and consistent mild three-quarter FRONT view, face looking toward camera; visible complete feet on same ground baseline inside each row. Standing neutral with arms slightly away from torso and a clean open gap between separated legs. No crossed arms, no hands in pockets, no running, no floating cut-off torsos. Compact signature weapons lowered alongside body or holstered, leave face and torso unobscured; no oversized weapon crossing the gutter. Both hands drawn clearly, do not merge hand into hip/coat.\nBACKGROUND MUST BE GENUINE TRANSPARENT RGBA ALPHA, including all inter-character gaps, no ground/shadow/background/color panel/checkerboard pattern. No border, frame, logos, words or watermarks. Preserve dark ink contour and opaque costume/skin colors.\nEXACT GRID:\nTOP LEFT DEACON: slim fair-skinned adult man, short dark swept-up/pompadour hair, black sunglasses with pale blue-gray lenses, smirking mouth, faded pale gray short-sleeve T-shirt, blue jeans, brown belt/boots, compact suppressed pistol lowered by right side.\nTOP RIGHT NICK VALENTINE: lean older synth detective, weathered warm gray/tan face with visibly exposed dark mechanical cheek/temple, small glowing yellow ink eyes, brown fedora, belted tan/beige trench coat and shirt/tie, dark trousers/shoes, one clearly mechanical segmented hand, compact revolver holstered or lowered.\nBOTTOM LEFT FAHRENHEIT: pale adult woman, distinctive swept orange/auburn undercut/mohawk-side-bang hairstyle from reference, strong brows and dark rose lips; silver gray chest armor over brown leather jacket/sleeves, drab olive/brown trousers, gloves, skull-buckled belt; compact minigun carried vertically alongside outside leg rather than across torso, no face obstruction.\nBOTTOM RIGHT HANCOCK: lean ghoul man with warm tan weathered/noseless face and dark drawn creases, brown tricorn hat, long faded red colonial coat with dark buttons and patches, cream open-neck shirt, dark trousers, tall brown boots, compact brown/metal sidearm at outside leg. Match his recognizable tricorn/colonial ghoul silhouette.",
+      "sourcePaths": [
+        "public/models/illustrated/piper-v6.png",
+        "public/images/units/deacon/1.png",
+        "public/images/units/nick/1.png",
+        "public/images/units/fahrenheit/1.png",
+        "public/images/units/hancock/1.png"
+      ],
+      "generatedOriginal": "C:\\Users\\Psyche\\.codex\\generated_images\\01a1f758-13a3-7903-9fc4-b13a30967f5c\\exec-2afd4605-4e33-47e6-a5a2-1af913f39a0a.png"
+    },
+    {
+      "id": "b2",
+      "output": "public/models/illustrated/roster-b2-v7.png",
+      "units": [
+        "ingram",
+        "mother-isolde",
+        "pickman",
+        "strong"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production transparent character sprite atlas for a Fallout-universe auto-battler. Generate ONE SQUARE image containing EXACTLY FOUR different complete full-body characters in an invisible precise 2x2 grid. No fifth character, no duplicated characters, no text labels or divider lines.\nINPUT IMAGE 1 is the USER-APPROVED painted Piper full-body: use it ONLY as the exact visual STYLE and PROPORTION reference, not as a character to include. Match its adult Fallout Shelter drawn character look: elongated oversized oval heads, compact adult bodies and limbs, small flat black ink oval eyes, drawn expressive brows/nose/mouth, matte muted color fills, strong dark outline and thinner interior garment marks, one simple broad painted shadow. This is a flat 2D ink-and-paint illustration, NOT a3D render, NOT vinyl dolls, NOT baby/chibi toys, NOT photorealism, no shiny/plastic surfaces, no realistic texture noise.\nINPUT IMAGES2,3,4,5 identify the FOUR characters in top-left,top-right,bottom-left,bottom-right order. Copy their face, hairstyle, costume, colors and defining gear faithfully while extending the waist-cropped portraits into complete full-body standing characters. Character identity portraits take priority over generic faction costume assumptions.\nCOMPOSITION IS A TECHNICAL REQUIREMENT: canvas square, each character confined entirely to its own quarter. Cell boundaries at50%width and50%height; keep a transparent gutter around every character. Each figure centered in its quarter, full hat/hair to complete soles, about85–90%of that quarter's height with at least5%empty margin at every edge. Consistent scale and consistent mild three-quarter FRONT view, face looking toward camera; visible complete feet on same ground baseline inside each row. Standing neutral with arms slightly away from torso and a clean open gap between separated legs. No crossed arms, no hands in pockets, no running, no floating cut-off torsos. Compact signature weapons lowered alongside body or holstered, leave face and torso unobscured; no oversized weapon crossing the gutter. Both hands drawn clearly, do not merge hand into hip/coat.\nBACKGROUND MUST BE GENUINE TRANSPARENT RGBA ALPHA, including all inter-character gaps, no ground/shadow/background/color panel/checkerboard pattern. No border, frame, logos, words or watermarks. Preserve dark ink contour and opaque costume/skin colors.\nEXACT GRID:\nTOP LEFT PROCTOR INGRAM: fair-skinned adult woman with chin-length dark auburn/brown side-parted hair and exposed face, neutral confident expression, bulky rounded gray steel Brotherhood power armor with clear dark segmented joins, mechanical gauntlets/boots and light brown shoulder trim; compact green-gray heavy gun lowered beside outside leg. No helmet obscuring her hair or face.\nTOP RIGHT MOTHER ISOLDE: follow her provided portrait literally: bareheaded adult woman with short dark brown bob, warm cream skin and burgundy lips, asymmetrical brown leather wasteland top with pale undershirt/bandage details and a pink/red diagonal strap/belt, rugged brown short skirt/shorts and practical worn boots; compact radiation device/gamma pistol holstered at side. NO hood, NO priest robe. Complete legs separated and visible.\nBOTTOM LEFT PICKMAN: fair-skinned adult man, slick swept-back dark hair, sharp thin dark moustache and trimmed beard, expressive knowing smile, white rolled-sleeve shirt, charcoal vest with subtle paint stains, red tie, brown trousers and brown shoes; small painter's knife lowered at outside side, no large tools obscuring body.\nBOTTOM RIGHT STRONG: recognizable very broad green super mutant man, huge bald head with brow furrows and flat ink scowling teeth, thick neck, broad bare green chest and muscular arms with darker olive spots/scars, ragged drab brown/olive trousers with belt, metal/leather wrist guards and heavy practical boots. Broad humanoid mutant silhouette, NOT a normal green man and NOT a round vinyl figure. Keep complete arms/feet within his cell; club lowered at outer side if room.",
+      "sourcePaths": [
+        "public/models/illustrated/piper-v6.png",
+        "public/images/units/ingram/1.png",
+        "public/images/units/mother-isolde/1.png",
+        "public/images/units/pickman/1.png",
+        "public/images/units/strong/1.png"
+      ],
+      "generatedOriginal": "C:\\Users\\Psyche\\.codex\\generated_images\\01a1f758-13a3-7903-9fc4-b13a30967f5c\\exec-c4d905ba-4212-4492-b73b-5db928d588fb.png"
+    },
+    {
+      "id": "b3",
+      "output": "public/models/illustrated/roster-b3-v7.png",
+      "units": [
+        "danse",
+        "desdemona",
+        "jack-cabot",
+        "kellogg"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production transparent character sprite atlas for a Fallout-universe auto-battler. Generate ONE SQUARE image containing EXACTLY FOUR different complete full-body characters in an invisible precise 2x2 grid. No fifth character, no duplicated characters, no text labels or divider lines.\nINPUT IMAGE 1 is the USER-APPROVED painted Piper full-body: use it ONLY as the exact visual STYLE and PROPORTION reference, not as a character to include. Match its adult Fallout Shelter drawn character look: elongated oversized oval heads, compact adult bodies and limbs, small flat black ink oval eyes, drawn expressive brows/nose/mouth, matte muted color fills, strong dark outline and thinner interior garment marks, one simple broad painted shadow. This is a flat 2D ink-and-paint illustration, NOT a3D render, NOT vinyl dolls, NOT baby/chibi toys, NOT photorealism, no shiny/plastic surfaces, no realistic texture noise.\nINPUT IMAGES2,3,4,5 identify the FOUR characters in top-left,top-right,bottom-left,bottom-right order. Copy their face, hairstyle, costume, colors and defining gear faithfully while extending the waist-cropped portraits into complete full-body standing characters. Character identity portraits take priority over generic faction costume assumptions.\nCOMPOSITION IS A TECHNICAL REQUIREMENT: canvas square, each character confined entirely to its own quarter. Cell boundaries at50%width and50%height; keep a transparent gutter around every character. Each figure centered in its quarter, full hat/hair to complete soles, about85–90%of that quarter's height with at least5%empty margin at every edge. Consistent scale and consistent mild three-quarter FRONT view, face looking toward camera; visible complete feet on same ground baseline inside each row. Standing neutral with arms slightly away from torso and a clean open gap between separated legs. No crossed arms, no hands in pockets, no running, no floating cut-off torsos. Compact signature weapons lowered alongside body or holstered, leave face and torso unobscured; no oversized weapon crossing the gutter. Both hands drawn clearly, do not merge hand into hip/coat.\nBACKGROUND MUST BE GENUINE TRANSPARENT RGBA ALPHA, including all inter-character gaps, no ground/shadow/background/color panel/checkerboard pattern. No border, frame, logos, words or watermarks. Preserve dark ink contour and opaque costume/skin colors.\nEXACT GRID:\nTOP LEFT PALADIN DANSE: match the provided portrait: adult man with short dark facial stubble, warm cream face, confident drawn expression, open-faced white/gray padded Brotherhood flight helmet with dark ear discs, ORANGE Brotherhood jumpsuit with gray harness/belt armor, black long gloves, sturdy black/gray boots, small green-gray laser rifle lowered at outer side. NO face-covering helmet, NO generic full silver power armor replacing the orange outfit.\nTOP RIGHT DESDEMONA: fair-skinned adult woman with distinctive shoulder-length copper/red bob and dark drawn brows, cream/light tan fitted shirt with rolled sleeves, dark brown sleeveless tactical vest, charcoal scarf, brown belt with pouches, dark olive trousers and worn boots; compact wooden laser-musket style rifle lowered along outer side, face clear.\nBOTTOM LEFT JACK CABOT: mature fair-skinned adult man, swept brown/gray hair and neat dark moustache, ROUND BLUE-RIM glasses, long cream white belted laboratory coat over teal shirt and pale tan tie, light trousers and brown shoes; small clipboard carried beside one leg, not covering chest or face. Polite intelligent expression, fully visible bare head.\nBOTTOM RIGHT KELLOGG: bald middle-aged man with dark stubble at temples, short dark beard/moustache, distinct narrow forehead scar, cream/tan skin, confident hard smile; brown leather combat jacket with gray armored shoulder plate and cross-body strap, dark shirt, rugged brown trousers, utility belt, black gloves and boots; compact long-barreled revolver lowered alongside outer leg, no face obstruction.",
+      "sourcePaths": [
+        "public/models/illustrated/piper-v6.png",
+        "public/images/units/danse/1.png",
+        "public/images/units/desdemona/1.png",
+        "public/images/units/jack-cabot/1.png",
+        "public/images/units/kellogg/1.png"
+      ],
+      "generatedOriginal": "C:\\Users\\Psyche\\.codex\\generated_images\\01a1f758-13a3-7903-9fc4-b13a30967f5c\\exec-701dd21f-1d33-497a-a439-6a1205bfeeff.png"
+    }
+  ]
+}

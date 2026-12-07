@@ -1,0 +1,6 @@
+{
+  "a": { "file": "perks-a-v11.webp", "width": 1536, "height": 1024, "columns": 3, "rows": 2 },
+  "b": { "file": "perks-b-v11.webp", "width": 1536, "height": 1024, "columns": 3, "rows": 2 },
+  "c": { "file": "perks-c-v11.webp", "width": 1536, "height": 1024, "columns": 3, "rows": 2 },
+  "d": { "file": "perks-d-v11.webp", "width": 1536, "height": 1024, "columns": 3, "rows": 2 }
+}

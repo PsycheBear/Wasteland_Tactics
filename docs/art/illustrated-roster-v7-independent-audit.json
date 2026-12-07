@@ -1,0 +1,823 @@
+{
+  "identities": 39,
+  "uniqueExpectedIds": 39,
+  "missingKeys": [],
+  "extraKeys": [],
+  "duplicateJobIds": [],
+  "duplicatePixelCrops": [],
+  "errors": [],
+  "sourceFiles": [
+    {
+      "path": "public\\models\\illustrated\\roster-a1-v7.png",
+      "sha256": "d0be1a3f1d91f09a0283c9531674c2f0eb32534e382394bd5696a208a56cbea2",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-a2-v7.png",
+      "sha256": "5339a29b763d927d9f586da493314472c7498080b476f4d68258171d322a5681",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-a3-v7.png",
+      "sha256": "36c73410e80cb24eeebe4e82beb2e367882fa38aa0f9f33a9044af9bb29b979b",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-b1-v7.png",
+      "sha256": "cf153387fcd797b5206c786bd786d8199b4ca84dafce05b6a438d7189ba590f8",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-b2-v7.png",
+      "sha256": "1f321dab1435d483273be96c88a592e5d6b7981072aa8a0f1287f02c929d4a3b",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-b3-v7.png",
+      "sha256": "c1753838d282dba040fdb7144e6bf252606e78b1f9fcf0962123e0fd583b56b3",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-c1-v7.png",
+      "sha256": "8f6b359d9196fe90cbf0ff54219deedfeec84ca3e3df0bee256670b9f66d142f",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-c2-v7.png",
+      "sha256": "7117d4e2e1a5a579ffff6a48aab34bf76693915807791ee1c01d346541ef1bff",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-c3-v7.png",
+      "sha256": "869456d9ada56c14902b71f78ebbc488c2d7b6303604cac6dfa333ff24d97200",
+      "sourceByteIdentical": true
+    },
+    {
+      "path": "public\\models\\illustrated\\roster-c4-v7.png",
+      "sha256": "cce789ce4132ad434c732d5b6575ddc13504656c4478d00e59d1dca76b0987b2",
+      "sourceByteIdentical": true
+    }
+  ],
+  "units": [
+    {
+      "unit": "cade",
+      "bounds": [
+        94,
+        35,
+        321,
+        715
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        -1,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9989473684210526,
+      "missingSolidPixels": 131,
+      "extraRasterPixels": 148,
+      "headPartPresent": true
+    },
+    {
+      "unit": "curie",
+      "bounds": [
+        620,
+        34,
+        269,
+        716
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9987914732854662,
+      "missingSolidPixels": 119,
+      "extraRasterPixels": 146,
+      "headPartPresent": true
+    },
+    {
+      "unit": "glory",
+      "bounds": [
+        113,
+        788,
+        324,
+        730
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        0
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9990627697619928,
+      "missingSolidPixels": 114,
+      "extraRasterPixels": 189,
+      "headPartPresent": true
+    },
+    {
+      "unit": "irma",
+      "bounds": [
+        598,
+        787,
+        326,
+        731
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -1,
+        0
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9986498022613635,
+      "missingSolidPixels": 155,
+      "extraRasterPixels": 217,
+      "headPartPresent": true
+    },
+    {
+      "unit": "maccready",
+      "bounds": [
+        129,
+        28,
+        297,
+        717
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -1,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.998804175689215,
+      "missingSolidPixels": 148,
+      "extraRasterPixels": 185,
+      "headPartPresent": true
+    },
+    {
+      "unit": "magnolia",
+      "bounds": [
+        599,
+        47,
+        288,
+        697
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -1,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9985364788117082,
+      "missingSolidPixels": 134,
+      "extraRasterPixels": 183,
+      "headPartPresent": true
+    },
+    {
+      "unit": "moira",
+      "bounds": [
+        121,
+        795,
+        320,
+        720
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        -1,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9984179450235896,
+      "missingSolidPixels": 168,
+      "extraRasterPixels": 215,
+      "headPartPresent": true
+    },
+    {
+      "unit": "preston",
+      "bounds": [
+        603,
+        791,
+        289,
+        724
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9987969757084698,
+      "missingSolidPixels": 151,
+      "extraRasterPixels": 212,
+      "headPartPresent": true
+    },
+    {
+      "unit": "ronnie",
+      "bounds": [
+        118,
+        38,
+        279,
+        710
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        -1,
+        -2
+      ],
+      "parts": 5,
+      "solidCoverage": 0.9987680426588214,
+      "missingSolidPixels": 134,
+      "extraRasterPixels": 189,
+      "headPartPresent": true
+    },
+    {
+      "unit": "sturges",
+      "bounds": [
+        608,
+        34,
+        338,
+        714
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -1,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9988200686654485,
+      "missingSolidPixels": 144,
+      "extraRasterPixels": 171,
+      "headPartPresent": true
+    },
+    {
+      "unit": "tom",
+      "bounds": [
+        139,
+        792,
+        310,
+        721
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9987873623492396,
+      "missingSolidPixels": 148,
+      "extraRasterPixels": 166,
+      "headPartPresent": true
+    },
+    {
+      "unit": "cait",
+      "bounds": [
+        577,
+        798,
+        357,
+        715
+      ],
+      "bbox64Delta": [
+        0,
+        0,
+        -1,
+        -1
+      ],
+      "parts": 5,
+      "solidCoverage": 0.9982342819563436,
+      "missingSolidPixels": 196,
+      "extraRasterPixels": 215,
+      "headPartPresent": true
+    },
+    {
+      "unit": "deacon",
+      "bounds": [
+        204,
+        16,
+        241,
+        598
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        0
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9981350140894921,
+      "missingSolidPixels": 137,
+      "extraRasterPixels": 143,
+      "headPartPresent": true
+    },
+    {
+      "unit": "nick",
+      "bounds": [
+        799,
+        13,
+        250,
+        601
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9988100147275405,
+      "missingSolidPixels": 101,
+      "extraRasterPixels": 135,
+      "headPartPresent": true
+    },
+    {
+      "unit": "fahrenheit",
+      "bounds": [
+        192,
+        652,
+        298,
+        591
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9983575270371869,
+      "missingSolidPixels": 142,
+      "extraRasterPixels": 149,
+      "headPartPresent": true
+    },
+    {
+      "unit": "hancock",
+      "bounds": [
+        792,
+        644,
+        262,
+        599
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        0
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9984911931600756,
+      "missingSolidPixels": 138,
+      "extraRasterPixels": 180,
+      "headPartPresent": true
+    },
+    {
+      "unit": "ingram",
+      "bounds": [
+        168,
+        15,
+        294,
+        591
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9987958306841609,
+      "missingSolidPixels": 125,
+      "extraRasterPixels": 165,
+      "headPartPresent": true
+    },
+    {
+      "unit": "mother-isolde",
+      "bounds": [
+        812,
+        20,
+        254,
+        580
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9981866253235697,
+      "missingSolidPixels": 131,
+      "extraRasterPixels": 142,
+      "headPartPresent": true
+    },
+    {
+      "unit": "pickman",
+      "bounds": [
+        195,
+        644,
+        254,
+        600
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9986615725306013,
+      "missingSolidPixels": 110,
+      "extraRasterPixels": 142,
+      "headPartPresent": true
+    },
+    {
+      "unit": "strong",
+      "bounds": [
+        687,
+        646,
+        443,
+        596
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9989153021614737,
+      "missingSolidPixels": 178,
+      "extraRasterPixels": 192,
+      "headPartPresent": true
+    },
+    {
+      "unit": "danse",
+      "bounds": [
+        190,
+        16,
+        312,
+        594
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9984122843825487,
+      "missingSolidPixels": 140,
+      "extraRasterPixels": 172,
+      "headPartPresent": true
+    },
+    {
+      "unit": "desdemona",
+      "bounds": [
+        803,
+        25,
+        338,
+        585
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        0
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9981998637734748,
+      "missingSolidPixels": 148,
+      "extraRasterPixels": 168,
+      "headPartPresent": true
+    },
+    {
+      "unit": "jack-cabot",
+      "bounds": [
+        206,
+        643,
+        286,
+        597
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9986068006252407,
+      "missingSolidPixels": 123,
+      "extraRasterPixels": 147,
+      "headPartPresent": true
+    },
+    {
+      "unit": "kellogg",
+      "bounds": [
+        783,
+        651,
+        317,
+        589
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        -1,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9985076276807429,
+      "missingSolidPixels": 135,
+      "extraRasterPixels": 136,
+      "headPartPresent": true
+    },
+    {
+      "unit": "madison-li",
+      "bounds": [
+        119,
+        46,
+        320,
+        695
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9987444272586662,
+      "missingSolidPixels": 138,
+      "extraRasterPixels": 186,
+      "headPartPresent": true
+    },
+    {
+      "unit": "sarah-lyon",
+      "bounds": [
+        557,
+        47,
+        395,
+        694
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9989698074332356,
+      "missingSolidPixels": 156,
+      "extraRasterPixels": 230,
+      "headPartPresent": true
+    },
+    {
+      "unit": "zeek",
+      "bounds": [
+        62,
+        784,
+        399,
+        721
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        -1,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9991291562281106,
+      "missingSolidPixels": 138,
+      "extraRasterPixels": 230,
+      "headPartPresent": true
+    },
+    {
+      "unit": "cross",
+      "bounds": [
+        544,
+        800,
+        427,
+        706
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        0,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9991745213980446,
+      "missingSolidPixels": 141,
+      "extraRasterPixels": 231,
+      "headPartPresent": true
+    },
+    {
+      "unit": "dima",
+      "bounds": [
+        120,
+        20,
+        292,
+        727
+      ],
+      "bbox64Delta": [
+        1,
+        0,
+        -2,
+        -1
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9986922098119609,
+      "missingSolidPixels": 148,
+      "extraRasterPixels": 188,
+      "headPartPresent": true
+    },
+    {
+      "unit": "maxson",
+      "bounds": [
+        598,
+        18,
+        320,
+        731
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9988925025542634,
+      "missingSolidPixels": 142,
+      "extraRasterPixels": 166,
+      "headPartPresent": true
+    },
+    {
+      "unit": "shaun",
+      "bounds": [
+        115,
+        791,
+        311,
+        726
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9991181439815388,
+      "missingSolidPixels": 107,
+      "extraRasterPixels": 155,
+      "headPartPresent": true
+    },
+    {
+      "unit": "silver-shroud",
+      "bounds": [
+        601,
+        789,
+        322,
+        728
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9989768851837817,
+      "missingSolidPixels": 135,
+      "extraRasterPixels": 196,
+      "headPartPresent": true
+    },
+    {
+      "unit": "sole-survivor",
+      "bounds": [
+        104,
+        38,
+        336,
+        707
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -1,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9986505184400677,
+      "missingSolidPixels": 158,
+      "extraRasterPixels": 190,
+      "headPartPresent": true
+    },
+    {
+      "unit": "virgil",
+      "bounds": [
+        512,
+        28,
+        460,
+        728
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        0,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9991738038168342,
+      "missingSolidPixels": 172,
+      "extraRasterPixels": 187,
+      "headPartPresent": true
+    },
+    {
+      "unit": "x6-88",
+      "bounds": [
+        118,
+        788,
+        304,
+        729
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9989340746488842,
+      "missingSolidPixels": 125,
+      "extraRasterPixels": 185,
+      "headPartPresent": true
+    },
+    {
+      "unit": "dogmeat",
+      "bounds": [
+        542,
+        972,
+        404,
+        535
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 5,
+      "solidCoverage": 0.998977974484007,
+      "missingSolidPixels": 118,
+      "extraRasterPixels": 176,
+      "headPartPresent": true
+    },
+    {
+      "unit": "deathclaw",
+      "bounds": [
+        17,
+        13,
+        814,
+        843
+      ],
+      "bbox64Delta": [
+        0,
+        1,
+        -1,
+        -2
+      ],
+      "parts": 6,
+      "solidCoverage": 0.9989827740043538,
+      "missingSolidPixels": 350,
+      "extraRasterPixels": 407,
+      "headPartPresent": true
+    },
+    {
+      "unit": "robot-dog",
+      "bounds": [
+        946,
+        100,
+        744,
+        734
+      ],
+      "bbox64Delta": [
+        1,
+        1,
+        -2,
+        -2
+      ],
+      "parts": 5,
+      "solidCoverage": 0.9990152226713948,
+      "missingSolidPixels": 238,
+      "extraRasterPixels": 300,
+      "headPartPresent": true
+    }
+  ]
+}
