@@ -221,7 +221,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
 
   const actors = new Map();
   const effects = new Map();
-  let current = { units: [], time: 0, events: [], selection: null, readOnly: false, activeSide: 'blue', boardMode: 'full', borderless: true, benchCount: 9, benchHoverIndex: null, paused: false, live: false, playing: false, playbackSpeed: 1, allowedRows: null, pendingPlacement: null };
+  let current = { units: [], time: 0, events: [], selection: null, readOnly: false, activeSide: 'blue', boardMode: 'full', borderless: true, benchCount: 9, benchHoverIndex: null, paused: false, live: false, playing: false, playbackSpeed: 1, presentationSpeed: 1, particleFx: true, abilityVfx: true, reducedAnimations: false, allowedRows: null, pendingPlacement: null };
   const isAllowedCell = cell => !!cell && (!current.allowedRows || (current.allowedRows[cell.side] || []).includes(cell.row));
   let campaignDeck = null;
   const benchCapacity = () => Math.max(9, Number.isInteger(current.benchCount) ? current.benchCount : 9);
@@ -460,6 +460,11 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
   const createEffect = (key, event) => createCombatEffect(scene, {
     key, event, source: findActor(event.sourceUid), target: findActor(event.targetUid), material,
   });
+  const fxOptions = () => ({
+    particleFx: current.particleFx !== false,
+    abilityVfx: current.abilityVfx !== false,
+    reducedAnimations: !!current.reducedAnimations,
+  });
   const update = incoming => {
     if (disposed) return;
     const priorMode = boardView();
@@ -495,7 +500,8 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       let actor = actors.get(key);
       if (actor && (actor.unit.id !== unit.id || actor.unit.modelId !== unit.modelId || actor.unit.stars !== unit.stars || actor.unit.side !== unit.side)) { disposeActor(actor); actors.delete(key); actor = null; }
       if (!actor) { actor = makeActor(unit); actors.set(key, actor); }
-      const scale = boardView() === 'campaign' ? unit.zone === 'bench' ? .74 : .9 : 1;
+      const presentationScale = Number.isFinite(unit.presentationScale) ? clamp(unit.presentationScale, .7, 1.4) : 1;
+      const scale = (boardView() === 'campaign' ? unit.zone === 'bench' ? .74 : .9 : 1) * presentationScale;
       actor.model.root.scaling.copyFrom(actor.baseScaling).scaleInPlace(scale);
       actor.standingHeight = actor.baseStandingHeight * scale;
       const destination = actorPosition(unit);
@@ -524,7 +530,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     const desiredEffects = new Set();
     (current.events || []).forEach(event => {
       const age = current.time - event.time;
-      if (age < -1e-7 || age > COMBAT_EFFECT_SECONDS || !shouldRenderCombatEffect(event, current.events)) return;
+      if (age < -1e-7 || age > COMBAT_EFFECT_SECONDS || !shouldRenderCombatEffect(event, current.events, fxOptions())) return;
       const key = `${event.time}-${event.type}-${event.sourceUid}-${event.targetUid}`;
       desiredEffects.add(key);
       if (!effects.has(key)) { const effect = createEffect(key, event); if (effect) effects.set(key, effect); }
@@ -580,10 +586,12 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     const activeDelta = current.paused ? 0 : delta;
     motionTime += activeDelta;
     const playbackSpeed = clamp(current.playbackSpeed || 1, 0.25, 4);
+    const presentationSpeed = clamp(current.presentationSpeed || 1, 0.25, 4);
     const replayTime = current.time + (current.playing ? clamp(motionTime - sampleMotionTime, 0, 0.25 / playbackSpeed) * playbackSpeed : 0);
     const fighters = current.units.filter(unit => unit.zone !== 'bench');
     const finished = fighters.length > 0 && ['blue', 'red'].some(side => fighters.some(unit => unit.side === side)
       && !fighters.some(unit => unit.side === side && unit.alive !== false && unit.hp > 0));
+    const winningSide = finished ? ['blue', 'red'].find(side => fighters.some(unit => unit.side === side && unit.alive !== false && unit.hp > 0)) || null : null;
     const effectTime = current.live ? current.time + clamp(motionTime - sampleMotionTime, 0, finished ? 1.5 : .12) : replayTime;
     for (const actor of actors.values()) {
       if (actor.target) {
@@ -598,13 +606,14 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       const reserve = actor.unit.zone === 'bench';
       const presentation = actorCombatPresentation(actor.unit, effectTime, reserve ? [] : current.events);
       if (reserve) { presentation.action = 'idle'; presentation.targetUid = null; }
+      const alive = actor.unit.alive !== false && actor.unit.hp > 0;
+      if (!reserve && alive && winningSide && actor.unit.side === winningSide) presentation.action = 'victory';
       const killer = findActor(presentation.killerUid);
       if (!presentation.killerWeaponType && killer) presentation.killerWeaponType = actorWeaponProfile(killer.unit).weaponType;
-      const target = reserve ? null : findActor(presentation.targetUid || actor.unit.targetUid);
+      const target = reserve || presentation.action === 'victory' ? null : findActor(presentation.targetUid || actor.unit.targetUid);
       const direction = target ? target.position.subtract(actor.position) : new Vector3(0, 0, !current.readOnly ? 1 : actor.unit.side === 'blue' ? -1 : 1);
       if (reserve) actor.model.root.rotation.y = 0;
       else if (direction.lengthSquared() > 0.001) actor.model.root.rotation.y = Math.atan2(direction.x, direction.z);
-      const alive = actor.unit.alive !== false && actor.unit.hp > 0;
       if (!alive && (current.live || !current.readOnly)) {
         if (presentation.deathStartedAt != null && presentation.deathStartedAt !== actor.observedDeathAt) {
           actor.deathMotionStarted = motionTime - (presentation.deathAge ?? 0);
@@ -621,7 +630,8 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       const cameraRight = camera.getDirection(Vector3.Right());
       if (target && direction.lengthSquared() > .001) actor.aimSign = Vector3.Dot(direction, cameraRight) >= 0 ? 1 : -1;
       actor.model.animate({ ...presentation, time: current.readOnly && !current.live ? replayTime : motionTime,
-        action: actor.target && alive ? 'move' : presentation.action, speed: actor.unit.attackSpeed || 1, alive,
+        action: actor.target && alive ? 'move' : presentation.action, speed: actor.unit.attackSpeed || 1,
+        presentationSpeed, alive, role: presentation.role || actor.unit.role, isBoss: actor.unit.isBoss,
         aimSign: actor.aimSign || 1, castRemaining: actor.unit.castRemaining });
       if (reserve && actor.unit.benchIndex === current.draggedBenchIndex) actor.model.meshes.forEach(mesh => { mesh.visibility *= .25; });
       // Chibi heads and headwear are deliberately large. Anchor bars to the
@@ -631,7 +641,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       actor.hud.position.copyFrom(displayPosition); actor.hud.position.y = bounds.top + .28;
       if (inspectedKey === actor.key) camera.target.copyFrom(actor.position).addInPlace(new Vector3(0, actor.standingHeight * 0.5, 0));
     }
-    for (const effect of effects.values()) effect.update(effectTime - effect.event.time);
+    for (const effect of effects.values()) effect.update((effectTime - effect.event.time) * presentationSpeed);
     scene.render();
     publishBenchLayout();
   };

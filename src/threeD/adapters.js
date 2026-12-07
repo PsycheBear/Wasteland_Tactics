@@ -8,14 +8,17 @@ function actor(unit, side, row, col, extra = {}) {
   const stars = unit.stars || 1;
   const maxHp = unit.maxHp || (def.hp || 500) * getStarMultiplier(stars);
   const uid = unit.uid || `${side}:${unit.id}`;
-  const profile = actorWeaponProfile({ ...def, ...unit, id, row, side, modelId: extra.modelId || unit.modelId || id });
+  const modelId = extra.modelId || unit.modelId || id;
+  const profile = actorWeaponProfile({ ...def, ...unit, id, row, side, modelId, role: unit.role || def.role, isBoss: unit.isBoss || !!unit.bossMechanic });
   return {
     uid, instanceId: unit.unitId ? unit.id : unit.uid || unit.id, id, side, stars, row, col,
-    name: unit.name || def.name || id, rawUnitId: unit.id,
+    name: unit.name || def.name || id, rawUnitId: unit.id, modelId,
     hp: unit.currentHp ?? unit.hp ?? maxHp, maxHp, ap: unit.mana ?? unit.ap ?? 0,
     apMax: unit.manaMax ?? unit.apMax ?? def.apMax ?? 100,
     alive: (unit.currentHp ?? unit.hp ?? maxHp) > 0,
     attackSpeed: unit.attackSpeed ?? def.attackSpeed ?? 1,
+    role: profile.role || unit.role || def.role || null,
+    isBoss: !!(profile.isBoss || unit.isBoss || unit.bossMechanic),
     action: 'ready', items: unit.items || [], ...profile, ...extra,
   };
 }
@@ -39,7 +42,16 @@ export function campaignModelId(unit) {
   if (/lorenzo/.test(label)) return 'jack-cabot';
   if (/triggerman/.test(label)) return 'nick';
   if (/talon|gunner/.test(label)) return 'kellogg';
+  if (/sniper|marksman/.test(label)) return 'maccready';
+  if (/caster|psyker|mage/.test(label)) return 'dima';
   return 'cait';
+}
+
+/** Presentation-only silhouette bias for remapped bosses and creeps. */
+export function campaignPresentationScale(unit, modelId = campaignModelId(unit)) {
+  if (unit.isBoss || unit.bossMechanic) return modelId === 'deathclaw' || modelId === 'strong' ? 1.22 : 1.12;
+  if (!UNIT_DATABASE[unit.id]) return modelId === 'deathclaw' ? 1.08 : .92;
+  return 1;
 }
 
 export function campaignSceneUnits({ board = [], bench = [], combatUnits = [], combatEnemies = [], phase, animations = {}, time = 0, events = [] }) {
@@ -64,6 +76,8 @@ export function campaignSceneUnits({ board = [], bench = [], combatUnits = [], c
     const windupDuration = unit._combatTiming?.attackWindup || (unit._effectiveRange === 'melee' || unit.range === 'melee' ? .2 : .3);
     const result = actor(unit, side, side === 'red' ? 3 - localRow : 4 + localRow, position % 7, {
       modelId, localIndex: position, zone: side === 'blue' ? 'board' : 'enemy', action,
+      presentationScale: campaignPresentationScale(unit, modelId),
+      isBoss: !!(unit.isBoss || unit.bossMechanic),
       attackProgress: clock?.attackProgress, attackCharge: clock?.attackProgress, hasAttackClock: !!clock,
       windupRemaining, windupProgress: windupRemaining > 0 ? Math.max(0, Math.min(1, 1 - windupRemaining / windupDuration)) : null,
       castRemaining: Math.max(0, (unit._pendingCast?.resolveAt ?? time) - time), targetUid: recent?.targetUid || unit.targetUid,

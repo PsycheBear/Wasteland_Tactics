@@ -3008,6 +3008,7 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
             <div className="campaign-board-capacity" aria-label="Squad capacity"><span>DEPLOYED</span><strong>{board.filter(Boolean).length}<small> / {level}</small></strong></div>
             {/* Isometric perspective wrapper — tilts the board like a TFT table */}
             {campaign3D && <div className="wt-campaign-3d"><Suspense fallback={<div className="arena-loading">Loading 3D battlefield…</div>}><CampaignArena board={board} bench={bench} combatUnits={combatUnits} combatEnemies={combatEnemies} phase={phase} paused={gamePaused} animations={animations} eventsRef={arenaEvents} selection={selected?.unit ? { side: 'blue', id: selected.unit.uid } : null}
+              presentationSpeed={settings.animationSpeed || 1} particleFx={settings.particleFx !== false} abilityVfx={settings.abilityVfx !== false} reducedAnimations={!!settings.reducedAnimations}
               onBenchLayout={setProjectedBenchSlots} benchHoverIndex={dragOverTarget?.location === 'bench' ? dragOverTarget.index : null}
               draggedBenchIndex={draggedFrom?.location === 'bench' ? draggedFrom.index : null}
               benchOverlay={<CampaignBench integrated projectedSlots={projectedBenchSlots} bench={bench} selected={selected} draggedFrom={draggedFrom} dragOverTarget={dragOverTarget} itemDrag={itemDrag} selectedItem={selectedItem} phase={phase} onUnitClick={handleUnitClick} onUnitPointerDown={handleUnitPointerDown} onUnitContextMenu={handleUnitContextMenu} />}

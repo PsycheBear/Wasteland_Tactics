@@ -25,7 +25,12 @@ export function combatEffectKind(event, source) {
   const mode = unit.attackMode || unit._effectiveRange || (unit.attackRange === 1 ? 'melee' : null) || def.range;
   if (mode === 'melee' || event.projectile === false) return 'melee';
   const weapon = event.weaponType || unit.weaponType || getWeaponType(unit.modelId || unit.id);
-  return weapon === 'energy' ? 'energy' : weapon === 'healer' ? 'support' : weapon === 'explosive' ? 'explosive' : 'ballistic';
+  if (weapon === 'energy' || event.weaponKind === 'energy' || event.weaponKind === 'arcane') return 'energy';
+  if (weapon === 'healer' || event.weaponKind === 'medical') return 'support';
+  if (weapon === 'explosive' || event.weaponKind === 'launcher') return 'explosive';
+  if (weapon === 'stealth' || event.weaponKind === 'stealth') return 'stealth';
+  if (unit.role === 'sniper' || event.weaponKind === 'sniper' || event.weaponKind === 'rifle' || event.weaponKind === 'musket') return 'ballistic';
+  return 'ballistic';
 }
 
 function star(scene, name, material) {
@@ -56,7 +61,7 @@ export function createCombatEffect(scene, { key, event, source, target, material
   if (!kind) return null;
   const meshes = [];
   const color = kind === 'energy' ? '#e77c4c' : kind === 'support' || kind === 'heal' || kind === 'revive' ? '#92d6a0'
-    : kind === 'ability' ? '#8ccbd0' : kind === 'death' ? '#aa9a7b' : '#f6d58d';
+    : kind === 'ability' ? '#8ccbd0' : kind === 'stealth' ? '#b78cff' : kind === 'death' ? '#aa9a7b' : '#f6d58d';
   const mat = material(`combat-fx-${color}`, color, { unlit: true });
   const white = material('combat-fx-core', '#fff1c8', { unlit: true });
   const add = (mesh, role, ownMaterial = mat) => {
@@ -76,7 +81,8 @@ export function createCombatEffect(scene, { key, event, source, target, material
   to.y += targetHeight * .48;
   let flash = null, tracer = null, spark = null, slash = null, ring = null;
   const dust = [];
-  if (['ballistic', 'energy', 'support', 'explosive'].includes(kind)) {
+  const sniper = source?.unit?.role === 'sniper' || ['rifle', 'musket', 'sniper'].includes(event.weaponKind);
+  if (['ballistic', 'energy', 'support', 'explosive', 'stealth'].includes(kind)) {
     flash = add(star(scene, `muzzle-${key}`, white), 'muzzle', white); flash.position.copyFrom(from);
     tracer = add(CreateCylinder(`tracer-${key}`, { height: 1, diameter: 1, tessellation: 5 }, scene), 'tracer');
     spark = add(star(scene, `impact-${key}`, mat), 'impact'); spark.position.copyFrom(to);
@@ -111,13 +117,14 @@ export function createCombatEffect(scene, { key, event, source, target, material
       const posedMuzzle = age < (burst ? .28 : .12) && source?.model?.getMuzzleWorldPosition?.();
       if (posedMuzzle && [posedMuzzle.x, posedMuzzle.y, posedMuzzle.z].every(Number.isFinite)) from.copyFrom(posedMuzzle);
       flash.position.copyFrom(from);
-      flash.visibility = clamp(1 - flashAge / .115); flash.scaling.setAll(.8 + clamp(flashAge / .1) * .6);
-      const travel = burst ? .08 : kind === 'energy' ? .10 : .18;
+      flash.visibility = clamp(1 - flashAge / (kind === 'stealth' ? .08 : .115)) * (kind === 'stealth' ? .7 : 1);
+      flash.scaling.setAll((kind === 'stealth' ? .55 : .8) + clamp(flashAge / .1) * .6);
+      const travel = burst ? .08 : kind === 'energy' ? .10 : sniper ? .28 : kind === 'stealth' ? .14 : .18;
       const shotAge = burst && age < .26 ? age % .085 : age;
       const head = Vector3.Lerp(from, to, clamp(shotAge / travel));
-      const tail = Vector3.Lerp(from, to, clamp((shotAge - (kind === 'energy' ? .1 : .045)) / travel));
-      segment(tracer, tail, head, kind === 'energy' ? .055 : .035);
-      tracer.visibility = age < (burst ? .28 : travel + .10) ? 1 : 0;
+      const tail = Vector3.Lerp(from, to, clamp((shotAge - (kind === 'energy' ? .1 : sniper ? .08 : .045)) / travel));
+      segment(tracer, tail, head, kind === 'energy' ? .055 : sniper ? .028 : kind === 'stealth' ? .022 : .035);
+      tracer.visibility = age < (burst ? .28 : travel + .10) ? (kind === 'stealth' ? .65 : 1) : 0;
       spark.visibility = clamp(1 - Math.abs(age - travel) / .12); spark.scaling.setAll(.6 + t);
     }
     if (slash) { slash.alpha = clamp(1 - age / .34) * .9; slash.scaling.setAll(.6 + clamp(age / .3) * .7); }
@@ -133,7 +140,11 @@ export function createCombatEffect(scene, { key, event, source, target, material
 }
 
 /** Lab records attack + damage at the same instant. Show a single shot for that pair. */
-export function shouldRenderCombatEffect(event, events = []) {
+export function shouldRenderCombatEffect(event, events = [], options = {}) {
+  const abilityLike = ['heal', 'revive', 'ability'].includes(event.type);
+  if (options.abilityVfx === false && abilityLike) return false;
+  if (options.particleFx === false && !abilityLike && event.type !== 'death') return false;
+  if (options.reducedAnimations && event.type === 'death') return false;
   if (event.type === 'attack') return true;
   if (damageEvents.has(event.type) && !event.renderOnly && events.some(other => other.type === 'attack'
     && other.sourceUid === event.sourceUid && other.targetUid === event.targetUid && Math.abs(other.time - event.time) < .00001)) return false;

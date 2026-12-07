@@ -11,13 +11,13 @@ const storedBorderless = () => {
 };
 
 /** Thin React boundary: Babylon owns the canvas, rules own every unit and outcome. */
-export default function Arena3D({ units = [], time = 0, events = [], selection = null, pendingPlacement = null, onCellClick, onUnitClick, onUnitMove, onDropCell, onReady, onBenchLayout, benchOverlay, benchCount = 9, benchHoverIndex = null, draggedBenchIndex = null, readOnly = false, activeSide = 'blue', boardMode = 'full', paused = false, live = false, playing = false, playbackSpeed = 1, allowedRows = null, onUnavailable, modelFactory }) {
+export default function Arena3D({ units = [], time = 0, events = [], selection = null, pendingPlacement = null, onCellClick, onUnitClick, onUnitMove, onDropCell, onReady, onBenchLayout, benchOverlay, benchCount = 9, benchHoverIndex = null, draggedBenchIndex = null, readOnly = false, activeSide = 'blue', boardMode = 'full', paused = false, live = false, playing = false, playbackSpeed = 1, presentationSpeed = 1, particleFx = true, abilityVfx = true, reducedAnimations = false, allowedRows = null, onUnavailable, modelFactory }) {
   const canvas = useRef(null);
   const controller = useRef(null);
   const latest = useRef(null);
   const [borderlessPreference, setBorderlessPreference] = useState(storedBorderless);
   const borderless = boardMode === 'campaign' && borderlessPreference;
-  latest.current = { units, time, events, selection, pendingPlacement, readOnly, activeSide, boardMode, borderless, paused, live, playing, playbackSpeed, allowedRows, benchCount, benchHoverIndex, draggedBenchIndex, onBenchLayout, onCellClick, onUnitClick, onUnitMove, onDropCell, onReady, onUnavailable, modelFactory };
+  latest.current = { units, time, events, selection, pendingPlacement, readOnly, activeSide, boardMode, borderless, paused, live, playing, playbackSpeed, presentationSpeed, particleFx, abilityVfx, reducedAnimations, allowedRows, benchCount, benchHoverIndex, draggedBenchIndex, onBenchLayout, onCellClick, onUnitClick, onUnitMove, onDropCell, onReady, onUnavailable, modelFactory };
   const [unavailable, setUnavailable] = useState('');
   const [preparing, setPreparing] = useState(true);
   const [inspecting, setInspecting] = useState(false);
@@ -71,8 +71,8 @@ export default function Arena3D({ units = [], time = 0, events = [], selection =
     };
   }, []);
   useEffect(() => {
-    controller.current?.update({ units, time, events, selection, pendingPlacement, readOnly, activeSide, boardMode, borderless, paused, live, playing, playbackSpeed, allowedRows, benchCount, benchHoverIndex, draggedBenchIndex });
-  }, [units, time, events, selection, pendingPlacement, readOnly, activeSide, boardMode, borderless, paused, live, playing, playbackSpeed, allowedRows, benchCount, benchHoverIndex, draggedBenchIndex]);
+    controller.current?.update({ units, time, events, selection, pendingPlacement, readOnly, activeSide, boardMode, borderless, paused, live, playing, playbackSpeed, presentationSpeed, particleFx, abilityVfx, reducedAnimations, allowedRows, benchCount, benchHoverIndex, draggedBenchIndex });
+  }, [units, time, events, selection, pendingPlacement, readOnly, activeSide, boardMode, borderless, paused, live, playing, playbackSpeed, presentationSpeed, particleFx, abilityVfx, reducedAnimations, allowedRows, benchCount, benchHoverIndex, draggedBenchIndex]);
   const toggleBorderless = () => {
     const next = !borderlessPreference;
     setBorderlessPreference(next); setInspecting(false);
