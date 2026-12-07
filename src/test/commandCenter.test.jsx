@@ -57,8 +57,9 @@ describe('Command center navigation', () => {
     render(<CommandHeader mode="lab" onNavigate={navigate} />);
     fireEvent.click(screen.getByRole('button', { name: 'Battle Lab' }));
     expect(navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
     fireEvent.click(screen.getByRole('button', { name: 'Loadout Lab' }));
-    expect(navigate.mock.calls).toEqual([['practice'], ['benchmark']]);
+    expect(navigate.mock.calls).toEqual([['menu'], ['practice'], ['benchmark']]);
   });
 });

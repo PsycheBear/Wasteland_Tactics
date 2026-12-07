@@ -21,7 +21,7 @@
 .command-page :focus-visible, .command-header :focus-visible { outline: 2px solid #e4c389; outline-offset: 3px; }
 .command-page a { color: var(--command-blue); }
 .command-header { max-width: 1760px; margin: 0 auto; min-height: 82px; border-bottom: 1px solid var(--command-line); display: flex; gap: 24px; align-items: center; justify-content: space-between; font-family: 'Segoe UI',system-ui,sans-serif; }
-.command-brand { display: flex; align-items: center; gap: 10px; color: #eef3ed; font-size: 14px; font-weight: 700; letter-spacing: .09em; line-height: 1.4; flex-shrink: 0; }
+.command-brand { display: flex; align-items: center; gap: 10px; color: #eef3ed; font-size: 14px; font-weight: 700; letter-spacing: .09em; line-height: 1.4; flex-shrink: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: inherit; }
 .command-brand small { display: block; font: 11px/1.5 'Share Tech Mono',monospace; color: #98acb9; font-weight: 400; letter-spacing: .08em; margin-top: 3px; }
 .command-brand > span:last-child { white-space: nowrap; }
 .arena-accessible-grid { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }

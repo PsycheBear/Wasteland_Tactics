@@ -1,0 +1,76 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import App, { modeFromHash } from '../components/App.jsx';
+import CommandHeader from '../components/CommandHeader.jsx';
+
+vi.mock('../components/BattleLab.jsx', () => ({
+  default: ({ onNavigate }) => (
+    <div>
+      <h1>Battle Lab Probe</h1>
+      <button type="button" onClick={() => onNavigate('menu')}>Back home</button>
+    </div>
+  ),
+}));
+vi.mock('../components/Game.jsx', () => ({
+  default: () => <h1>Campaign Probe</h1>,
+}));
+vi.mock('../components/PracticeRoom.jsx', () => ({ default: () => <h1>Practice Probe</h1> }));
+vi.mock('../components/UnitBenchmark.jsx', () => ({ default: () => <h1>Loadout Lab Probe</h1> }));
+vi.mock('../components/CharacterArtReview.jsx', () => ({ default: () => <h1>Gallery Probe</h1> }));
+
+beforeEach(() => {
+  localStorage.clear();
+  window.history.replaceState(null, '', '/');
+});
+afterEach(cleanup);
+
+describe('main menu routing', () => {
+  it('maps an empty hash to the title screen and keeps deep links intact', () => {
+    expect(modeFromHash('')).toBe('menu');
+    expect(modeFromHash('#')).toBe('menu');
+    expect(modeFromHash('#home')).toBe('menu');
+    expect(modeFromHash('#menu')).toBe('menu');
+    expect(modeFromHash('#lab')).toBe('lab');
+    expect(modeFromHash('#lab=abc')).toBe('lab');
+    expect(modeFromHash('#campaign')).toBe('campaign');
+    expect(modeFromHash('#unknown')).toBe('lab');
+  });
+
+  it('opens the title screen on first load and routes into each mode without touching saves', async () => {
+    localStorage.setItem('wt_save', 'campaign-checkpoint');
+    localStorage.setItem('wt_battle_lab_v1', 'lab-checkpoint');
+    const before = {
+      wt_save: localStorage.getItem('wt_save'),
+      wt_battle_lab_v1: localStorage.getItem('wt_battle_lab_v1'),
+    };
+
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Welcome to Vault 38.' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/checkpoint is waiting/i);
+    expect(localStorage.getItem('wt_save')).toBe(before.wt_save);
+    expect(localStorage.getItem('wt_battle_lab_v1')).toBe(before.wt_battle_lab_v1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Battle Lab' }));
+    expect(await screen.findByRole('heading', { name: 'Battle Lab Probe' })).toBeTruthy();
+    expect(window.location.hash).toBe('#lab');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back home' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome to Vault 38.' })).toBeTruthy();
+    expect(window.location.hash).toBe('#home');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Campaign' }));
+    expect(await screen.findByRole('heading', { name: 'Campaign Probe' })).toBeTruthy();
+    expect(window.location.hash).toBe('#campaign');
+    expect(localStorage.getItem('wt_save')).toBe(before.wt_save);
+    expect(localStorage.getItem('wt_battle_lab_v1')).toBe(before.wt_battle_lab_v1);
+  });
+
+  it('lets command-center navigation return home', () => {
+    const navigate = vi.fn();
+    render(<CommandHeader mode="lab" onNavigate={navigate} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Return to title screen' }));
+    expect(navigate.mock.calls).toEqual([['menu'], ['menu']]);
+  });
+});

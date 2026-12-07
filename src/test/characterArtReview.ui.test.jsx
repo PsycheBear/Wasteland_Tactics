@@ -47,6 +47,8 @@ describe('isolated character art review', () => {
     expect(modeFromHash('#campaign')).toBe('campaign');
     expect(modeFromHash('#practice=example')).toBe('practice');
     expect(modeFromHash('#benchmark=example')).toBe('benchmark');
+    expect(modeFromHash('')).toBe('menu');
+    expect(modeFromHash('#home')).toBe('menu');
     expect(modeFromHash('#unknown')).toBe('lab');
     localStorage.setItem('wt_battle_lab_v1', 'existing-lab-save');
     localStorage.setItem('wt_save', 'existing-campaign-save');
