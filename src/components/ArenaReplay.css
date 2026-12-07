@@ -26,10 +26,25 @@
 .arena-unit-ap i { background: #bb9bf5; }
 .arena-unit-shield { position: absolute; right: -10%; top: 18%; color: #edf9ff; background: #234855e0; border-radius: 3px; padding: 1px 3px; font: 10px 'Share Tech Mono',monospace; }
 .arena-unit-status { position: absolute; top: 9%; left: -30%; right: -30%; text-align: center; color: #ffe3a3; text-shadow: 0 1px 4px #000; font: 10px 'Share Tech Mono',monospace; }
-.arena-unit[data-action='casting'] .arena-unit-art,.arena-unit[data-action='cast'] .arena-unit-art { filter: drop-shadow(0 0 6px #e6c178); }
+.arena-unit[data-action='casting'] .arena-unit-art,.arena-unit[data-action='cast'] .arena-unit-art,.arena-unit[data-action='ability'] .arena-unit-art { filter: drop-shadow(0 0 6px #e6c178); animation: arena-cast calc(.55s / var(--wt-anim-speed, 1)) ease-out; }
 .arena-unit[data-action='stunned'] .arena-unit-art { filter: grayscale(.8); }
+.arena-unit[data-action='attack'][data-attack-mode='melee'] .arena-unit-art { animation: arena-melee calc(.45s / var(--wt-anim-speed, 1)) cubic-bezier(.22,1,.36,1); }
+.arena-unit[data-action='attack'][data-attack-mode='ranged'] .arena-unit-art { animation: arena-ranged calc(.45s / var(--wt-anim-speed, 1)) cubic-bezier(.22,1,.36,1); }
+.arena-unit[data-action='attack'][data-role='sniper'] .arena-unit-art { animation: arena-sniper calc(.65s / var(--wt-anim-speed, 1)) cubic-bezier(.22,1,.36,1); }
+.arena-unit[data-action='hit'] .arena-unit-art { animation: arena-hit calc(.35s / var(--wt-anim-speed, 1)) ease-out; }
+.arena-unit[data-action='victory'] .arena-unit-art { animation: arena-victory calc(1.2s / var(--wt-anim-speed, 1)) ease-in-out infinite; }
+.arena-unit[data-action='windup'] .arena-unit-art { transform: scale(1.04) translateY(-2%); filter: brightness(1.08); }
 .arena-unit.is-defeated { opacity: .22; filter: grayscale(1); }
 .arena-unit.is-defeated .arena-unit-art { transform: rotate(65deg) scale(.75); transform-origin: bottom center; }
+@keyframes arena-melee { 0% { transform: translate(0,0) rotate(0); } 35% { transform: translate(12%,-4%) rotate(8deg); } 100% { transform: translate(0,0) rotate(0); } }
+@keyframes arena-ranged { 0% { transform: translate(0,0); } 25% { transform: translate(-8%,0) scale(.97); } 100% { transform: translate(0,0) scale(1); } }
+@keyframes arena-sniper { 0% { transform: translate(0,0) scale(1); } 40% { transform: translate(-4%,-3%) scale(1.02); filter: brightness(1.15); } 70% { transform: translate(-10%,0) scale(.96); } 100% { transform: translate(0,0) scale(1); } }
+@keyframes arena-hit { 0% { transform: translate(0,0); filter: brightness(1); } 40% { transform: translate(10%,2%) rotate(-4deg); filter: brightness(1.35); } 100% { transform: translate(0,0); } }
+@keyframes arena-cast { 0% { transform: scale(1); } 40% { transform: scale(1.12) translateY(-6%); } 100% { transform: scale(1); } }
+@keyframes arena-victory { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8%) scale(1.05); } }
+@media(prefers-reduced-motion:reduce) {
+  .arena-unit[data-action] .arena-unit-art { animation: none !important; }
+}
 .arena-replay-effects { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; overflow: visible; }
 @media(max-width:680px) { .battle-lab .lab-arena[data-view='isometric'] .lab-combat-surface { transform: perspective(800px) rotateX(12deg); margin: -5px 0; } .arena-unit-name { font-size: 9px; } .arena-unit-status { font-size: 8px; } .arena-unit-shield { font-size: 8px; } }
 @media(prefers-reduced-motion:reduce) { .arena-unit { transition: none; } }

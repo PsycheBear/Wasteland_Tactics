@@ -13,7 +13,9 @@ function Standee({ unit }) {
   const def = UNIT_DATABASE[unit.id];
   const src = hasPortrait(def?.portraitBase) ? getPortraitUrl(def.portraitBase, unit.stars || 1, unit.id) : IMAGES[unit.id]?.[unit.stars || 1] || IMAGES[unit.id]?.[1];
   const p = position(unit);
-  return <div className={`arena-unit ${unit.alive ? '' : 'is-defeated'}`} data-side={unit.side} data-action={unit.action} style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: 10 + unit.row }} aria-hidden="true">
+  const action = unit.victory ? 'victory' : unit.action;
+  const role = unit.role || def?.role || '';
+  return <div className={`arena-unit ${unit.alive ? '' : 'is-defeated'}`} data-side={unit.side} data-action={action} data-role={role} data-attack-mode={unit.attackMode || ''} style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: 10 + unit.row }} aria-hidden="true">
     <span className="arena-unit-shadow" />
     {src && !failed ? <img className="arena-unit-art" src={src} alt="" draggable={false} onError={() => setFailed(true)} /> : <span className="arena-unit-placeholder">{def?.name?.slice(0, 2) || 'SY'}</span>}
     <span className="arena-unit-stars">{unit.summoned ? 'SYNTH' : '★'.repeat(unit.stars || 1)}</span>
@@ -21,7 +23,7 @@ function Standee({ unit }) {
     <span className="arena-unit-hp"><i style={{ width: `${Math.max(0, Math.min(100, unit.hp / Math.max(1, unit.maxHp) * 100))}%` }} /></span>
     <span className="arena-unit-ap"><i style={{ width: `${Math.max(0, Math.min(100, unit.ap / (unit.apMax || 100) * 100))}%` }} /></span>
     {unit.shield > 0 && <span className="arena-unit-shield">{Math.round(unit.shield)}</span>}
-    {['casting', 'cast', 'windup', 'stunned'].includes(unit.action) && <span className="arena-unit-status">{unit.action === 'cast' ? 'CAST' : unit.action.toUpperCase()}</span>}
+    {['casting', 'cast', 'windup', 'stunned', 'attack', 'hit', 'ability', 'victory'].includes(action) && <span className="arena-unit-status">{action === 'cast' ? 'CAST' : String(action).toUpperCase()}</span>}
   </div>;
 }
 

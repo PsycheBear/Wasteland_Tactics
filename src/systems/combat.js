@@ -2144,7 +2144,10 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     const resolveCast = (unit, isEnemy) => {
       const allies = isEnemy ? eUnits : pUnits;
       const foes = isEnemy ? pUnits : eUnits;
-      let abilityTarget = unit.id === 'dima' ? allies.filter(ally => ally.currentHp <= 0).sort((a, b) => a.position - b.position)[0] : null;
+      const dimaReviveTargets = unit.id === 'dima'
+        ? allies.filter(ally => ally.currentHp <= 0).sort((a, b) => a.position - b.position).slice(0, unit.stars >= 3 ? 2 : 1)
+        : [];
+      let abilityTarget = unit.id === 'dima' ? dimaReviveTargets[0] || null : null;
       const castMultiplier = (isEnemy ? 1 : abilityMult) * (1 + (unit.itemAbilityPower || 0));
       const triggered = triggerAbility(unit, allies, foes, logs, castMultiplier, abilityUnits);
       if (triggered) {
@@ -2168,6 +2171,10 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
             spawnVFX('heal', { targetUid: abilityTarget.uid }, rectMap);
           } else if (unit.id === 'curie') {
             allies.filter(a => a.currentHp > 0).forEach(a => spawnVFX('heal', { targetUid: a.uid }, rectMap));
+          } else if (unit.id === 'dima') {
+            // Render-only revive pulses; combat HP was already restored above.
+            dimaReviveTargets.filter(ally => ally.currentHp > 0)
+              .forEach(ally => spawnVFX('revive', { fromUid: unit.uid, targetUid: ally.uid, unitId: unit.id }, rectMap));
           }
         }
         // Item: Jet Injector — heal 15% max HP on ability cast
@@ -2538,6 +2545,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
           target.kelloggRevived = true;
           dyingUnits = dyingUnits.filter(uid => uid !== target.uid);
           logs.unshift(`[FIX] ${target.name}'s Immortal Synth! Revived with 30% HP!`);
+          spawnVFX('revive', { fromUid: target.uid, targetUid: target.uid, unitId: target.id }, rectMap);
         }
         // Ghoul death radiation: deal 20% max HP to all enemies on death
         if (target.isGhoul && target.ghoulDeathRadiation) {
@@ -2568,6 +2576,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         reviveUsed = true;
         logs.unshift(`[HEAL] Support revives ${reviveTarget.name} at 30% HP!`);
         sound.ability();
+        spawnVFX('revive', { targetUid: reviveTarget.uid, unitId: reviveTarget.id }, rectMap);
       }
     }
 
