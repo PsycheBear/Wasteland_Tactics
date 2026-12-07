@@ -1,27 +1,32 @@
 # Remaining work
 
-Status after final pass (May 2026). The core loop is playable; CI is green for build and tests.
+Status after the Dec 2026 Shelter rebuild and audit cleanup. The redesign is functionally advanced: Campaign, Battle Lab, Practice, Loadout Lab, and art galleries ship with a large automated suite. CI builds and deploys `Main` to GitHub Pages.
 
 ## Automated checks
 
 | Check | Status |
 |-------|--------|
-| `npm run lint` | Pass (0 errors; optional hook-deps warnings in a few components) |
-| `npm run test` | Pass (19 tests) |
-| `npm run build` | Pass → `dist/` |
+| `npm run test:run` | Pass (Vitest; hundreds of tests across campaign, lab, practice, 3D, and galleries) |
+| `npm run build` | Pass → `dist/` (Vite warns on large Babylon / Game chunks) |
+| `npm run lint` | **Not configured** — no lint script in `package.json` |
 
-## User-actionable only
+## Still open (by design or backlog)
 
 | Item | Notes |
 |------|--------|
-| **Stripe payments** | Meta shop / cosmetics monetization — not wired; needs Stripe account, keys, and checkout UI |
-| **Optional custom art** | Drop PNGs in `public/images/units/` per `docs/IMAGE_DROP_FOLDER.md`, or generate via `docs/GROK_IMAGE_PROMPTS.md`; game defaults to SVG icons and letter placeholders |
-| **Discord / social URLs** | Footer links in `Game.jsx` still point at `https://discord.com` placeholders — replace with real invite URLs when ready |
-| **Regenerate icon PNGs (optional)** | `npm run generate:assets` if you change `scripts/generate-icons.js` source art |
+| **Art restyling / attack animations** | Owned by separate workers; not part of the audit-code cleanup. |
+| **Dedicated boss / creep sculpts** | Campaign creeps and bosses still reuse roster silhouettes. See `docs/3D_ASSETS.md` and `docs/OVERHAUL_REFERENCES.md`. |
+| **Authored GLB characters** | Local GLB override pipeline exists; no production `.glb` files ship yet. |
+| **Campaign ↔ Battle Lab ability parity** | Shared rules live in `combatRules.js`; ability handlers, movement, augments, and bosses remain mode-specific. Matrix in `docs/COMBAT_ENGINE_PARITY.md`. |
+| **Real payments / Discord invites** | Fake Stripe-style currency packs and generic Discord placeholders were removed from Campaign UI. Wire real checkout or community URLs only when product-ready. |
+| **Production weight** | Prefer WebP over duplicate source PNGs where runtime already uses WebP. Babylon `Arena3D` chunk and large audio remain the main download costs. |
+| **Tauri desktop smoke** | Config present (`tauri:dev` / `tauri:build`); full Windows WebView + WebGL verification still recommended before advertising desktop builds. |
+| **Optional custom portraits** | Drop PNGs under `public/images/units/` per `docs/IMAGE_DROP_FOLDER.md`. |
 
-## Shipped in codebase (no action required)
+## Shipped (no action required)
 
-- Item components and completed items use `public/images/icons/*.svg` via `iconImg` in `src/data/items.js`
-- `GameIcon.jsx` renders SVG/PNG or a letter badge (no emoji fallbacks)
-- Dev server: `npm run dev` → Vite (typically `http://localhost:5173`) — see README Quick Start
-- GitHub Pages deploy on push to `Main` (`.github/workflows/deploy-pages.yml`)
+- Shelter art direction through V15 docs under `docs/`
+- Painted 2.5D roster (39 illustrated identities) with procedural fallback behind `characterStyle: 'procedural'`
+- Battle Lab / Practice / Loadout Lab with workers, share links, and separate save keys
+- Campaign shop lock migration (`wt_save` v3), accessible menu-exit dialog, tutorial WebP art
+- Deploy on push to `Main` via `.github/workflows/deploy-pages.yml`

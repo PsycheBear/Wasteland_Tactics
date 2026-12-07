@@ -82,7 +82,7 @@ The command-center navigation connects four game modes and the Character Gallery
 | **Practice** | Rehearse a shop transition with caps, XP, a nine-slot bench, finite shared unit pools, automatic upgrades, equipment crafting, and a configurable clock. |
 | **Loadout Lab** | Compare two loadouts and an unequipped control against configurable stationary targets. Rank extra items or replacements and inspect damage, DPS, mana, cast markers, and fixed-time samples. |
 | **Campaign** | Play the survival run, use configurable purchasing shortcuts, and copy a saved preparation squad into the Battle Lab. |
-| **Character Gallery** | Inspect all39 painted characters beside their portraits, with pose and camera controls. |
+| **Character Gallery** | Inspect all 39 painted characters beside their portraits, with pose and camera controls. |
 
 Practice includes three starting scenarios, target-unit highlights, contested pool controls, configurable keys, spending/upgrade/missed-target review, validated share links, and exact scenario restart including the shop's random state. Finished drills freeze gameplay until a new starting scenario is loaded or configured. **Save starting scenario** captures a repeatable baseline; **Restart scenario** restores it. Practice keys default to **1–5** to buy, **D** to reroll, **F** for XP, and **E** to sell the selected unit.
 
@@ -98,9 +98,9 @@ Development: `npm run dev`, then open the printed local URL. `npm run test:run` 
 
 ### Shelter-style 3D and Windows desktop
 
-Battle Lab, Practice, and Campaign now default to a real Babylon.js 3D arena. The 39 roster entries use original articulated mesh characters with oversized expressive heads, compact bodies, bold outlines, faction costumes, and flat warm colors inspired by Fallout Shelter. Dogmeat, Robot Dog, and Deathclaw have distinct creature rigs. Camera orbit/zoom, model picking/dragging, health/AP bars, attack/cast/death poses, projectiles, shadows, and world props share the authoritative game state. Tactical view remains available for keyboard placement or devices without WebGL.
+Battle Lab, Practice, and Campaign now default to a real Babylon.js 3D arena. The 39 painted roster identities ship as 2.5D cutouts by default (procedural articulated Shelter meshes remain available for gallery/tests). Dogmeat, Robot Dog, and Deathclaw have distinct creature treatments. Camera orbit/zoom, model picking/dragging, health/AP bars, attack/cast/death poses, projectiles, shadows, and world props share the authoritative game state. Tactical view remains available for keyboard placement or devices without WebGL.
 
-These are a procedural character art pass. Campaign creeps and bosses currently reuse suitable roster silhouettes; dedicated boss/creep sculpts and production artist-authored rigs remain future art work. The [local GLB pipeline](docs/3D_ASSETS.md) allows individual characters to be replaced by animated glTF 2.0 assets without rewriting game rules. Default characters and rendering work without remote asset services.
+Campaign creeps and bosses currently reuse suitable roster silhouettes; dedicated boss/creep sculpts and production artist-authored rigs remain future art work. The [local GLB pipeline](docs/3D_ASSETS.md) allows individual characters to be replaced by animated glTF 2.0 assets without rewriting game rules. Default characters and rendering work without remote asset services. Dual campaign vs lab combat engines and their shared rules are documented in [COMBAT_ENGINE_PARITY.md](docs/COMBAT_ENGINE_PARITY.md).
 
 The [image-generated second art pass](docs/art/README.md) sharpens faces, clothing, power armor, boots, and weapons using a generated modeling sheet. A bundled eight-surface texture atlas adds illustrated stitching, leather, metal panels, fur, and scales to the actual meshes while preserving faction colors. The source images and exact generation prompts are saved in the repository.
 
@@ -114,11 +114,11 @@ The desktop stack is **Babylon.js + React inside Tauri's Rust shell**. This keep
 
 | | |
 |---|---|
-| **Unit Drafting** | 22 units across 8 synergy traits — pull from a shared shop and roll for upgrades |
+| **Unit Drafting** | 31 units in `UNIT_DATABASE` (39 painted identities) across 13 synergy traits — shared shop and star upgrades |
 | **Synergy Engine** | Stack matching traits to unlock tiered buffs that warp the whole fight |
 | **Item Crafting** | 7 components combine into 25 completed items — equip up to 3 per unit |
-| **Augments** | 20 strategy-defining mutations offered at key rounds |
-| **Boss Encounters** | 5 boss rounds with unique mechanics — culminating in Mothman's darkness shroud at round 35 |
+| **Augments** | 23 strategy-defining mutations (incl. companion-tied offers) with Vault perk card art |
+| **Boss Encounters** | Escalating boss rounds with unique mechanics — culminating in Mothman's darkness shroud |
 | **Difficulty Modes** | Easy / Normal / Hard / Survival — picks at run start, persists across reloads |
 | **Smart Ghost AI** | PvP ghost squads use a synergy-aware scorer instead of random picks |
 | **Auto-Combat** | Pip-Boy-styled animations, floating damage, status effects, ability flashes |
@@ -177,17 +177,16 @@ src/
 │   ├── ReplayViewer.jsx
 │   └── Lucky38Carousel.jsx
 ├── hooks/
-│   ├── useGameState.js   # reducer scaffold for future migration
 │   └── useSave.js        # localStorage + replay persistence
 ├── lib/
 │   ├── logger.js         # ring-buffer error log
 │   └── buildCodec.js     # base64 build export/import
 ├── data/
-│   ├── units.js          # 22 unit defs + lore + portrait hooks
-│   ├── traits.js         # 8 synergy traits
+│   ├── units.js          # 31 unit defs + lore + portrait hooks
+│   ├── traits.js         # 13 synergy traits (9 faction + 4 role)
 │   ├── items.js          # 7 components + 25 completed items
-│   ├── augments.js       # 20 round-reward augments
-│   ├── bosses.js         # 5 boss encounters (including Mothman)
+│   ├── augments.js       # 23 round-reward augments (+ perk art)
+│   ├── bosses.js         # boss encounters (including Mothman)
 │   ├── difficulty.js     # 4 difficulty modes
 │   ├── lore.js           # canon Fallout lore blurbs
 │   └── constants.js
