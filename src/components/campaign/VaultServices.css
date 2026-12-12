@@ -1,0 +1,74 @@
+.vault-services {
+  display: flex; flex-direction: column; overflow: hidden;
+}
+[data-phase="menu"] :is([role="alertdialog"], [aria-labelledby="wt-import-save-title"]) {
+  --ui-text: var(--cream, #fff2cb); --ui-text-dim: #cadae0; --ui-panel: var(--steel, #102e40);
+  --ui-hover: #2a5872; --ui-bg-solid: #225677; --ui-border: #508198; --ui-border-dim: #376485;
+  --ui-primary: var(--brass, #ffce54);
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+.vault-services .launch-background { --scene: var(--commonwealth); }
+.vault-services .launch-background::after { background: linear-gradient(#051d2dbf, #0d293747 45%, #071d2de0); }
+.vault-service-body { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.vault-toolbar {
+  z-index: 2; display: flex; flex: none; align-items: center; justify-content: space-between;
+  gap: 1.2em; padding: .77em max(2vw, (100vw - 1480px) / 2);
+  font: 800 clamp(15px, 1.32vw, 21px)/1 var(--vault-display); color: var(--cream);
+  background: linear-gradient(#245470, #102e40); border-bottom: .19em solid var(--brass);
+  box-shadow: 0 3px #081d28, 0 .45em 1.1em #061c277a, inset 0 -.21em #0c2533;
+}
+.vault-toolbar .launch-profile { font-size: 1em; }
+.vault-toolbar nav { display: flex; justify-content: center; gap: .29em; }
+.vault-toolbar nav button, .vault-radio summary, .vault-radio button {
+  height: 2.55em; padding: .5em .82em; display: flex; align-items: center;
+  justify-content: center; gap: .45em; text-shadow: 0 1px 1px #081d28;
+  box-shadow: var(--rim); background: var(--enamel); border: 2px solid var(--ink);
+  white-space: nowrap; border-radius: .4em; cursor: pointer; letter-spacing: .025em;
+}
+.vault-toolbar .launch-symbol { color: var(--brass); }
+.vault-toolbar nav button[aria-current], .vault-radio[open] summary {
+  color: var(--ink); background: var(--yellow); text-shadow: 0 1px #fff4bc;
+  box-shadow: inset 0 2px #fff1b9, inset 0 -3px #c9873e, 0 2px var(--ink);
+}
+.vault-toolbar :is(button[aria-current], .vault-radio[open] summary) .launch-symbol { color: var(--ink); }
+.vault-radio { position: relative; }
+.vault-radio summary { list-style: none; padding: 0; width: 2.55em; }
+.vault-radio summary::-webkit-details-marker { display: none; }
+.vault-radio summary:focus-visible { outline: 3px solid #ffea90; outline-offset: 2px; }
+.vault-radio-controls {
+  position: absolute; top: calc(100% + 12px); right: 0; width: 232px;
+  display: grid; gap: .8em; padding: 1em; z-index: 4;
+  background: #102e40; box-shadow: var(--rim), 0 8px 25px #07182499;
+  border: 2px solid #081d28; border-radius: .6em;
+}
+.vault-radio label { display: grid; grid-template-columns: 1fr auto; gap: .6em; }
+.vault-radio span { color: var(--brass); }
+.vault-radio input { grid-column: 1 / -1; accent-color: var(--brass); cursor: pointer; width: 100%; }
+.vault-radio button { text-transform: uppercase; }
+.vault-services [role=alertdialog] h2 { font: 800 1.6rem/1.1 var(--vault-display); text-transform: uppercase; }
+.vault-services [role=alertdialog] button { font-weight: bold; }
+.vault-price { display: flex; align-items: center; justify-content: center; gap: .4em; margin-top: 1em; color: var(--brass); font: 800 1.4em/1 var(--vault-display); }
+.vault-price img { width: 1.5em; height: 1.5em; object-fit: contain; }
+@media (max-width: 1140px) {
+  .vault-toolbar { gap: .6em; }
+  .vault-toolbar nav button { padding-inline: .62em; }
+  .vault-toolbar nav button:nth-child(n+5) .launch-symbol { display: none; }
+}
+@media (max-width: 970px) {
+  .vault-toolbar { flex-wrap: wrap; gap: .65em; padding: .8em 3vw .65em; }
+  .vault-toolbar nav { order: 3; width: 100%; }
+  .vault-toolbar nav button { flex: 1; padding-inline: .25em; }
+  .vault-toolbar .launch-profile { font-size: .9em; }
+}
+@media (max-width: 640px) {
+  .vault-toolbar nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .23em; }
+  .vault-toolbar nav button { height: 2.35em; font-size: clamp(12px,3.3vw,15px); }
+  .vault-toolbar nav button:first-child { grid-row: span 2; height: auto; flex-direction: column; }
+  .vault-toolbar nav button:not(:first-child) .launch-symbol { display: none; }
+}
+@media (max-height: 520px) and (min-width: 641px) {
+  .vault-toolbar { flex-wrap: nowrap; font-size: 13px; }
+  .vault-toolbar nav { order: initial; }
+  .vault-toolbar nav .launch-symbol, .vault-toolbar .launch-id { display: none; }
+  .vault-toolbar .launch-profile { padding-right: 0; }
+}

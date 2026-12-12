@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import './CommandCenter.css';
 import MainMenu from './MainMenu.jsx';
+import { VaultStamp } from './LaunchControls.jsx';
 
 const BattleLab = lazy(() => import('./BattleLab.jsx'));
 const Campaign = lazy(() => import('./Game.jsx'));
@@ -52,7 +53,12 @@ export default function App() {
     navigate('lab');
   };
   const openBenchmark = unit => { setBenchmarkUnit(unit || null); navigate('benchmark'); };
-  return <Suspense fallback={<div role="status" className="wt-shelter-fallback">Opening Vault 38…</div>}>
+  return <Suspense fallback={
+    <div role="status" className="launch-room wt-shelter-fallback">
+      <span aria-hidden="true"><VaultStamp /></span>
+      Opening Vault 38…
+    </div>
+  }>
     {mode === 'menu' && <MainMenu onNavigate={navigate} />}
     {mode === 'item-review' && <ItemGallery onNavigate={navigate} />}
     {mode === 'trait-review' && <TraitGallery onNavigate={navigate} />}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 /** Accessible confirm/alert replacement matching the campaign menu-exit pattern. */
 export default function ConfirmDialog({
@@ -14,7 +14,7 @@ export default function ConfirmDialog({
   const panelRef = useRef(null);
   const previouslyFocused = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return undefined;
     previouslyFocused.current = document.activeElement;
     const buttons = panelRef.current?.querySelectorAll('button');
@@ -65,19 +65,18 @@ export default function ConfirmDialog({
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button
             type="button"
-            autoFocus
             onClick={onCancel}
             style={{ flex: 1, padding: '10px 14px', minHeight: 42, borderRadius: 4, border: '1px solid var(--ui-border)', background: 'var(--ui-hover)', color: 'var(--ui-primary)', font: 'inherit', cursor: 'pointer' }}
           >
             {cancelLabel}
           </button>
-          <button
+          {onConfirm && <button
             type="button"
             onClick={onConfirm}
             style={{ flex: 1, padding: '10px 14px', minHeight: 42, borderRadius: 4, border: `1px solid ${danger ? '#c59464' : 'var(--ui-border)'}`, background: danger ? '#633f26' : 'var(--ui-bg-solid, #1a1208)', color: danger ? '#fff1d1' : 'var(--ui-text)', font: 'inherit', cursor: 'pointer' }}
           >
             {confirmLabel}
-          </button>
+          </button>}
         </div>
       </div>
     </div>

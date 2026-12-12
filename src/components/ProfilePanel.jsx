@@ -7,9 +7,6 @@
 //
 // Replay viewer is opened by toggling local UI state inside this modal; it
 // renders <ReplayViewer> when the user clicks "View Replays".
-//
-// Style intentionally matches the AugmentPicker modal pattern (dark panel,
-// CRT borders, Share Tech Mono everywhere).
 
 import React, { useState } from 'react';
 import { loadPlayerStats } from '../hooks/useSave.js';
@@ -17,6 +14,8 @@ import { getRecentErrors } from '../lib/logger.js';
 import { encode as encodeBuild, decode as decodeBuild } from '../lib/buildCodec.js';
 import ReplayViewer from './ReplayViewer.jsx';
 import Modal from './Modal.jsx';
+import './campaign/VaultPanel.css';
+import './ProfilePanel.css';
 
 export default function ProfilePanel({ onClose, currentBuild = null, onImport = null }) {
   const [stats] = useState(() => loadPlayerStats());
@@ -32,7 +31,7 @@ export default function ProfilePanel({ onClose, currentBuild = null, onImport = 
     try {
       const code = encodeBuild(currentBuild);
       try {
-        await navigator.clipboard?.writeText(code);
+        await navigator.clipboard.writeText(code);
         setImportMsg('Build code copied to clipboard.');
       } catch (_) {
         setImportMsg(code); // fall back to showing the code so the user can copy manually
@@ -57,94 +56,64 @@ export default function ProfilePanel({ onClose, currentBuild = null, onImport = 
   }
 
   return (
-    <Modal onClose={onClose} label="Vault-Tec profile" panelStyle={{
-      background: 'linear-gradient(180deg, #00130a 0%, #0a0a0a 100%)',
-      border: '3px solid var(--ui-border, #33ff33)', borderRadius: 8, padding: 24,
-      width: 'clamp(300px, 92vw, 640px)', maxHeight: '85vh', overflowY: 'auto',
-      color: 'var(--ui-text, #ddd)', fontFamily: "'Share Tech Mono', monospace",
-      boxShadow: '0 0 40px rgba(51,255,51,0.25)',
-    }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div style={{ fontSize: 18, color: 'var(--ui-primary, #33ff33)', letterSpacing: 2 }}>VAULT-TEC PROFILE</div>
-          <button onClick={onClose} style={{ background: 'transparent', color: 'inherit', border: '1px solid var(--ui-border-dim, #444)', borderRadius: 3, padding: '2px 12px', cursor: 'pointer', fontFamily: 'inherit' }}>Close</button>
-        </div>
-
-        {/* Lifetime stats */}
-        <section style={{ marginBottom: 12 }}>
-          <div style={sectionHeader}>Lifetime Stats</div>
-          <div style={statRow}><span>Runs played</span><span>{stats.runs ?? 0}</span></div>
-          <div style={statRow}><span>Best round</span><span>{stats.bestRound ?? 0}</span></div>
-          <div style={statRow}><span>Total bottlecaps earned</span><span>{stats.totalGold ?? 0}</span></div>
-          <div style={statRow}><span>Favorite trait</span><span>{stats.favoriteTrait || 'n/a'}</span></div>
+    <Modal onClose={onClose} label="Vault-Tec profile" panelClassName="vault-panel archive-panel"
+      scrimStyle={{ background: '#041724bd', backdropFilter: 'blur(5px)' }}>
+      <header>
+        <h1>VAULT-TEC PROFILE</h1>
+        <button onClick={onClose}>Close</button>
+      </header>
+      <div className="archive-content">
+        <section>
+          <h2>Lifetime Stats</h2>
+          <dl className="archive-stats">
+            <div><dt>Runs played</dt><dd>{stats.runs ?? 0}</dd></div>
+            <div><dt>Best round</dt><dd>{stats.bestRound ?? 0}</dd></div>
+            <div><dt>Total bottlecaps earned</dt><dd>{stats.totalGold ?? 0}</dd></div>
+            <div><dt>Favorite trait</dt><dd>{stats.favoriteTrait || 'n/a'}</dd></div>
+          </dl>
         </section>
 
-        {/* Boss record */}
-        <section style={{ marginBottom: 12 }}>
-          <div style={sectionHeader}>Boss Record</div>
+        <section>
+          <h2>Boss Record</h2>
           {Object.keys(bossRecord).length === 0 ? (
-            <div style={{ opacity: 0.5, fontSize: 11 }}>No boss outcomes recorded yet.</div>
+            <p>No boss outcomes recorded yet.</p>
           ) : (
-            Object.entries(bossRecord).map(([name, rec]) => (
-              <div key={name} style={statRow}>
-                <span>{name}</span>
-                <span style={{ color: rec.wins > rec.losses ? '#88ff88' : '#ff8888' }}>{rec.wins}W / {rec.losses}L</span>
-              </div>
-            ))
+            <dl className="archive-bosses">
+              {Object.entries(bossRecord).map(([name, rec]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd className={rec.wins > rec.losses ? 'archive-positive' : 'archive-negative'}>{rec.wins}W / {rec.losses}L</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </section>
 
-        {/* Build codec */}
-        <section style={{ marginBottom: 12 }}>
-          <div style={sectionHeader}>Build Codes</div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
-            <button onClick={handleExport} style={controlBtn}>Export Build</button>
-            <button onClick={() => setShowReplays(true)} style={controlBtn}>View Replays</button>
+        <section>
+          <h2>Build Codes</h2>
+          <textarea aria-label="Build code" value={importText} onChange={e => setImportText(e.target.value)}
+            placeholder="Paste a build code here to import…" />
+          <div className="archive-actions">
+            <button onClick={handleImport}>Import Build</button>
+            <button onClick={handleExport}>Export Build</button>
           </div>
-          <textarea
-            value={importText}
-            onChange={e => setImportText(e.target.value)}
-            placeholder="Paste a build code here to import…"
-            style={{
-              width: '100%', minHeight: 60, boxSizing: 'border-box', padding: 8, fontSize: 11,
-              background: 'rgba(0,0,0,0.4)', border: '1px solid var(--ui-border-dim, #444)',
-              borderRadius: 3, color: 'inherit', fontFamily: 'inherit',
-            }}
-          />
-          <div style={{ display: 'flex', gap: 8, marginTop: 6, alignItems: 'center' }}>
-            <button onClick={handleImport} style={controlBtn}>Import Build</button>
-            {importMsg && <span style={{ fontSize: 10, opacity: 0.8 }}>{importMsg}</span>}
-          </div>
+          {importMsg && <p role="status">{importMsg}</p>}
         </section>
 
-        {/* Recent errors */}
         <section>
-          <div style={sectionHeader}>Recent Errors</div>
-          {errors.length === 0 ? (
-            <div style={{ opacity: 0.5, fontSize: 11 }}>No errors logged.</div>
-          ) : (
-            <div style={{ maxHeight: 160, overflowY: 'auto', background: 'rgba(0,0,0,0.4)', border: '1px solid var(--ui-border-dim, #444)', borderRadius: 4, padding: 6 }}>
+          <h2>Recent Errors</h2>
+          {errors.length === 0 ? <p>No errors logged.</p> : (
+            <div className="archive-log archive-negative">
               {errors.slice().reverse().map((e, i) => (
-                <div key={i} style={{ fontSize: 10, marginBottom: 4, color: '#ffaa88', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                  <span style={{ opacity: 0.5 }}>[{new Date(e.time).toLocaleTimeString()}]</span> {e.message}
+                <div key={i}>
+                  <time>[{new Date(e.time).toLocaleTimeString()}]</time> {e.message}
                 </div>
               ))}
             </div>
           )}
         </section>
+        <button className="archive-primary" onClick={() => setShowReplays(true)}>View Replays</button>
+      </div>
     </Modal>
   );
 }
-
-const sectionHeader = {
-  fontSize: 12, color: 'var(--ui-primary, #33ff33)', letterSpacing: 1,
-  borderBottom: '1px solid var(--ui-border-dim, #444)', paddingBottom: 4, marginBottom: 6,
-};
-const statRow = {
-  display: 'flex', justifyContent: 'space-between', padding: '2px 0', fontSize: 11,
-};
-const controlBtn = {
-  padding: '4px 10px', fontSize: 11,
-  background: 'rgba(50,180,50,0.15)',
-  border: '1px solid var(--ui-border, #33ff33)',
-  borderRadius: 3, color: 'inherit', cursor: 'pointer', fontFamily: "'Share Tech Mono', monospace",
-};

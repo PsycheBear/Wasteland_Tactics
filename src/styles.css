@@ -650,7 +650,6 @@ body {
 
 /* === PIP-BOY COMPACT STYLING === */
 [data-theme="default"] .wt-menu-scroll { font-size: 11px; }
-[data-theme="default"] .wt-menu-nav-tab { font-size: 11px !important; padding: 0 12px !important; }
 
 /* === FONT SIZE SCALING === */
 .wt-synergy-panel, .wt-info-panel, .wt-shop-card, .wt-log-entry {
@@ -729,25 +728,6 @@ body {
 .wt-menu-scroll::-webkit-scrollbar-thumb { background: rgba(200,148,42,0.3); border-radius: 2px; }
 .wt-menu-scroll::-webkit-scrollbar-thumb:hover { background: rgba(200,148,42,0.5); }
 
-/* === MENU NAV HOVER === */
-.wt-menu-nav-tab { position: relative; transition: all 0.2s; }
-.wt-menu-nav-tab::after { content: ''; position: absolute; bottom: 0; left: 20%; right: 20%; height: 2px; background: transparent; transition: all 0.2s; border-radius: 1px; }
-.wt-menu-nav-tab:hover::after { background: rgba(200,148,42,0.3); left: 10%; right: 10%; box-shadow: 0 0 8px rgba(200,148,42,0.2); }
-.wt-menu-nav-tab:hover { color: #e8c060 !important; }
-
-/* === MENU DUST PARTICLES === */
-@keyframes wt-dust-float-1 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 0.4; } 90% { opacity: 0.3; } 100% { transform: translate(-120px, -60px); opacity: 0; } }
-@keyframes wt-dust-float-2 { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.3; } 85% { opacity: 0.25; } 100% { transform: translate(-80px, -90px); opacity: 0; } }
-@keyframes wt-dust-float-3 { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.35; } 88% { opacity: 0.2; } 100% { transform: translate(-150px, -40px); opacity: 0; } }
-@keyframes wt-dust-float-4 { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 0.25; } 92% { opacity: 0.15; } 100% { transform: translate(60px, -100px); opacity: 0; } }
-@keyframes wt-dust-float-5 { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 0.3; } 80% { opacity: 0.2; } 100% { transform: translate(-100px, -70px); opacity: 0; } }
-
-/* === MENU STAGGERED FADE-IN === */
-@keyframes wt-menu-fade-in {
-  0% { opacity: 0; transform: translateY(12px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
 /* === MENU TO GAME TRANSITION === */
 @keyframes wt-transition-flash {
   0% { opacity: 0; }
@@ -800,34 +780,6 @@ body {
   50% { border-color: transparent; }
 }
 
-/* === MAIN MENU TERMINAL BACKGROUND === */
-@keyframes wt-menu-flicker {
-  0%, 100% { opacity: 1; }
-  4% { opacity: 0.95; }
-  4.5% { opacity: 1; }
-  42% { opacity: 1; }
-  42.5% { opacity: 0.92; }
-  43% { opacity: 1; }
-  78% { opacity: 1; }
-  78.2% { opacity: 0.88; }
-  78.5% { opacity: 1; }
-}
-@keyframes wt-menu-scanline-move {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
-@keyframes wt-menu-glow-pulse {
-  0%, 100% { opacity: 0.03; }
-  50% { opacity: 0.06; }
-}
-@keyframes wt-menu-noise {
-  0% { background-position: 0 0; }
-  25% { background-position: -50px 30px; }
-  50% { background-position: 20px -60px; }
-  75% { background-position: -30px 50px; }
-  100% { background-position: 0 0; }
-}
-
 /* === ULTRAWIDE SUPPORT === */
 @media (min-width: 1600px) {
   .wt-synergy-panel { width: 180px !important; }
@@ -837,19 +789,16 @@ body {
   .wt-synergy-panel { width: 200px !important; font-size: 13px !important; }
   .wt-info-panel { width: 230px !important; }
   .wt-shop-card { min-width: 80px !important; min-height: 100px !important; }
-  .wt-menu-nav-tab { font-size: 16px !important; padding: 0 28px !important; }
 }
 @media (min-width: 2400px) {
   .wt-synergy-panel { width: 260px !important; font-size: 14px !important; }
   .wt-info-panel { width: 280px !important; }
   .wt-shop-card { min-width: 90px !important; min-height: 110px !important; }
-  .wt-menu-nav-tab { font-size: 18px !important; padding: 0 32px !important; }
 }
 @media (min-width: 3000px) {
   .wt-synergy-panel { width: 300px !important; font-size: 15px !important; }
   .wt-info-panel { width: 320px !important; }
   .wt-shop-card { min-width: 100px !important; min-height: 120px !important; }
-  .wt-menu-nav-tab { font-size: 20px !important; padding: 0 36px !important; }
 }
 
 /* === MOBILE RESPONSIVE === */

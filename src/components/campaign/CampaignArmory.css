@@ -1,0 +1,221 @@
+.campaign-armory button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: filter .15s, border-color .15s;
+}
+.campaign-armory button:hover { filter: brightness(1.14); }
+.campaign-armory button:focus-visible { outline: 3px solid #fff2cb; outline-offset: -4px; }
+.armory-interior {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(18px, 3vw, 38px);
+  padding: var(--vs-space);
+  align-items: start;
+}
+.armory-interior h2 {
+  font: 800 16px/1.2 var(--vs-type);
+  color: var(--vs-yellow);
+  letter-spacing: .1em;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.armory-interior h2::after { content: ''; flex: 1; height: 2px; background: #3e6375; }
+.armory-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.armory-options button {
+  display: grid;
+  align-content: start;
+  position: relative;
+  text-align: left;
+  border-radius: 9px;
+  border: 2px solid #41697d;
+  background: #193f55;
+  overflow: hidden;
+  box-shadow: 0 3px var(--vs-ink);
+  padding: 0;
+}
+.armory-options button[aria-pressed=true] { background: #225677; border-color: var(--vs-yellow); }
+.armory-options button:hover { border-color: #fff2cb; }
+.armory-caption { padding: 10px 12px; }
+.armory-caption strong {
+  font: 800 clamp(16px, 1.7vw, 20px)/1.2 var(--vs-type);
+  display: block;
+}
+.armory-caption small { color: #d4e4e3; font-size: 13px; margin-top: 3px; display: block; }
+.armory-art { display: grid; place-items: center; }
+.armory-swatch, .armory-board { width: 100%; height: clamp(74px, 12vh, 125px); }
+.armory-board { object-fit: cover; height: clamp(60px, 8vh, 100px); }
+.armory-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-bottom: 8px;
+  color: var(--sample-accent);
+  background:
+    repeating-conic-gradient(from -8deg, #fff0ce12 0 9deg, transparent 9deg 18deg),
+    radial-gradient(ellipse, var(--sample-paint), var(--sample-ink));
+}
+.armory-swatch svg { height: 77%; position: absolute; top: 6%; filter: drop-shadow(0 2px 1px var(--sample-ink)); }
+.armory-swatch span { position: absolute; inset: auto 0 0; height: 8px; display: flex; }
+.armory-swatch i { flex: 1; }
+.armory-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--vs-yellow);
+  color: var(--vs-ink);
+  padding: 4px 8px;
+  font: 900 11px/1 var(--vs-type);
+  letter-spacing: .05em;
+  border-bottom-left-radius: 6px;
+}
+.armory-options:is([data-tab="damage"], [data-tab="effects"]) { grid-template-columns: 1fr; }
+.armory-options:is([data-tab="damage"], [data-tab="effects"]) button {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  padding-left: 14px;
+}
+.armory-options[data-tab="damage"] button { padding-block: 8px; }
+.armory-options[data-tab="damage"] .armory-art {
+  width: 75px;
+  height: 54px;
+  border-radius: 5px;
+  background: var(--vs-ink);
+}
+.armory-options[data-tab="damage"] .armory-check { align-self: center; position: static; margin-right: 10px; border-radius: 4px; }
+.armory-options[data-tab="damage"] button[aria-pressed=true] { grid-template-columns: auto 1fr auto; }
+.armory-number {
+  font: 900 28px/1 var(--vs-type);
+  text-shadow: 0 2px 1px #081d28;
+}
+.armory-number[data-style="minimal"] { font-size: 18px; }
+.armory-number[data-style="pip"] { font-family: 'VT323', monospace; }
+.armory-switch {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  padding: 3px;
+  border: 2px solid #668896;
+  border-radius: 20px;
+  background: var(--vs-ink);
+}
+.armory-switch::before { content: ''; width: 16px; height: 16px; background: #95b2b9; border-radius: 50%; }
+[aria-pressed=true] .armory-switch { border-color: var(--vs-yellow); }
+[aria-pressed=true] .armory-switch::before { margin-left: auto; background: var(--vs-yellow); }
+
+/* The preview monitor keeps its cabinet and glass when the equipped colors change. */
+.armory-preview { min-width: 0; align-self: center; }
+.armory-tv {
+  padding: 0 5%;
+  border-radius: 22px;
+  color: var(--sample-cream);
+  background: var(--sample-paint);
+  border: 3px solid var(--vs-ink);
+  box-shadow: inset 0 4px 0 #ffffff40, inset 0 -5px 0 #0003, 0 4px 0 var(--vs-ink);
+}
+.armory-tuning, .armory-channel {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  font: 900 14px/1 var(--vs-type);
+  letter-spacing: .09em;
+  height: 42px;
+  text-shadow: 0 2px var(--sample-ink);
+}
+.armory-tuning::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sample-accent);
+  box-shadow: 0 0 0 2px var(--sample-ink), 0 0 8px var(--sample-accent);
+}
+.armory-tuning::after {
+  content: '';
+  flex: 1;
+  height: 12px;
+  background: repeating-linear-gradient(var(--sample-ink) 0 3px, transparent 3px 5px);
+}
+.armory-channel { justify-content: center; text-transform: uppercase; height: 50px; }
+.armory-channel svg { color: var(--sample-accent); width: 28px; }
+.armory-glass {
+  position: relative;
+  overflow: hidden;
+  border: 5px solid var(--sample-ink);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 #ffffff40;
+  aspect-ratio: 1.55;
+  isolation: isolate;
+}
+.armory-glass[data-curve=true] { border-radius: 15% / 22%; }
+.armory-glass[data-curve=true]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 40px 12px #020d19bb; }
+.armory-scene { position: absolute; inset: -3px; background: center / cover; }
+.armory-scene[data-shake=true] { animation: armory-shake 4s ease infinite; }
+.armory-team {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8%;
+  display: flex;
+  justify-content: center;
+  gap: 6%;
+}
+.armory-team[data-side="rival"] { top: 10%; bottom: auto; }
+.armory-team img {
+  width: 18%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: center bottom;
+  background: radial-gradient(#abdce9, var(--sample-paint));
+  border: 2px solid var(--sample-accent);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--vs-ink);
+}
+.armory-team[data-side="rival"] img { border-color: #f69b76; background: #91443d; }
+.armory-team:not([data-side]) img:nth-child(2) { animation: wt-preview-attack 4s ease-in-out infinite; }
+.armory-scene .armory-number {
+  position: absolute;
+  top: 34%;
+  left: 56%;
+  transform: translateX(-50%);
+  animation: wt-preview-float-dmg 4s ease-out -2.6s infinite;
+  -webkit-text-stroke: 1px #081d28;
+  paint-order: stroke fill;
+}
+.armory-scanlines, .armory-phosphor { position: absolute; inset: 0; }
+.armory-scanlines { background: repeating-linear-gradient(#0003 0 1px, transparent 1px 4px); }
+.armory-phosphor { background: radial-gradient(ellipse, #43ff772d, transparent 80%); }
+.armory-burst { position: absolute; top: 78%; left: 50%; border: 3px solid #98fff1; width: 22%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); animation: wt-preview-ability-ring 4s ease-out infinite; }
+.armory-sparks { position: absolute; left: 49%; top: 38%; width: 4px; height: 4px; background: #fff2cb; box-shadow: -12px -17px #ffce54, 10px -8px #fff2cb, -20px 4px #ffce54, 22px 0 #ffce54; animation: wt-preview-heal-spark 4s ease-out -2.6s infinite; }
+.armory-preview dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; text-align: center; }
+.armory-preview dl div + div { border-left: 2px solid #41697d; }
+.armory-preview dt { font-size: 12px; color: #c9dadd; letter-spacing: .1em; text-transform: uppercase; }
+.armory-preview dd { margin-top: .25em; font: 800 16px/1.2 var(--vs-type); }
+@keyframes armory-shake {
+  0%, 34%, 40%, 100% { transform: none; }
+  35%, 38% { transform: translate(-2px, 1px); }
+  36%, 39% { transform: translate(2px, -1px); }
+}
+@media (max-width: 780px) {
+  .armory-interior { grid-template-columns: minmax(0, 1fr); }
+  .armory-preview { width: min(100%, 430px); justify-self: center; }
+  .armory-swatch svg { height: 64%; top: 18%; }
+}
+@media (max-width: 480px) {
+  .armory-caption { padding: 9px 8px; }
+  .armory-options[data-tab="damage"] .armory-check { display: none; }
+  .armory-options[data-tab="damage"] button[aria-pressed=true] { grid-template-columns: auto 1fr; }
+  .armory-preview dd { font-size: 14px; }
+  .armory-swatch svg { top: 24%; }
+}
+[data-motion="reduced"] .armory-preview * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .armory-preview * { animation: none !important; }
+  .campaign-armory button { transition: none; }
+}

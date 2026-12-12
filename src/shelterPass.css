@@ -124,57 +124,17 @@
   .wt-shelter-boot-cursor { animation: none; }
 }
 
-/* Campaign launcher — keep commonwealth mural readable; drop CRT wash. */
-.wt-campaign-menu {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-  animation: none;
-}
-.wt-campaign-menu .wt-menu-crt,
-.wt-campaign-menu .wt-menu-scanbar,
-.wt-campaign-menu .wt-menu-noise {
-  opacity: 0 !important;
-  display: none !important;
-}
-.wt-campaign-menu .wt-menu-nav-tab {
-  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
-  letter-spacing: .08em !important;
-  color: #fff0cf !important;
-}
-.wt-campaign-menu .wt-menu-nav-tab:hover,
-.wt-campaign-menu .wt-menu-nav-tab[aria-current="page"] {
-  color: #f9d66f !important;
-}
-.wt-campaign-menu-shell {
-  position: relative;
-  z-index: 2;
-  border: 3px solid var(--shelter-blue-deep);
-  border-radius: 12px;
-  background: linear-gradient(#f7ebcdfb, #e4e3c4f5);
-  box-shadow: inset 0 1px 0 #fff8e4, 0 4px 0 #254e6533, 0 18px 40px #1d3a4440;
-  color: var(--shelter-ink);
-}
-.wt-campaign-menu-shell h1,
-.wt-campaign-menu-shell .wt-menu-title {
-  color: var(--shelter-blue-deep) !important;
-  text-shadow: none !important;
-}
-
 /* Suspense / mode switch fallback */
-.wt-shelter-fallback {
-  min-height: 100vh;
+.launch-room.wt-shelter-fallback {
   display: grid;
-  place-items: center;
-  padding: 40px;
-  color: var(--shelter-blue-deep);
-  background:
-    radial-gradient(ellipse at 50% 0%, #fff1d0, transparent 55%),
-    linear-gradient(180deg, #d7dec4, #b7c4ac);
-  font: 800 20px/1.4 'Trebuchet MS', 'Segoe UI', sans-serif;
-  letter-spacing: .04em;
+  place-content: center;
+  justify-items: center;
+  gap: .75em;
+  background: radial-gradient(ellipse at center, #204e67, var(--ink) 75%);
+  font: 800 clamp(18px, 2vw, 28px)/1.2 var(--vault-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-shadow: 0 2px var(--ink);
 }
 
 /* Game over — enamel warning plate, not neon CRT death. */

@@ -14,7 +14,8 @@ import { GameIcon, createGameIcon } from './GameIcon.jsx';
 import LoadingScreen from './LoadingScreen.jsx';
 import CampaignLobby from './CampaignLobby.jsx';
 import { overseerRank } from './LaunchControls.jsx';
-import { loadTactician, TacticianArt } from './Tactician.jsx';
+import { loadTactician } from './Tactician.jsx';
+import VaultServices from './campaign/VaultServices.jsx';
 import TutorialGuide from './TutorialGuide.jsx';
 import CampaignShop from './CampaignShop.jsx';
 import CampaignBench from './CampaignBench.jsx';
@@ -45,6 +46,8 @@ import { playStarUp } from '../lib/playStarUp.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import ImportSaveDialog from './ImportSaveDialog.jsx';
 import CampaignMenuShop from './campaign/CampaignMenuShop.jsx';
+import CampaignArmory from './campaign/CampaignArmory.jsx';
+import SettingsTab from './campaign/SettingsTab.jsx';
 
 function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyzeSquad, onHome, initialMenuTab = 'main' } = {}) {
   const [campaign3D, setCampaign3D] = useState(() => { try { return localStorage.getItem('wt_campaign_view') !== 'flat'; } catch { return true; } });
@@ -125,10 +128,6 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
     spawnPurchaseConfetti();
     setShopConfirm(null);
   };
-  const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
-  const [vpSize, setVpSize] = useState({ w: window.innerWidth, h: window.innerHeight });
-  useEffect(() => { const onResize = () => setVpSize({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener('resize', onResize); return () => window.removeEventListener('resize', onResize); }, []);
-  const [menuFirstLoad, setMenuFirstLoad] = useState(true);
   // Wave 3: difficulty selection persists across reloads. Defaults to 'normal'.
   const [difficultyId, setDifficultyId] = useState(() => loadStoredDifficulty('normal'));
   const startGame = (loadSave) => {
@@ -262,21 +261,33 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   }, [playTransition, profileOpen, closeProfile]);
   // incomeBreakdown persists until next round — shown in bottom bar
   const [settings, setSettings] = useState(() => {
-    try {
-      const s = JSON.parse(localStorage.getItem('wt_settings') || '{}');
-      return {
-        volume: Math.min(100, Math.max(0, s.volume ?? 80)),
-        musicVolume: Math.min(100, Math.max(0, s.musicVolume ?? 80)),
-        animationSpeed: [0.5, 1, 1.5, 2, 3].includes(s.animationSpeed) ? s.animationSpeed : 1,
-        autoFight: s.autoFight !== false,
-        prepTimer: [15, 30, 45, 60].includes(s.prepTimer) ? s.prepTimer : 30,
-        reducedAnimations: s.reducedAnimations === true,
-        scanlines: s.scanlines !== false,
-        phosphor: s.phosphor !== false,
-        crtMode: s.crtMode === true,
-        keybinds: { ...DEFAULT_GAME_KEYS, ...(s.keybinds || {}) },
-      };
-    } catch (_) { return { volume: 80, musicVolume: 80, animationSpeed: 1, scanlines: true, phosphor: true, crtMode: false }; }
+    let s;
+    try { s = JSON.parse(localStorage.getItem('wt_settings')) ?? {}; }
+    catch { s = {}; }
+    const volume = (value, fallback) => Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : fallback;
+    return {
+      volume: volume(s.volume, 80),
+      musicVolume: volume(s.musicVolume, 80),
+      sfxVolume: volume(s.sfxVolume, 100),
+      uiSoundVolume: volume(s.uiSoundVolume, 80),
+      ambientVolume: volume(s.ambientVolume, 60),
+      fontSize: ['small', 'large'].includes(s.fontSize) ? s.fontSize : 'medium',
+      language: s.language || 'en',
+      uiTheme: ['default', 'vault', 'nuka'].includes(s.uiTheme) ? s.uiTheme : 'tactical',
+      boardSkin: /^arena[1-5]$/.test(s.boardSkin) ? s.boardSkin : 'arena2',
+      dmgStyle: ['minimal', 'pip'].includes(s.dmgStyle) ? s.dmgStyle : 'default',
+      screenShake: s.screenShake !== false,
+      particleFx: s.particleFx !== false,
+      abilityVfx: s.abilityVfx !== false,
+      animationSpeed: [0.5, 1, 1.5, 2, 3].includes(s.animationSpeed) ? s.animationSpeed : 1,
+      autoFight: s.autoFight !== false,
+      prepTimer: [15, 30, 45, 60].includes(s.prepTimer) ? s.prepTimer : 30,
+      reducedAnimations: s.reducedAnimations === true,
+      scanlines: s.scanlines !== false,
+      phosphor: s.phosphor !== false,
+      crtMode: s.crtMode === true,
+      keybinds: { ...DEFAULT_GAME_KEYS, ...(s.keybinds || {}) },
+    };
   });
   const autoFight = settings.autoFight !== false;
   const draggingRef = useRef(false);
@@ -490,6 +501,10 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   const menuMusicRef = useRef(null);
   const menuMusicThemeRef = useRef(null);
   const menuMusicStartedRef = useRef(false);
+  // Changing a slider should not tear down the current track.
+  useEffect(() => {
+    if (menuMusicRef.current) menuMusicRef.current.volume = 0.3 * (settings.volume / 100) * (settings.musicVolume / 100);
+  }, [settings.volume, settings.musicVolume]);
   useEffect(() => {
     let interactCleanup = () => {};
     if (phase === 'menu') {
@@ -540,7 +555,7 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
       else { sound.stopPrepMusic(); sound.stopBattleMusic(); try { sound.stopBossMusic?.(); } catch(_) {} }
     }
     return () => { if (menuMusicRef.current) { menuMusicRef.current.pause(); } sound.stopPrepMusic(); sound.stopBattleMusic(); interactCleanup(); };
-  }, [phase, settings.uiTheme, settings.volume, settings.musicVolume]);
+  }, [phase, settings.uiTheme]);
 
   useEffect(() => {
     if (phase === 'menu') setTimer(settings.prepTimer || 30);
@@ -1264,7 +1279,6 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   const SHOP_BG = IMAGES.shop_bg || '';
   const FIGHT_BTN = IMAGES.fight_btn;
   const CAPS_IMG = IMAGES.caps;
-  const LOGO_IMG = `${BASE}/logo.png`;
 
   // Helper to get unit image or generate placeholder
   const getUnitImage = (unitId, stars) => {
@@ -1358,757 +1372,83 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
           reduced={settings.reducedAnimations} onStart={startGame} />}
       {/* Armory, shop and settings retain their existing controls. */}
       {phase === 'menu' && !playTransition && menuTab !== 'main' && (
-        <div className="wt-campaign-menu" onMouseMove={e => { setMousePos({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight }); }}>
-          {/* Background — Shelter mural / Vault paper; Pip-Boy CRT only for the legacy green theme */}
-          {(() => {
-            const t = settings.uiTheme || 'tactical';
-            const bgs = {
-              tactical: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(246,233,202,0.88) 0px, rgba(246,233,202,0.55) 520px, rgba(203,210,185,0.22) 920px, rgba(203,210,185,0.08) 100%)' },
-              default: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(8,24,12,0.72) 0px, rgba(8,24,12,0.35) 560px, rgba(8,24,12,0.12) 100%)' },
-              vault: { img: `${BASE}/images/environments/vault-training-wall-v4.png`, overlay: 'linear-gradient(90deg, rgba(246,233,202,0.82) 0px, rgba(55,111,138,0.28) 640px, rgba(55,111,138,0.12) 100%)' },
-              nuka: { img: `${BASE}/images/environments/commonwealth-menu-v3.png`, overlay: 'linear-gradient(90deg, rgba(246,220,200,0.85) 0px, rgba(167,73,54,0.28) 620px, rgba(167,73,54,0.12) 100%)' },
-            };
-            const bg = bgs[t] || bgs.tactical;
-            return (<>
-              <div style={{ position: 'fixed', inset: -20, backgroundImage: `url(${bg.img})`, backgroundSize: 'cover', backgroundPosition: 'center 30%', backgroundColor: '#cbd2b9', transform: `translate(${(mousePos.x - 0.5) * -12}px, ${(mousePos.y - 0.5) * -8}px)`, transition: 'transform 0.3s ease-out', zIndex: 0 }} />
-              <div style={{ position: 'fixed', inset: 0, background: bg.overlay, zIndex: 1, transition: 'background 0.5s' }} />
-            </>);
-          })()}
-          {/* Floating dust particles */}
-          {[
-            { left: '15%', top: '20%', size: 2, anim: 'wt-dust-float-1', dur: '14s', delay: '0s' },
-            { left: '70%', top: '60%', size: 1.5, anim: 'wt-dust-float-2', dur: '18s', delay: '2s' },
-            { left: '40%', top: '75%', size: 2.5, anim: 'wt-dust-float-3', dur: '16s', delay: '5s' },
-            { left: '85%', top: '30%', size: 1.5, anim: 'wt-dust-float-4', dur: '20s', delay: '1s' },
-            { left: '55%', top: '45%', size: 2, anim: 'wt-dust-float-5', dur: '15s', delay: '8s' },
-            { left: '25%', top: '85%', size: 1.5, anim: 'wt-dust-float-1', dur: '17s', delay: '4s' },
-            { left: '90%', top: '15%', size: 2, anim: 'wt-dust-float-3', dur: '19s', delay: '7s' },
-            { left: '60%', top: '80%', size: 1, anim: 'wt-dust-float-2', dur: '22s', delay: '3s' },
-            { left: '35%', top: '35%', size: 2, anim: 'wt-dust-float-4', dur: '16s', delay: '10s' },
-            { left: '80%', top: '50%', size: 1.5, anim: 'wt-dust-float-5', dur: '13s', delay: '6s' },
-          ].map((p, i) => (
-            <div key={i} style={{
-              position: 'fixed', left: p.left, top: p.top,
-              width: p.size, height: p.size, borderRadius: '50%',
-              background: 'rgba(55,111,138,0.45)',
-              pointerEvents: 'none', zIndex: 7,
-              animation: `${p.anim} ${p.dur} ease-in-out ${p.delay} infinite`,
-            }} />
-          ))}
+        <VaultServices active={menuTab} tactician={tactician} rank={rank} onProfile={() => setProfileOpen(true)}
+          onOpenLab={onOpenLab} onOpenPractice={onOpenPractice} onOpenBenchmark={onOpenBenchmark}
+          onTab={tab => {
+            if (tab === 'main' && onHome && initialMenuTab !== 'main') { onHome(); return; }
+            setMenuTab(tab);
+            setTabKey(k => k + 1);
+          }}
+          volume={settings.volume} onVolume={value => setSettings(s => ({ ...s, volume: value }))}
+          onRestart={() => {
+            const music = menuMusicRef.current;
+            if (music) { music.currentTime = 0; music.play().catch(() => {}); }
+          }}>
+          {/* ARMORY TAB (Cosmetics) */}
+          {menuTab === 'cosmetics' && (
+            <CampaignArmory key={tabKey} armoryTab={armoryTab} setArmoryTab={setArmoryTab}
+              settings={settings} setSettings={setSettings} />
+          )}
 
-          {/* Soft enamel glow from the left UI column */}
-          <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 42% 58% at 18% 48%, rgba(55,111,138,0.18) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 8 }} />
-          {/* Legacy CRT layers — Shelter CSS hides them on .wt-campaign-menu */}
-          <div className="wt-menu-crt" style={{ position: 'fixed', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px)', pointerEvents: 'none', zIndex: 10 }} />
-          <div className="wt-menu-scanbar" style={{ position: 'fixed', left: 0, right: 0, height: '6px', background: 'linear-gradient(180deg, transparent, rgba(255,180,60,0.04), transparent)', pointerEvents: 'none', zIndex: 10 }} />
-          <div className="wt-menu-noise" style={{ position: 'fixed', inset: 0, opacity: 0.015, background: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', pointerEvents: 'none', zIndex: 10 }} />
+          {/* SHOP TAB */}
+          {menuTab === 'shop' && (
+            <CampaignMenuShop
+              tabKey={tabKey}
+              shopTab={shopTab}
+              setShopTab={setShopTab}
+              playerCaps={playerCaps}
+              playerCrystals={playerCrystals}
+              ownedItems={ownedItems}
+              capsImg={CAPS_IMG}
+              onBuy={buyShopItem}
+              onOpenCurrency={() => setCurrencyPopup(true)}
+            />
+          )}
 
-          {/* ── Top Navigation Bar ── */}
-          <div style={{ display: 'flex', alignItems: 'center', padding: '0 24px', height: 60, background: 'linear-gradient(180deg, #477f96 0%, #32647f 100%)', borderBottom: '3px solid #e9bc47', zIndex: 11, position: 'relative', width: '100vw', marginLeft: 'calc(-50vw + 50%)', paddingLeft: 'max(24px, calc(50vw - 50% + 24px))', paddingRight: 'max(24px, calc(50vw - 50% + 24px))', boxShadow: 'inset 0 1px 0 #8caeb6, 0 3px 0 #254e6533' }}>
-            {/* Logo */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 30 }}>
-              <img src={LOGO_IMG} alt="" style={{ height: 52, objectFit: 'contain', filter: 'drop-shadow(0 1px 0 #254e65)', opacity: menuFirstLoad ? 0 : 1, animation: menuFirstLoad ? 'wt-menu-fade-in 0.8s ease-out 0.1s forwards' : 'none' }} />
+          <ConfirmDialog open={currencyPopup} title="Vault currency" cancelLabel="CLOSE"
+            message="Earn bottlecaps and Nuka-Cola in the game to unlock cosmetics. Paid packs are unavailable."
+            onCancel={() => setCurrencyPopup(false)} />
+
+          {/* Purchase confetti */}
+          {purchaseAnim && (
+            <div style={{ position: 'fixed', inset: 0, zIndex: 200, pointerEvents: 'none' }}>
+              {/* Center burst */}
+              <div style={{ position: 'absolute', left: purchaseAnim.x, top: purchaseAnim.y, width: 60, height: 60, borderRadius: '50%', background: 'radial-gradient(circle, rgba(200,148,42,0.3) 0%, transparent 70%)', animation: 'wt-confetti-pop 0.8s ease-out forwards' }} />
+              {/* Particles */}
+              {[...Array(16)].map((_, i) => {
+                const angle = (Math.PI * 2 * i) / 16;
+                const dist = 60 + Math.random() * 80;
+                const dx = Math.cos(angle) * dist;
+                const dy = Math.sin(angle) * dist - 20;
+                const colors = ['#c8942a', '#e8c060', '#ffd700', '#ff8844', '#44ccff', '#ff4444'];
+                return <div key={i} style={{
+                  position: 'absolute', left: purchaseAnim.x, top: purchaseAnim.y,
+                  width: 4 + Math.random() * 4, height: 3 + Math.random() * 3,
+                  background: colors[i % colors.length], borderRadius: 1,
+                  animation: `wt-confetti-particle ${0.6 + Math.random() * 0.4}s ease-out forwards`,
+                  transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`,
+                }} />;
+              })}
             </div>
-            {/* Nav tabs */}
-            {[
-              { id: 'main', label: 'HOME' },
-              { id: 'cosmetics', label: 'ARMORY' },
-              { id: 'shop', label: 'SHOP' },
-              { id: 'settings', label: 'SETTINGS' },
-            ].map(tab => (
-              <button key={tab.id} className="wt-menu-nav-tab" onClick={() => {
-                if (tab.id === 'main' && onHome && initialMenuTab !== 'main') { onHome(); return; }
-                setMenuTab(tab.id); setMenuFirstLoad(false); setTabKey(k => k + 1);
-              }} style={{
-                padding: '0 24px', height: 60, fontSize: 14, fontWeight: 'bold', letterSpacing: 2,
-                background: menuTab === tab.id ? 'rgba(180,120,40,0.12)' : 'transparent',
-                border: 'none', borderBottom: menuTab === tab.id ? '2px solid var(--ui-primary)' : '2px solid transparent',
-                color: menuTab === tab.id ? 'var(--ui-text)' : 'var(--ui-text-dim)', cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}>
-                {tab.label}
-              </button>
-            ))}
-            {/* Spacer */}
-            {onOpenLab && <button className="wt-menu-nav-tab" onClick={onOpenLab} style={{ padding: '0 20px', height: 60, fontSize: 14, fontWeight: 'bold', letterSpacing: 2, background: 'transparent', border: 'none', borderBottom: '2px solid #62c8df', color: '#62c8df', cursor: 'pointer', fontFamily: 'inherit' }}>BATTLE LAB</button>}
-            {onOpenPractice && <button className="wt-menu-nav-tab" onClick={onOpenPractice} style={{ padding: '0 16px', height: 60, fontSize: 14, background: 'transparent', border: 'none', color: '#d4ad67', cursor: 'pointer', fontFamily: 'inherit' }}>PRACTICE</button>}
-            {onOpenBenchmark && <button className="wt-menu-nav-tab" onClick={onOpenBenchmark} style={{ padding: '0 16px', height: 60, fontSize: 14, background: 'transparent', border: 'none', color: '#d4ad67', cursor: 'pointer', fontFamily: 'inherit' }}>LOADOUT LAB</button>}
-            <div style={{ flex: 1 }} />
-            {/* Profile area — Vault-Tec style */}
-            <div className="wt-profile-area" role="button" tabIndex={0} aria-label="Open profile and stats" onClick={() => setProfileOpen(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProfileOpen(true); } }} style={{ '--profile-glow': rank.color, display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px', height: 52, cursor: 'pointer' }}>
-              {/* Rank + stats */}
-              <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <div style={{ fontSize: 11, color: 'var(--ui-text)', fontWeight: 'bold', letterSpacing: 2 }}>OVERSEER</div>
-                <span className="wt-rank-badge" style={{ fontSize: 8, color: rank.color, fontWeight: 'bold', padding: '1px 6px', background: `${rank.color}15`, border: `1px solid ${rank.color}33`, borderRadius: 2, letterSpacing: 0.5, marginTop: 2, display: 'inline-block', textAlign: 'center' }}>{rank.name.toUpperCase()}</span>
-              </div>
-              {/* Avatar — clean circle, no frame overlay */}
-              <div style={{ width: 42, height: 42, borderRadius: '50%', overflow: 'hidden', flexShrink: 0 }}>
-                <TacticianArt id={tactician} portrait className="launch-portrait" />
-              </div>
-            </div>
-          </div>
+          )}
 
-          {/* ── Content Area ── */}
-          {(() => {
-            const isPipBoy = (settings.uiTheme || 'tactical') === 'default';
-            // Calculate pip-boy screen position using per-tab settings
-            const pipTabPos = {
-              cosmetics: { L: 17.1, T: 13.6, W: 38.9, H: 53.2, r: 24 },
-              shop: { L: 16.8, T: 13.6, W: 40.9, H: 53.2, r: 24 },
-              settings: { L: 17.1, T: 12.7, W: 39.9, H: 53.2, r: 24 },
-            };
-            const getPipScreen = (tab) => {
-              const vw = vpSize.w, vh = vpSize.h;
-              const imgRatio = 1280 / 800, vpRatio = vw / vh;
-              let imgW, imgH, imgX, imgY;
-              if (vpRatio > imgRatio) { imgH = vh; imgW = vh * imgRatio; imgX = (vw - imgW) / 2; imgY = 0; }
-              else { imgW = vw; imgH = vw / imgRatio; imgX = 0; imgY = (vh - imgH) / 2; }
-              const p = pipTabPos[tab];
-              const r = p.r;
-              return {
-                position: 'fixed',
-                left: imgX + imgW * p.L / 100, top: imgY + imgH * p.T / 100,
-                width: imgW * p.W / 100, height: imgH * p.H / 100,
-                zIndex: 12,
-                overflow: 'hidden',
-                borderRadius: `${r}px`,
-                clipPath: `inset(0 round ${r}px)`,
-                display: 'flex', flexDirection: 'column',
-              };
-            };
-            const pipBoyScreen = isPipBoy ? getPipScreen(menuTab) : null;
-            return (<>
-            {/* Pip-Boy screen positions are hardcoded per-tab */}
-            {/* Pip-Boy screen overlays — only when pipboy theme active */}
-            {isPipBoy && (
-              <div style={{ ...pipBoyScreen, pointerEvents: 'none' }}>
-                <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,40,0,0.15) 0%, rgba(0,20,0,0.3) 60%, rgba(0,10,0,0.5) 100%)', zIndex: 20 }} />
-                <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 2px)', zIndex: 21 }} />
-              </div>
-            )}
-          <div style={isPipBoy ? { ...pipBoyScreen, zIndex: 13 } : { flex: 1, display: 'flex', flexDirection: 'column', zIndex: 11 }}
-            className={isPipBoy ? 'wt-menu-scroll' : undefined}>
+          {shopConfirm && <ConfirmDialog open title="Confirm purchase" cancelLabel="CANCEL" confirmLabel="BUY NOW"
+            onConfirm={confirmPurchase} onCancel={() => setShopConfirm(null)}
+            message={<>
+              <strong>{shopConfirm.name}</strong><br/>{shopConfirm.desc}
+              <span className="vault-price">
+                <img alt="" src={shopConfirm.currency === 'crystals' ? BASE + '/nuka-cola.webp' : CAPS_IMG} />
+                {shopConfirm.price} {shopConfirm.currency === 'crystals' ? 'Nuka-Cola' : 'bottlecaps'}
+              </span>
+            </>} />}
 
-            {/* ARMORY TAB (Cosmetics) */}
-            {menuTab === 'cosmetics' && (
-              <div key={tabKey} className="wt-tab-content" style={{ flex: 1, display: 'flex', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,6,2,0.9) 0px, rgba(10,6,2,0.8) 400px, rgba(10,6,2,0.5) 700px, transparent 1000px)', pointerEvents: 'none', zIndex: 0 }} />
-                {/* Left — settings */}
-                <div className="wt-menu-scroll" style={{ padding: '24px 5vw', overflowY: 'auto', position: 'relative', zIndex: 1, width: 'min(600px, 45vw)' }}>
-                  <div style={{ fontSize: 20, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 12, letterSpacing: 3, textShadow: '0 0 10px var(--ui-glow)' }}>ARMORY</div>
-
-                  {/* Sub-tabs */}
-                  <div style={{ display: 'flex', gap: 4, marginBottom: 16, borderBottom: '1px solid rgba(200,148,42,0.15)' }}>
-                    {[
-                      { id: 'themes', label: 'THEMES' },
-                      { id: 'boards', label: 'BOARDS' },
-                      { id: 'effects', label: 'EFFECTS' },
-                      { id: 'damage', label: 'DAMAGE' },
-                    ].map(t => (
-                      <button key={t.id} onClick={() => { sound.terminalTab(); setArmoryTab(t.id); }} style={{
-                        padding: '8px 16px', fontSize: 11, fontWeight: 'bold', letterSpacing: 1,
-                        background: armoryTab === t.id ? 'var(--ui-hover)' : 'transparent',
-                        border: 'none', borderBottom: armoryTab === t.id ? '2px solid var(--ui-primary)' : '2px solid transparent',
-                        color: armoryTab === t.id ? 'var(--ui-text)' : 'var(--ui-text-dim)', cursor: 'pointer', fontFamily: 'inherit',
-                        transition: 'all 0.15s',
-                      }}>{t.label}</button>
-                    ))}
-                  </div>
-
-                  {/* UI Themes */}
-                  {armoryTab === 'themes' && <div style={{ marginBottom: 24 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 6, letterSpacing: 1 }}>UI THEME</div>
-                    <div style={{ fontSize: 10, color: '#7a6030', marginBottom: 12 }}>Changes the entire game UI color scheme — menus, panels, borders, and text.</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                      {[
-                        { id: 'tactical', name: 'Wasteland Tactical', primary: '#c8942a', secondary: '#e8c060', bg: '#1a1208', desc: 'Warm amber — the signature look', colors: ['#c8942a', '#e8c060', '#1a1208', '#7a6030'] },
-                        { id: 'default', name: 'Pip-Boy', primary: '#00ff00', secondary: '#00aa00', bg: '#0a150a', desc: 'Classic Fallout terminal', colors: ['#00ff00', '#00aa00', '#0a150a', '#006600'] },
-                        { id: 'vault', name: 'Vault-Tec Blue', primary: '#4488ff', secondary: '#6699cc', bg: '#0a0a1a', desc: 'Underground shelter cool blue', colors: ['#4488ff', '#6699cc', '#0a0a1a', '#334488'] },
-                        { id: 'nuka', name: 'Nuka-Cola Red', primary: '#ff4444', secondary: '#ff8866', bg: '#1a0808', desc: 'Theme park crimson and fire', colors: ['#ff4444', '#ff8866', '#1a0808', '#884433'] },
-                      ].map(theme => (
-                        <div key={theme.id} onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, uiTheme: theme.id })); }} style={{
-                          padding: 14, cursor: 'pointer',
-                          background: 'rgba(10,6,2,0.5)',
-                          border: `2px solid ${(settings.uiTheme || 'tactical') === theme.id ? theme.primary : '#333'}`,
-                          borderRadius: 6, transition: 'all 0.2s',
-                          boxShadow: (settings.uiTheme || 'tactical') === theme.id ? `0 0 16px ${theme.primary}33` : 'none',
-                        }}>
-                          {/* Color swatch bar */}
-                          <div style={{ display: 'flex', gap: 3, marginBottom: 10 }}>
-                            {theme.colors.map((c, i) => (
-                              <div key={i} style={{ flex: 1, height: 6, borderRadius: 3, background: c }} />
-                            ))}
-                          </div>
-                          {/* Mock UI preview */}
-                          <div style={{ width: '100%', height: 50, borderRadius: 4, marginBottom: 8, background: theme.bg, border: `1px solid ${theme.primary}33`, position: 'relative', overflow: 'hidden', padding: 6 }}>
-                            <div style={{ width: '60%', height: 3, background: theme.primary, borderRadius: 2, marginBottom: 4, opacity: 0.6 }} />
-                            <div style={{ width: '40%', height: 3, background: theme.secondary, borderRadius: 2, marginBottom: 4, opacity: 0.4 }} />
-                            <div style={{ display: 'flex', gap: 3, marginTop: 4 }}>
-                              {[1,2,3].map(i => <div key={i} style={{ width: 14, height: 16, borderRadius: 2, border: `1px solid ${theme.primary}44`, background: `${theme.primary}11` }} />)}
-                            </div>
-                          </div>
-                          <div style={{ fontSize: 11, fontWeight: 'bold', color: (settings.uiTheme || 'tactical') === theme.id ? theme.primary : '#aaa' }}>{theme.name}</div>
-                          <div style={{ fontSize: 9, color: '#666', marginTop: 2 }}>{theme.desc}</div>
-                          {(settings.uiTheme || 'tactical') === theme.id && <div style={{ fontSize: 9, color: theme.primary, marginTop: 4, fontWeight: 'bold' }}>EQUIPPED</div>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>}
-
-                  {/* Board Skins */}
-                  {armoryTab === 'boards' && <div style={{ marginBottom: 24 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 6, letterSpacing: 1 }}>ARENA BOARDS</div>
-                    <div style={{ fontSize: 10, color: '#7a6030', marginBottom: 12 }}>Changes the battlefield background and grid lines during combat.</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                      {[
-                        { id: 'arena2', name: 'Dustbowl', image: `${BASE}/arena-2.webp`, border: '#a08040' },
-                        { id: 'arena1', name: 'Ruined Pit', image: `${BASE}/arena-1.webp`, border: '#c85a20' },
-                        { id: 'arena3', name: 'The Cage', image: `${BASE}/arena-3.webp`, border: '#666688' },
-                        { id: 'arena4', name: 'Fight Club', image: `${BASE}/arena-4.webp`, border: '#aa6644' },
-                        { id: 'arena5', name: 'Rubble Ring', image: `${BASE}/arena-5.webp`, border: '#777766' },
-                      ].map(skin => {
-                        const isImageSkin = !!skin.image;
-                        return (
-                        <div key={skin.id} onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, boardSkin: skin.id })); }} style={{
-                          padding: 12, textAlign: 'center', cursor: 'pointer',
-                          background: 'rgba(10,6,2,0.5)',
-                          border: `2px solid ${(settings.boardSkin || 'arena2') === skin.id ? '#ffd700' : '#333'}`,
-                          borderRadius: 6, transition: 'all 0.2s',
-                          boxShadow: (settings.boardSkin || 'arena2') === skin.id ? '0 0 16px rgba(255,215,0,0.25)' : 'none',
-                        }}>
-                          <div style={{ width: '100%', height: 60, borderRadius: 4, marginBottom: 8, position: 'relative', overflow: 'hidden',
-                            backgroundImage: `url(${skin.image})`, backgroundSize: 'cover', backgroundPosition: 'center',
-                            border: `1px solid ${skin.border}44`,
-                          }} />
-                          <div style={{ fontSize: 11, fontWeight: 'bold', color: (settings.boardSkin || 'arena2') === skin.id ? '#ffd700' : '#aaa' }}>{skin.name}</div>
-                          {(settings.boardSkin || 'arena2') === skin.id && <div style={{ fontSize: 9, color: '#ffd700', marginTop: 4, fontWeight: 'bold' }}>EQUIPPED</div>}
-                        </div>
-                        );
-                      })}
-                    </div>
-                  </div>}
-
-                  {/* Visual Effects */}
-                  {armoryTab === 'effects' && <div style={{ marginBottom: 24 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 6, letterSpacing: 1 }}>VISUAL EFFECTS</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {[
-                        { key: 'scanlines', name: 'CRT Scanlines', desc: 'Horizontal lines overlay the screen like an old CRT monitor. Adds retro atmosphere without affecting gameplay.', icon: (<svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="12" rx="1" fill="none" stroke="currentColor" strokeWidth="1.2"/><path d="M5 18 L15 18" stroke="currentColor" strokeWidth="1"/><path d="M4 6 L16 6 M4 9 L16 9 M4 12 L16 12" stroke="currentColor" strokeWidth="0.5" opacity="0.5"/></svg>) },
-                        { key: 'phosphor', name: 'Phosphor Glow', desc: 'Subtle green glow emanates from the center of the screen during combat, simulating a terminal phosphor display.', icon: (<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" strokeWidth="1.2"/><circle cx="10" cy="10" r="3" fill="currentColor" opacity="0.3"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>) },
-                        { key: 'crtMode', name: 'CRT Curve', desc: 'Adds barrel distortion and edge darkening to simulate a curved glass CRT screen with bloom lighting.', icon: (<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 5 Q2 10 3 15 L17 15 Q18 10 17 5 Z" fill="none" stroke="currentColor" strokeWidth="1.2"/><path d="M6 8 L14 8 M6 11 L14 11" stroke="currentColor" strokeWidth="0.5" opacity="0.4"/></svg>) },
-                        { key: 'screenShake', name: 'Screen Shake', desc: 'The arena shakes on heavy hits and ability impacts. Adds impact feel to combat without affecting controls.', icon: (<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10 L5 6 L8 14 L11 4 L14 16 L17 10" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>) },
-                        { key: 'particleFx', name: 'Combat Particles', desc: 'Spark bursts on hits, rising ash on deaths, heal wisps, and crit flashes. Disable for better performance on low-end devices.', icon: (<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="14" cy="5" r="1" fill="currentColor" opacity="0.6"/><circle cx="10" cy="12" r="2" fill="currentColor" opacity="0.4"/><circle cx="15" cy="14" r="1.2" fill="currentColor" opacity="0.7"/><circle cx="4" cy="15" r="0.8" fill="currentColor" opacity="0.5"/></svg>) },
-                        { key: 'abilityVfx', name: 'Ability Effects', desc: 'Flashy visual effects when units cast abilities — starbursts, energy arcs, shield bubbles, and projectile trails.', icon: (<svg width="20" height="20" viewBox="0 0 20 20"><polygon points="10,1 12,7 18,8 13,12 15,18 10,14 5,18 7,12 2,8 8,7" fill="none" stroke="currentColor" strokeWidth="1"/></svg>) },
-                      ].map(fx => {
-                        const val = settings[fx.key] !== undefined ? settings[fx.key] : true;
-                        return (
-                        <div key={fx.key} onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, [fx.key]: !(s[fx.key] !== undefined ? s[fx.key] : true) })); }} style={{
-                          display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px',
-                          background: val ? 'rgba(40,25,5,0.5)' : 'rgba(15,10,5,0.4)',
-                          border: `1px solid ${val ? 'rgba(200,148,42,0.3)' : '#333'}`,
-                          borderRadius: 4, cursor: 'pointer', transition: 'all 0.15s',
-                        }}>
-                          <span style={{ display: 'flex', alignItems: 'center', color: val ? 'var(--ui-primary)' : '#555' }}>{fx.icon}</span>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 12, fontWeight: 'bold', color: val ? 'var(--ui-text)' : '#777' }}>{fx.name}</div>
-                            <div style={{ fontSize: 9, color: '#7a6030', lineHeight: 1.4 }}>{fx.desc}</div>
-                          </div>
-                          <div style={{ width: 40, height: 20, borderRadius: 10, background: val ? 'var(--ui-bg-solid)' : '#1a1208', border: `1px solid ${val ? 'var(--ui-primary)' : '#444'}`, position: 'relative', transition: 'all 0.2s', flexShrink: 0 }}>
-                            <div style={{ width: 16, height: 16, borderRadius: '50%', background: val ? 'var(--ui-primary)' : '#555', position: 'absolute', top: 1, left: val ? 21 : 1, transition: 'left 0.2s', boxShadow: val ? '0 0 6px var(--ui-glow)' : 'none' }} />
-                          </div>
-                        </div>
-                        );
-                      })}
-                    </div>
-                  </div>}
-
-                  {/* Damage Style */}
-                  {armoryTab === 'damage' && <div>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 6, letterSpacing: 1 }}>DAMAGE NUMBERS</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                      {[
-                        { id: 'default', name: 'Classic', desc: 'Large yellow numbers for your hits, red for enemy hits. Crits show bigger with an exclamation mark.', preview: '-247' },
-                        { id: 'minimal', name: 'Minimal', desc: 'Small clean white numbers that stay out of the way. Good for reading the battlefield clearly.', preview: '-247' },
-                        { id: 'pip', name: 'Pip-Boy', desc: 'Green monochrome numbers matching the terminal aesthetic. All damage in Vault-Tec green.', preview: '-247' },
-                      ].map(s => {
-                        const isActive = (settings.dmgStyle || 'default') === s.id;
-                        const previewColor = s.id === 'default' ? '#ffcc00' : s.id === 'minimal' ? '#ffffff' : '#00ff00';
-                        const previewSize = s.id === 'minimal' ? 14 : 20;
-                        return (
-                        <div key={s.id} onClick={() => { sound.terminalTab(); setSettings(prev => ({ ...prev, dmgStyle: s.id })); }} style={{
-                          padding: 12, textAlign: 'center', cursor: 'pointer',
-                          background: isActive ? 'rgba(40,25,5,0.5)' : 'rgba(15,10,5,0.3)',
-                          border: `2px solid ${isActive ? 'var(--ui-primary)' : '#333'}`,
-                          borderRadius: 4, transition: 'all 0.15s',
-                        }}>
-                          <div style={{ fontSize: previewSize, fontWeight: 'bold', color: previewColor, textShadow: `0 0 6px ${previewColor}66`, marginBottom: 6, fontFamily: 'inherit' }}>{s.preview}</div>
-                          <div style={{ fontSize: 12, fontWeight: 'bold', color: isActive ? 'var(--ui-text)' : '#777' }}>{s.name}</div>
-                          <div style={{ fontSize: 9, color: 'var(--ui-text-dim)', lineHeight: 1.3, marginTop: 4 }}>{s.desc}</div>
-                          {isActive && <div style={{ fontSize: 9, color: 'var(--ui-primary)', marginTop: 4, fontWeight: 'bold' }}>ACTIVE</div>}
-                        </div>
-                        );
-                      })}
-                    </div>
-                  </div>}
-                </div>
-
-                {/* Spacer + Live Preview — hidden on themes tab */}
-                {armoryTab !== 'themes' && <><div style={{ flex: 1 }} />
-                {/* Right — Live Preview (far right) */}
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1, padding: '24px 40px', minWidth: 340, background: 'rgba(5,3,1,0.6)', backdropFilter: 'blur(12px)', borderLeft: '1px solid rgba(200,148,42,0.08)', margin: '12px 12px 12px 0', borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: '#7a6030', letterSpacing: 2, marginBottom: 12 }}>LIVE PREVIEW</div>
-                  {/* Mini battlefield preview */}
-                  <div key={settings.boardSkin || 'arena2'} style={(() => {
-                    const imageSkins = {
-                      arena1: { image: `${BASE}/arena-1.webp`, border: '#c85a20' },
-                      arena2: { image: `${BASE}/arena-2.webp`, border: '#a08040' },
-                      arena3: { image: `${BASE}/arena-3.webp`, border: '#666688' },
-                      arena4: { image: `${BASE}/arena-4.webp`, border: '#aa6644' },
-                      arena5: { image: `${BASE}/arena-5.webp`, border: '#777766' },
-                    };
-                    const currentSkin = settings.boardSkin || 'arena2';
-                    const imgSkin = imageSkins[currentSkin] || imageSkins.arena2;
-                    return {
-                      width: 280, height: 200, borderRadius: 8, padding: 12, boxSizing: 'content-box',
-                      backgroundImage: `url(${imgSkin.image})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      border: `2px solid ${imgSkin.border}`,
-                      position: 'relative', overflow: 'hidden', flexShrink: 0, animation: 'wt-theme-swap 0.3s ease-out',
-                    };
-                  })()}>
-                    {/* Scanlines overlay on preview */}
-                    {(settings.scanlines !== false) && <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px)', pointerEvents: 'none', borderRadius: 6 }} />}
-                    {/* Phosphor glow */}
-                    {(settings.phosphor !== false) && <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,255,0,0.06) 0%, transparent 50%)', pointerEvents: 'none' }} />}
-                    {/* CRT curve */}
-                    {settings.crtMode && <div style={{ position: 'absolute', inset: 0, boxShadow: 'inset 0 0 30px rgba(0,0,0,0.4)', borderRadius: '8%', pointerEvents: 'none' }} />}
-                    {/* Screen shake indicator */}
-                    {(settings.screenShake !== false) && <div style={{ position: 'absolute', top: 6, left: 6, fontSize: 7, color: 'rgba(200,148,42,0.4)', letterSpacing: 1 }}>SHAKE ON</div>}
-                    {/* Ability VFX indicator */}
-                    {(settings.abilityVfx !== false) && <div style={{ position: 'absolute', top: 60, left: '50%', transform: 'translateX(-50%)', width: 20, height: 20, borderRadius: '50%', border: '1px solid rgba(255,200,0,0.2)', background: 'radial-gradient(circle, rgba(255,200,0,0.1) 0%, transparent 70%)', pointerEvents: 'none' }} />}
-                    {/* Animated enemy row */}
-                    <div style={{ position: 'absolute', top: 20, left: 0, right: 0, display: 'flex', gap: 4, justifyContent: 'center' }}>
-                      {[1,2,3,4].map(i => (
-                        <div key={i} style={{
-                          width: 28, height: 32, borderRadius: 3, background: 'rgba(255,0,0,0.2)', border: '1px solid rgba(255,0,0,0.3)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          animation: i === 2 ? 'wt-preview-hit 4s ease-in-out 1.5s infinite' : i === 4 ? 'wt-preview-death 8s ease-in-out 6s infinite' : 'none',
-                        }}>
-                          <div style={{ width: 16, height: 16, borderRadius: '50%', background: 'rgba(255,80,80,0.3)' }} />
-                        </div>
-                      ))}
-                    </div>
-                    {/* Divider */}
-                    <div style={{ position: 'absolute', top: '50%', left: '10%', right: '10%', borderTop: '1px dashed rgba(0,255,0,0.15)' }} />
-                    {/* Animated player row */}
-                    <div style={{ position: 'absolute', bottom: 20, left: 0, right: 0, display: 'flex', gap: 4, justifyContent: 'center' }}>
-                      {[1,2,3,4,5].map(i => (
-                        <div key={i} style={{
-                          width: 28, height: 32, borderRadius: 3, background: 'rgba(255,200,0,0.1)', border: '1px dashed rgba(255,200,0,0.2)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          animation: i === 3 ? 'wt-preview-attack 4s ease-in-out 1s infinite' : i === 1 ? 'wt-preview-attack 4s ease-in-out 2.5s infinite' : 'none',
-                        }}>
-                          <div style={{ width: 16, height: 16, borderRadius: '50%', background: `rgba(${[200,100,150,80,220][i-1]},${[180,200,100,180,160][i-1]},${[60,80,200,60,40][i-1]},0.4)` }} />
-                        </div>
-                      ))}
-                    </div>
-                    {/* Animated floating damage numbers */}
-                    {(() => {
-                      const dmg = settings.dmgStyle || 'default';
-                      const col = dmg === 'default' ? '#ffcc00' : dmg === 'minimal' ? '#ffffff' : '#00ff00';
-                      const sz = dmg === 'minimal' ? 9 : 12;
-                      return (<>
-                        <div style={{ position: 'absolute', top: 22, left: '55%', fontSize: sz, fontWeight: 'bold', color: col, textShadow: `0 0 4px ${col}66`, animation: 'wt-preview-float-dmg 4s ease-out 1.5s infinite', pointerEvents: 'none' }}>-142</div>
-                        <div style={{ position: 'absolute', top: 25, left: '35%', fontSize: sz + 2, fontWeight: 'bold', color: dmg === 'default' ? '#ff8844' : col, textShadow: `0 0 6px ${dmg === 'default' ? '#ff440066' : col + '66'}`, animation: 'wt-preview-float-dmg 4s ease-out 3s infinite', pointerEvents: 'none' }}>-289!</div>
-                      </>);
-                    })()}
-                    {/* Animated heal sparkles */}
-                    {(settings.particleFx !== false) && <>
-                      <div style={{ position: 'absolute', bottom: 55, left: 80, width: 3, height: 3, borderRadius: '50%', background: '#44ff44', boxShadow: '0 0 4px #44ff44', animation: 'wt-preview-heal-spark 3s ease-out 2s infinite', pointerEvents: 'none' }} />
-                      <div style={{ position: 'absolute', bottom: 52, left: 88, width: 2, height: 2, borderRadius: '50%', background: '#88ff88', boxShadow: '0 0 3px #88ff88', animation: 'wt-preview-heal-spark 3s ease-out 2.3s infinite', pointerEvents: 'none' }} />
-                      <div style={{ position: 'absolute', bottom: 58, left: 75, width: 2, height: 2, borderRadius: '50%', background: '#66ff66', animation: 'wt-preview-heal-spark 3s ease-out 2.6s infinite', pointerEvents: 'none' }} />
-                    </>}
-                    {/* Animated ability ring */}
-                    {(settings.abilityVfx !== false) && <div style={{ position: 'absolute', top: 65, left: '42%', width: 24, height: 24, borderRadius: '50%', border: '1px solid rgba(255,200,0,0.4)', animation: 'wt-preview-ability-ring 4s ease-out 1s infinite', pointerEvents: 'none' }} />}
-                    {/* Animated impact sparks */}
-                    {(settings.particleFx !== false) && <>
-                      <div style={{ position: 'absolute', top: 28, left: '53%', width: 4, height: 2, borderRadius: 1, background: '#ffaa33', animation: 'wt-preview-float-dmg 4s ease-out 1.6s infinite', pointerEvents: 'none' }} />
-                      <div style={{ position: 'absolute', top: 30, left: '57%', width: 3, height: 1.5, borderRadius: 1, background: '#ffcc66', animation: 'wt-preview-float-dmg 4s ease-out 1.7s infinite', pointerEvents: 'none' }} />
-                    </>}
-                  </div>
-                  {/* Current loadout */}
-                  <div style={{ marginTop: 16, fontSize: 10, color: '#7a6030', textAlign: 'center', lineHeight: 1.8 }}>
-                    <div>Board: <span style={{ color: '#a08040' }}>{(settings.boardSkin || 'arena2').charAt(0).toUpperCase() + (settings.boardSkin || 'arena2').slice(1)}</span></div>
-                    <div>Damage: <span style={{ color: '#a08040' }}>{(settings.dmgStyle || 'default').charAt(0).toUpperCase() + (settings.dmgStyle || 'default').slice(1)}</span></div>
-                    <div>Effects: <span style={{ color: '#a08040' }}>{[
-                      settings.scanlines !== false && 'Scanlines',
-                      settings.phosphor !== false && 'Phosphor',
-                      settings.crtMode && 'CRT',
-                      settings.screenShake !== false && 'Shake',
-                      settings.particleFx !== false && 'Particles',
-                      settings.abilityVfx !== false && 'Abilities',
-                    ].filter(Boolean).join(', ') || 'None'}</span></div>
-                  </div>
-                </div>
-                </>}
-              </div>
-            )}
-
-            {/* SHOP TAB */}
-            {menuTab === 'shop' && (
-              <CampaignMenuShop
-                tabKey={tabKey}
-                shopTab={shopTab}
-                setShopTab={setShopTab}
-                playerCaps={playerCaps}
-                playerCrystals={playerCrystals}
-                ownedItems={ownedItems}
-                capsImg={CAPS_IMG}
-                onBuy={buyShopItem}
-                onOpenCurrency={() => setCurrencyPopup(true)}
-              />
-            )}
-
-            {/* Currency purchase popup — real payments are not wired */}
-            {currencyPopup && (
-              <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }} onClick={() => setCurrencyPopup(false)}>
-                <div role="dialog" aria-modal="true" aria-labelledby="wt-currency-title" aria-describedby="wt-currency-copy" onClick={e => e.stopPropagation()} style={{ background: 'linear-gradient(180deg, rgba(30,18,5,0.98) 0%, rgba(15,8,2,0.98) 100%)', border: '2px solid var(--ui-primary)', borderRadius: 8, padding: 28, maxWidth: 420, boxShadow: '0 0 40px var(--ui-glow)' }}>
-                  <div id="wt-currency-title" style={{ fontSize: 18, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 12, letterSpacing: 2 }}>GET CURRENCY</div>
-                  <p id="wt-currency-copy" style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ui-text-dim)', margin: '0 0 16px' }}>
-                    Paid bottlecap and Nuka-Cola packs are not available yet. Cosmetics still unlock with locally stored caps or crystals earned in-game — no fake checkout runs in this build.
-                  </p>
-                  <button onClick={() => setCurrencyPopup(false)} style={{ width: '100%', padding: '8px', fontSize: 11, background: 'rgba(40,20,5,0.6)', border: '1px solid #664422', borderRadius: 4, color: '#aa8844', cursor: 'pointer', fontFamily: 'inherit' }}>CLOSE</button>
-                </div>
-              </div>
-            )}
-
-            {/* Purchase confetti */}
-            {purchaseAnim && (
-              <div style={{ position: 'fixed', inset: 0, zIndex: 200, pointerEvents: 'none' }}>
-                {/* Center burst */}
-                <div style={{ position: 'absolute', left: purchaseAnim.x, top: purchaseAnim.y, width: 60, height: 60, borderRadius: '50%', background: 'radial-gradient(circle, rgba(200,148,42,0.3) 0%, transparent 70%)', animation: 'wt-confetti-pop 0.8s ease-out forwards' }} />
-                {/* Particles */}
-                {[...Array(16)].map((_, i) => {
-                  const angle = (Math.PI * 2 * i) / 16;
-                  const dist = 60 + Math.random() * 80;
-                  const dx = Math.cos(angle) * dist;
-                  const dy = Math.sin(angle) * dist - 20;
-                  const colors = ['#c8942a', '#e8c060', '#ffd700', '#ff8844', '#44ccff', '#ff4444'];
-                  return <div key={i} style={{
-                    position: 'absolute', left: purchaseAnim.x, top: purchaseAnim.y,
-                    width: 4 + Math.random() * 4, height: 3 + Math.random() * 3,
-                    background: colors[i % colors.length], borderRadius: 1,
-                    animation: `wt-confetti-particle ${0.6 + Math.random() * 0.4}s ease-out forwards`,
-                    transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`,
-                  }} />;
-                })}
-              </div>
-            )}
-
-            {/* Purchase confirmation modal */}
-            {shopConfirm && (
-              <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }} onClick={() => setShopConfirm(null)}>
-                <div onClick={e => e.stopPropagation()} style={{ background: 'linear-gradient(180deg, rgba(30,18,5,0.98) 0%, rgba(15,8,2,0.98) 100%)', border: '2px solid var(--ui-primary)', borderRadius: 8, padding: 28, textAlign: 'center', maxWidth: 340, boxShadow: '0 0 40px var(--ui-glow)' }}>
-                  <div style={{ fontSize: 16, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 8 }}>CONFIRM PURCHASE</div>
-                  <div style={{ fontSize: 13, color: 'var(--ui-text-dim)', marginBottom: 4 }}>{shopConfirm.name}</div>
-                  <div style={{ fontSize: 10, color: '#7a6030', marginBottom: 16 }}>{shopConfirm.desc}</div>
-                  <div style={{ fontSize: 18, fontWeight: 'bold', color: shopConfirm.currency === 'crystals' ? '#44ccff' : '#e8c060', marginBottom: 16 }}>{shopConfirm.price} {shopConfirm.currency === 'crystals' ? 'Nuka-Cola' : shopConfirm.currency === 'usd' ? '' : 'Bottle Caps'}</div>
-                  <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-                    <button onClick={() => setShopConfirm(null)} style={{ padding: '8px 20px', fontSize: 12, background: 'rgba(40,20,5,0.6)', border: '1px solid #664422', borderRadius: 4, color: '#aa8844', cursor: 'pointer', fontFamily: 'inherit' }}>CANCEL</button>
-                    <button onClick={confirmPurchase} style={{ padding: '8px 24px', fontSize: 12, fontWeight: 'bold', background: 'linear-gradient(180deg, rgba(180,120,30,0.9) 0%, rgba(100,65,15,0.9) 100%)', border: '1px solid #c8942a', borderRadius: 4, color: '#fff8e0', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 1 }}>BUY NOW</button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* SETTINGS TAB */}
-            {menuTab === 'settings' && (
-              <div key={tabKey} className="wt-menu-scroll wt-tab-content" style={{ flex: 1, padding: '24px 5vw', overflowY: 'auto', position: 'relative' }}>
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,6,2,0.9) 0px, rgba(10,6,2,0.8) 400px, rgba(10,6,2,0.5) 700px, transparent 1000px)', pointerEvents: 'none' }} />
-                <div style={{ maxWidth: 'min(550px, 45vw)', position: 'relative', zIndex: 1 }}>
-                  <div style={{ fontSize: 20, fontWeight: 'bold', color: 'var(--ui-text)', marginBottom: 20, letterSpacing: 3, textShadow: '0 0 10px var(--ui-glow)' }}>SETTINGS</div>
-
-                  {/* Audio */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 4, letterSpacing: 1 }}>AUDIO</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, background: 'rgba(20,12,5,0.5)', border: '1px solid rgba(200,148,42,0.15)', borderRadius: 6, padding: 16 }}>
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <label style={{ fontSize: 11, color: '#a08040' }}>Master Volume</label>
-                          <span style={{ fontSize: 11, color: '#e8c060', fontWeight: 'bold' }}>{settings.volume}%</span>
-                        </div>
-                        <input type="range" min="0" max="100" value={settings.volume} onChange={e => setSettings(s => ({ ...s, volume: +e.target.value }))} style={{ width: '100%', accentColor: '#c8942a' }} />
-                      </div>
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <label style={{ fontSize: 11, color: '#a08040' }}>Music Volume</label>
-                          <span style={{ fontSize: 11, color: '#e8c060', fontWeight: 'bold' }}>{settings.musicVolume ?? 80}%</span>
-                        </div>
-                        <input type="range" min="0" max="100" value={settings.musicVolume ?? 80} onChange={e => setSettings(s => ({ ...s, musicVolume: +e.target.value }))} style={{ width: '100%', accentColor: '#c8942a' }} />
-                      </div>
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <label style={{ fontSize: 11, color: '#a08040' }}>SFX Volume</label>
-                          <span style={{ fontSize: 11, color: '#e8c060', fontWeight: 'bold' }}>{settings.sfxVolume ?? 80}%</span>
-                        </div>
-                        <input type="range" min="0" max="100" value={settings.sfxVolume ?? 80} onChange={e => setSettings(s => ({ ...s, sfxVolume: +e.target.value }))} style={{ width: '100%', accentColor: '#c8942a' }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Gameplay */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 4, letterSpacing: 1 }}>GAMEPLAY</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, background: 'rgba(20,12,5,0.5)', border: '1px solid rgba(200,148,42,0.15)', borderRadius: 6, padding: 16 }}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: 11, marginBottom: 6, color: '#a08040' }}>Animation Speed</label>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          {[{ v: 0.5, l: '0.5x' }, { v: 1, l: '1x' }, { v: 1.5, l: '1.5x' }, { v: 2, l: '2x' }, { v: 3, l: '3x' }].map(opt => (
-                            <button key={opt.v} onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, animationSpeed: opt.v })); }} style={{
-                              flex: 1, padding: '7px 0', fontSize: 11, fontWeight: 'bold',
-                              background: settings.animationSpeed === opt.v ? 'rgba(60,40,10,0.6)' : 'rgba(15,10,5,0.4)',
-                              border: `1px solid ${settings.animationSpeed === opt.v ? 'var(--ui-primary)' : '#444'}`,
-                              borderRadius: 4, color: settings.animationSpeed === opt.v ? 'var(--ui-text)' : '#888',
-                              cursor: 'pointer', fontFamily: 'inherit',
-                            }}>{opt.l}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <label style={{ display: 'block', fontSize: 11, marginBottom: 6, color: '#a08040' }}>Prep Timer (seconds)</label>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          {[{ v: 15, l: '15s' }, { v: 30, l: '30s' }, { v: 45, l: '45s' }, { v: 60, l: '60s' }].map(opt => (
-                            <button key={opt.v} onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, prepTimer: opt.v })); }} style={{
-                              flex: 1, padding: '7px 0', fontSize: 11, fontWeight: 'bold',
-                              background: (settings.prepTimer || 30) === opt.v ? 'rgba(60,40,10,0.6)' : 'rgba(15,10,5,0.4)',
-                              border: `1px solid ${(settings.prepTimer || 30) === opt.v ? 'var(--ui-primary)' : '#444'}`,
-                              borderRadius: 4, color: (settings.prepTimer || 30) === opt.v ? 'var(--ui-text)' : '#888',
-                              cursor: 'pointer', fontFamily: 'inherit',
-                            }}>{opt.l}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <button type="button" role="switch" aria-label="Auto-Fight" aria-checked={autoFight} aria-describedby="auto-fight-help"
-                        onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, autoFight: s.autoFight === false })); }} style={{
-                        display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', cursor: 'pointer',
-                        textAlign: 'left', background: 'none', border: 0, fontFamily: 'inherit',
-                      }}>
-                        <span>
-                          <span style={{ fontSize: 12, color: 'var(--ui-text)' }}>Auto-Fight</span>
-                          <span id="auto-fight-help" style={{ display: 'block', fontSize: 11, color: 'var(--ui-text-dim)' }}>
-                            {autoFight ? 'Combat starts when the prep timer ends.' : 'Unlimited prep. Select Fight when ready.'}
-                          </span>
-                        </span>
-                        <span style={{ width: 40, height: 20, borderRadius: 10, background: autoFight ? 'var(--ui-bg-solid)' : '#1a1208', border: `1px solid ${autoFight ? 'var(--ui-primary)' : '#444'}`, position: 'relative', transition: 'all 0.2s', flexShrink: 0, marginLeft: 12 }}>
-                          <span style={{ width: 16, height: 16, borderRadius: '50%', background: autoFight ? 'var(--ui-primary)' : '#888', position: 'absolute', top: 1, left: autoFight ? 21 : 1, transition: 'left 0.2s', boxShadow: autoFight ? '0 0 6px var(--ui-glow)' : 'none' }} />
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Display */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 4, letterSpacing: 1 }}>DISPLAY</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, background: 'rgba(20,12,5,0.5)', border: '1px solid rgba(200,148,42,0.15)', borderRadius: 6, padding: 16 }}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: 11, marginBottom: 6, color: '#a08040' }}>Font Size</label>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          {[{ v: 'small', l: 'Small', size: '12px' }, { v: 'medium', l: 'Default', size: '14px' }, { v: 'large', l: 'Large', size: '16px' }].map(opt => (
-                            <button key={opt.v} onClick={() => { sound.terminalTab(); setSettings(s => ({ ...s, fontSize: opt.v })); }} style={{
-                              flex: 1, padding: '7px 0', fontSize: 11, fontWeight: 'bold',
-                              background: (settings.fontSize || 'medium') === opt.v ? 'rgba(60,40,10,0.6)' : 'rgba(15,10,5,0.4)',
-                              border: `1px solid ${(settings.fontSize || 'medium') === opt.v ? 'var(--ui-primary)' : '#444'}`,
-                              borderRadius: 4, color: (settings.fontSize || 'medium') === opt.v ? 'var(--ui-text)' : '#888',
-                              cursor: 'pointer', fontFamily: 'inherit',
-                            }}>{opt.l}</button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Data */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 4, letterSpacing: 1 }}>DATA</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: 'rgba(20,12,5,0.5)', border: '1px solid rgba(200,148,42,0.15)', borderRadius: 6, padding: 16 }}>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={() => { sound.terminalTab(); try { const data = JSON.stringify({ settings, save: localStorage.getItem('wt_save') }); navigator.clipboard.writeText(data); } catch(e){} }} style={{
-                          flex: 1, padding: '8px', fontSize: 11, background: 'rgba(40,25,5,0.5)', border: '1px solid #c8942a', borderRadius: 4, color: '#e8c060', cursor: 'pointer', fontFamily: 'inherit',
-                        }}>EXPORT SAVE</button>
-                        <button onClick={() => { sound.terminalTab(); setDataDialog('import'); }} style={{
-                          flex: 1, padding: '8px', fontSize: 11, background: 'rgba(40,25,5,0.5)', border: '1px solid #c8942a', borderRadius: 4, color: '#e8c060', cursor: 'pointer', fontFamily: 'inherit',
-                        }}>IMPORT SAVE</button>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={() => { sound.terminalTab(); setDataDialog('reset-shop'); }} style={{
-                          flex: 1, padding: '8px', fontSize: 11, background: 'rgba(60,30,5,0.4)', border: '1px solid #aa6622', borderRadius: 4, color: '#cc8844', cursor: 'pointer', fontFamily: 'inherit',
-                        }}>RESET SHOP ONLY</button>
-                        <button onClick={() => { sound.terminalTab(); setDataDialog('reset-all'); }} style={{
-                          flex: 1, padding: '8px', fontSize: 11, background: 'rgba(60,10,5,0.4)', border: '1px solid #aa4422', borderRadius: 4, color: '#ff6644', cursor: 'pointer', fontFamily: 'inherit',
-                        }}>RESET ALL DATA</button>
-                      </div>
-                      <button onClick={() => { sound.terminalTab(); setShowTutorial(true); setTutorialStep(0); setMenuTutorialOpen(true); }} style={{
-                        width: '100%', padding: '8px', fontSize: 11,
-                        background: 'rgba(20,15,40,0.4)', border: '1px solid #6666aa', borderRadius: 4,
-                        color: '#aaaaff', cursor: 'pointer', fontFamily: 'inherit',
-                      }}>REPLAY TUTORIAL</button>
-                    </div>
-                  </div>
-
-                  {/* Language */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 4, letterSpacing: 1 }}>LANGUAGE</div>
-                    <div style={{ background: 'rgba(20,12,5,0.5)', border: '1px solid rgba(200,148,42,0.15)', borderRadius: 6, padding: 16 }}>
-                      <select value={settings.language || 'en'} onChange={e => { sound.terminalTab(); setSettings(s => ({ ...s, language: e.target.value })); }} style={{ width: '100%', padding: '8px 12px', background: 'rgba(15,10,5,0.6)', border: '1px solid rgba(200,148,42,0.3)', borderRadius: 4, color: '#e8c060', fontFamily: 'inherit', fontSize: 12, cursor: 'pointer', appearance: 'none', backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath d=\'M2 4 L6 8 L10 4\' fill=\'none\' stroke=\'%23c8942a\' stroke-width=\'1.5\'/%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center' }}>
-                        <option value="en" style={{ background: '#1a1208', color: '#e8c060' }}>English</option>
-                        <option value="es" style={{ background: '#1a1208', color: '#e8c060' }} disabled>Español (Coming Soon)</option>
-                        <option value="fr" style={{ background: '#1a1208', color: '#e8c060' }} disabled>Français (Coming Soon)</option>
-                        <option value="de" style={{ background: '#1a1208', color: '#e8c060' }} disabled>Deutsch (Coming Soon)</option>
-                        <option value="ja" style={{ background: '#1a1208', color: '#e8c060' }} disabled>日本語 (Coming Soon)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Keybinds */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 13, fontWeight: 'bold', color: 'var(--ui-primary)', marginBottom: 10, borderBottom: '1px solid var(--ui-border-dim)', paddingBottom: 4, letterSpacing: 1 }}>KEYBINDS</div>
-                    <div style={{ background: 'rgba(20,12,5,0.5)', border: '1px solid rgba(200,148,42,0.15)', borderRadius: 6, padding: 16 }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: '8px 12px', fontSize: 10 }}>
-                        {[
-                          { action: 'Start Combat', key: settings.keybinds?.fight || 'Space', id: 'fight' },
-                          { action: 'Refresh Shop', key: settings.keybinds?.refresh || 'D', id: 'refresh' },
-                          { action: 'Buy XP', key: settings.keybinds?.buyxp || 'F', id: 'buyxp' },
-                          { action: 'Toggle Terminal', key: settings.keybinds?.terminal || 'T', id: 'terminal' },
-                          { action: 'Sell Selected Unit', key: settings.keybinds?.sell || 'E', id: 'sell' },
-                          ...[1, 2, 3, 4, 5].map(slot => ({ action: `Buy Shop Slot ${slot}`, key: settings.keybinds?.[`buy${slot}`] || String(slot), id: `buy${slot}` })),
-                        ].map(bind => (
-                          <React.Fragment key={bind.id}>
-                            <div style={{ color: '#a08040', display: 'flex', alignItems: 'center' }}>{bind.action}</div>
-                            <button onClick={() => {
-                              sound.terminalTab();
-                              const handler = (e) => {
-                                e.preventDefault();
-                                const keyName = e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key;
-                                setSettings(s => ({ ...s, keybinds: { ...(s.keybinds || {}), [bind.id]: keyName } }));
-                                window.removeEventListener('keydown', handler);
-                              };
-                              window.addEventListener('keydown', handler, { once: true });
-                            }} style={{
-                              padding: '4px 8px', fontSize: 11, fontWeight: 'bold', textAlign: 'center',
-                              background: 'rgba(30,18,5,0.6)', border: '1px solid rgba(200,148,42,0.3)', borderRadius: 3,
-                              color: '#e8c060', cursor: 'pointer', fontFamily: 'inherit',
-                              transition: 'all 0.15s',
-                            }}
-                            onFocus={e => { e.currentTarget.textContent = '...'; e.currentTarget.style.borderColor = '#c8942a'; }}
-                            onBlur={e => { e.currentTarget.textContent = bind.key; e.currentTarget.style.borderColor = 'rgba(200,148,42,0.3)'; }}
-                            >{bind.key}</button>
-                          </React.Fragment>
-                        ))}
-                      </div>
-                      <div style={{ fontSize: 8, color: '#5a4020', marginTop: 8 }}>Click a key to rebind, then press the new key</div>
-                    </div>
-                  </div>
-
-                  {/* Dev Tools */}
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ borderTop: '1px solid #ff660033', paddingTop: 14 }}>
-                      <button onClick={() => { setDevToolsActivate(true); }} style={{ width: '100%', padding: '10px 16px', fontSize: 11, fontWeight: 'bold', background: 'rgba(80,20,0,0.2)', border: '1px solid #ff6600', borderRadius: 4, color: '#ff8844', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: 2, transition: 'all 0.15s' }} onMouseEnter={e => { e.currentTarget.style.background = 'rgba(120,40,0,0.3)'; e.currentTarget.style.boxShadow = '0 0 12px rgba(255,102,0,0.2)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'rgba(80,20,0,0.2)'; e.currentTarget.style.boxShadow = 'none'; }}>DEV TOOLS</button>
-                      <div style={{ fontSize: 8, color: '#885533', marginTop: 4, textAlign: 'center' }}>Visual element inspector — select and adjust any UI element</div>
-                    </div>
-                  </div>
-
-                </div>
-                {/* Controls — bottom right, left of credits */}
-                <div style={{ position: 'absolute', bottom: 20, right: 370, width: 240, zIndex: 2 }}>
-                  <div style={{ background: 'rgba(5,3,1,0.55)', border: '1px solid rgba(200,148,42,0.1)', borderRadius: 8, padding: 14, backdropFilter: 'blur(16px)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.03), 0 4px 20px rgba(0,0,0,0.3)' }}>
-                    <div style={{ fontSize: 11, color: 'var(--ui-primary)', letterSpacing: 2, marginBottom: 8, fontWeight: 'bold' }}>CONTROLS</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '70px 1fr', gap: '5px 10px', fontSize: 9 }}>
-                      <div style={{ color: '#a08040', fontWeight: 'bold' }}>Left Click</div><div style={{ color: '#6a5030' }}>Select / buy / place units</div>
-                      <div style={{ color: '#a08040', fontWeight: 'bold' }}>Right Click</div><div style={{ color: '#6a5030' }}>Unit tooltip (stats, items)</div>
-                      <div style={{ color: '#a08040', fontWeight: 'bold' }}>Drag</div><div style={{ color: '#6a5030' }}>Move units on board/bench</div>
-                      <div style={{ color: '#a08040', fontWeight: 'bold' }}>Drag Item</div><div style={{ color: '#6a5030' }}>Equip component onto unit</div>
-                      <div style={{ color: '#a08040', fontWeight: 'bold' }}>1-0 Keys</div><div style={{ color: '#6a5030' }}>Switch Terminal tabs</div>
-                    </div>
-                  </div>
-                </div>
-                {/* Credits — bottom right */}
-                <div style={{ position: 'absolute', bottom: 20, right: 70, width: 280, zIndex: 2 }}>
-                  <div style={{ background: 'rgba(5,3,1,0.55)', border: '1px solid rgba(200,148,42,0.1)', borderRadius: 8, padding: 16, textAlign: 'center', backdropFilter: 'blur(16px)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.03), 0 4px 20px rgba(0,0,0,0.3)' }}>
-                    <div style={{ fontSize: 11, color: 'var(--ui-primary)', letterSpacing: 2, marginBottom: 8, fontWeight: 'bold' }}>CREDITS</div>
-                    <div style={{ fontSize: 10, color: '#a08040', marginBottom: 6 }}>WASTELAND TACTICS — ALPHA 0.1</div>
-                    <div style={{ fontSize: 10, color: '#7a6030', lineHeight: 1.8 }}>
-                      <div><span style={{ color: '#8a7040' }}>Design & Development</span></div>
-                      <div style={{ color: 'var(--ui-text)', fontWeight: 'bold' }}>Psychede1icBear</div>
-                      <div style={{ color: 'var(--ui-text)', fontWeight: 'bold' }}>StacheNuggets</div>
-                      <div style={{ marginTop: 6 }}><span style={{ color: '#8a7040' }}>Built With</span></div>
-                      <div>React 18 + Vite 6</div>
-                      <div style={{ marginTop: 6 }}><span style={{ color: '#8a7040' }}>Inspired By</span></div>
-                      <div>Teamfight Tactics · Fallout 4</div>
-                    </div>
-                    <div style={{ marginTop: 8, fontSize: 8, color: '#4a3020' }}>VAULT-TEC APPROVED</div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-          </>);
-          })()}
-
-          {/* Volume control — fixed right side */}
-          <div style={{ position: 'fixed', bottom: 120, right: 16, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            {/* Vertical volume bar — uses native range input rotated */}
-            <div style={{
-              width: 36, height: 120, borderRadius: 18,
-              background: 'rgba(10,6,2,0.5)',
-              border: '1px solid rgba(200,148,42,0.12)',
-              backdropFilter: 'blur(12px)',
-              position: 'relative', overflow: 'hidden',
-            }}>
-              {/* Fill from bottom */}
-              <div style={{
-                position: 'absolute', bottom: 0, left: 0, right: 0,
-                height: `${settings.volume}%`,
-                background: 'linear-gradient(0deg, rgba(200,148,42,0.35) 0%, rgba(200,148,42,0.1) 100%)',
-                borderRadius: '0 0 18px 18px',
-                transition: 'height 0.1s ease-out',
-                boxShadow: '0 -4px 12px rgba(200,148,42,0.15), inset 0 0 8px rgba(200,148,42,0.1)',
-                pointerEvents: 'none',
-              }} />
-              {/* Glass highlight */}
-              <div style={{ position: 'absolute', top: 4, left: 6, right: 14, bottom: 4, borderRadius: 12, background: 'linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 50%)', pointerEvents: 'none' }} />
-              {/* Speaker icon at bottom */}
-              <div style={{ position: 'absolute', bottom: 6, left: '50%', transform: 'translateX(-50%)', opacity: 0.4, pointerEvents: 'none' }}>
-                <svg width="14" height="14" viewBox="0 0 16 16">
-                  <path d="M3 6 L3 10 L6 10 L10 13 L10 3 L6 6 Z" fill="#a08040" />
-                </svg>
-              </div>
-              {/* Volume percentage */}
-              <div style={{ position: 'absolute', top: 6, left: '50%', transform: 'translateX(-50%)', fontSize: 8, color: 'rgba(200,148,42,0.5)', fontWeight: 'bold', pointerEvents: 'none' }}>{settings.volume}</div>
-              {/* Hidden native range input — rotated vertical, handles all interaction */}
-              <input type="range" min="0" max="100" value={settings.volume}
-                onChange={e => { const v = +e.target.value; setSettings(s => ({ ...s, volume: v })); if (menuMusicRef.current) menuMusicRef.current.volume = 0.3 * (v / 100) * ((settings.musicVolume ?? 80) / 100); }}
-                style={{ position: 'absolute', width: 120, height: 36, top: '50%', left: '50%', transform: 'translate(-50%, -50%) rotate(-90deg)', opacity: 0, cursor: 'pointer', margin: 0 }}
-              />
-            </div>
-            {/* Restart button */}
-            <button onClick={() => { if (menuMusicRef.current) { menuMusicRef.current.currentTime = 0; menuMusicRef.current.play().catch(() => {}); } }} title="Restart track" style={{
-              width: 28, height: 28, borderRadius: '50%',
-              background: 'rgba(10,6,2,0.5)', border: '1px solid rgba(200,148,42,0.12)',
-              backdropFilter: 'blur(12px)',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              opacity: 0.5, transition: 'opacity 0.2s',
-            }}
-            onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
-            onMouseLeave={e => e.currentTarget.style.opacity = '0.5'}
-            >
-              <svg width="12" height="12" viewBox="0 0 16 16">
-                <path d="M8 2 A6 6 0 1 1 2 8" fill="none" stroke="#a08040" strokeWidth="1.5" strokeLinecap="round"/>
-                <path d="M8 0 L8 4 L5 2 Z" fill="#a08040"/>
-              </svg>
-            </button>
-          </div>
-        </div>
+          {/* SETTINGS TAB */}
+          {menuTab === 'settings' && (
+            <SettingsTab key={tabKey} settings={settings} setSettings={setSettings}
+              onDataDialog={setDataDialog} onDevTools={() => setDevToolsActivate(true)}
+              onTutorial={() => { setShowTutorial(true); setTutorialStep(0); setMenuTutorialOpen(true); }} />
+          )}
+        </VaultServices>
       )}
 
       <ConfirmDialog

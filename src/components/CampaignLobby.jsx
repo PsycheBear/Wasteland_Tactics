@@ -1,7 +1,8 @@
 import React from 'react';
 import { DIFFICULTY_MODES, getDifficultyMode } from '../data/difficulty.js';
 import { saveStoredDifficulty } from './DifficultySelector.jsx';
-import { LAUNCH_ART, LaunchActions, LaunchButton, LaunchIcon } from './LaunchControls.jsx';
+import { IMAGES } from '../data/images.js';
+import { LAUNCH_ART, LaunchActions, LaunchButton, LaunchIcon, VaultStamp } from './LaunchControls.jsx';
 import { TACTICIANS, getTactician, TacticianArt } from './Tactician.jsx';
 
 function Lift() {
@@ -30,21 +31,23 @@ function Lift() {
 function Difficulty({ id, onChange }) {
   const mode = getDifficultyMode(id);
   return <div className="lobby-difficulty">
-    <div className="lobby-mode-badge" aria-hidden="true">
-      <svg viewBox="0 0 160 116" fill="none" strokeLinejoin="round">
-        <path d="M56 48L3 31L14 54L43 65L18 61L27 77L56 85M104 48L157 31L146 54L117 65L142 61L133 77L104 85" fill="#e4ac4e" stroke="#331e17" strokeWidth="4"/>
-        <path d="M80 5L124 29L117 85L80 111L43 85L36 29Z" fill="#e6a846" stroke="#211f21" strokeWidth="5"/>
-        <path d="M80 12L117 33L110 81L80 104L50 81L43 33Z" fill="#21526b" stroke="#ffde84" strokeWidth="3"/>
-        <path d="M85 24L60 62H76L70 86L101 46H83Z" fill="#ffda75" stroke="#132a3b" strokeWidth="3"/>
-      </svg>
+    <div className="lobby-map">
+      <VaultStamp />
+      <span className="launch-eyebrow">Solo campaign</span>
+      <h1>The Commonwealth</h1>
     </div>
-    <span className="launch-eyebrow">Solo campaign</span>
-    <h1>The Commonwealth</h1>
-    <div role="group" aria-label="Campaign difficulty" className="lobby-levels">
-      {DIFFICULTY_MODES.map(option => <button type="button" key={option.id} aria-pressed={option.id === mode.id}
-        onClick={() => { saveStoredDifficulty(option.id); onChange(option.id); }}>{option.name}</button>)}
+    <div className="lobby-options">
+      <h2>Difficulty</h2>
+      <div role="group" aria-label="Campaign difficulty" className="lobby-levels">
+        {DIFFICULTY_MODES.map(option => <button type="button" key={option.id} aria-pressed={option.id === mode.id}
+          onClick={() => { saveStoredDifficulty(option.id); onChange(option.id); }}>{option.name}</button>)}
+      </div>
+      <dl aria-live="polite" className="lobby-modifiers">
+        <div><dt><LaunchIcon name="health"/> Enemy health</dt><dd>{Math.round(mode.enemyHpMult * 100)}%</dd></div>
+        <div><dt><LaunchIcon name="power"/> Enemy attack</dt><dd>{Math.round(mode.enemyAtkMult * 100)}%</dd></div>
+        <div><dt><img src={IMAGES.caps} alt=""/> Cap income</dt><dd>{Math.round(mode.goldMult * 100)}%</dd></div>
+      </dl>
     </div>
-    <p aria-live="polite">Enemy health <b>{Math.round(mode.enemyHpMult * 100)}%</b><i/>Attack <b>{Math.round(mode.enemyAtkMult * 100)}%</b></p>
   </div>;
 }
 
@@ -63,6 +66,7 @@ export default function CampaignLobby({ tactician, onTactician, difficulty, onDi
           {TACTICIANS.map(({ id, name }) => <button type="button" key={id} aria-label={name} title={name}
             aria-pressed={id === selected.id} onClick={() => onTactician(id)}>
             <TacticianArt id={id} portrait className="launch-portrait" />
+            {tactician === id && <LaunchIcon name="check"/>}
           </button>)}
         </div>
         <div className="lobby-stage">
@@ -72,7 +76,7 @@ export default function CampaignLobby({ tactician, onTactician, difficulty, onDi
             <div className="lobby-figure"><TacticianArt id={selected.id} className="lobby-tactician"/></div>
           </div>
           <div className="lobby-nameplate" aria-live="polite"><small>Tactician</small>{selected.name}</div>
-          <span className="lobby-note">Your avatar <b>•</b> stays out of combat</span>
+          <span className="lobby-note">Your avatar stays out of combat</span>
         </div>
         <Difficulty id={difficulty} onChange={onDifficulty}/>
       </section>

@@ -16,6 +16,64 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Vault 38 launch sequence', () => {
+  it('keeps the selected Armory finish, board, effects and audio settings when reopening the menu', async () => {
+    const saved = {
+      volume: 0, uiSoundVolume: 14, ambientVolume: 26, reducedAnimations: true,
+      language: 'en', dmgStyle: 'pip', particleFx: false, abilityVfx: false, screenShake: false,
+    };
+    localStorage.setItem('wt_settings', JSON.stringify(saved));
+    render(<App />);
+    fireEvent.click(button('Armory'));
+    const nuka = await screen.findByRole('button', { name: /Nuka-Cola Red/ }, { timeout: 4000 });
+    fireEvent.click(nuka);
+    fireEvent.click(button('BOARDS'));
+    fireEvent.click(button(/Rubble Ring/));
+    fireEvent.click(button('SETTINGS'));
+    expect(button('SETTINGS').getAttribute('aria-current')).toBe('page');
+    fireEvent.change(screen.getByRole('slider', { name: 'SFX Volume' }), { target: { value: '41' } });
+    fireEvent.click(button('Large'));
+    fireEvent.click(button('HOME'));
+    expect(screen.getByRole('main').dataset.theme).toBe('nuka');
+    fireEvent.click(button('Armory'));
+    expect(button(/Nuka-Cola Red/).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('BOARDS'));
+    expect(button(/Rubble Ring/).getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem('wt_settings'))).toMatchObject({
+      ...saved, sfxVolume: 41, uiTheme: 'nuka', boardSkin: 'arena5', fontSize: 'large',
+    });
+    expect(localStorage.getItem('wt_save')).toBeNull();
+  });
+
+  it('links the wallet to the shop and confirms the correct bottlecap cost before purchasing', async () => {
+    localStorage.setItem('wt_caps', '325');
+    render(<App/>);
+    fireEvent.click(button('325 bottlecaps, open shop'));
+    const wallet = await screen.findByRole('button', { name: '325 bottlecaps, get currency' }, { timeout: 4000 });
+    wallet.focus();
+    fireEvent.click(wallet);
+    fireEvent.keyDown(button('CLOSE'), { key: 'Escape' });
+    expect(document.activeElement).toBe(wallet);
+    fireEvent.click(button('300 C'));
+    expect(screen.getByRole('alertdialog').textContent).toContain('300 bottlecaps');
+    fireEvent.click(button('CANCEL'));
+    expect(localStorage.getItem('wt_caps')).toBe('325');
+    fireEvent.click(button('300 C'));
+    fireEvent.click(button('BUY NOW'));
+    expect(button('25 bottlecaps, get currency')).toBeTruthy();
+    expect(screen.getByText('OWNED')).toBeTruthy();
+    expect(localStorage.getItem('wt_caps')).toBe('25');
+    expect(JSON.parse(localStorage.getItem('wt_owned'))).toEqual(['border_pa']);
+  });
+
+  it('shows the actual difficulty modifiers before starting the campaign', async () => {
+    render(<App/>);
+    fireEvent.click(button('PLAY'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Hard' }));
+    expect(screen.getByText('Enemy health').nextElementSibling.textContent).toBe('130%');
+    expect(screen.getByText('Enemy attack').nextElementSibling.textContent).toBe('120%');
+    expect(screen.getByText('Cap income').nextElementSibling.textContent).toBe('90%');
+  });
+
   it('exposes the profile and replay viewer before starting a run', async () => {
     render(<App />);
     fireEvent.click(button('Open profile and stats'));

@@ -1,0 +1,127 @@
+.vault-depot button {
+  font: 800 17px/1 var(--vs-type);
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.vault-depot button:enabled:hover { filter: brightness(1.18); }
+.vault-depot button:enabled:active { transform: translateY(1px); }
+.vault-depot button:focus-visible { outline: 3px solid #92ffff; outline-offset: 1px; }
+.vault-depot .depot-funds,
+.vault-depot .depot-funds button, .vault-depot .depot-grade, .vault-depot .depot-price, .vault-depot .depot-owned {
+  display: flex; gap: 9px; align-items: center;
+}
+.vault-depot .depot-heading {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  padding: 7px clamp(16px, 2vw, 32px);
+}
+.vault-depot h1 { grid-column: 2; }
+.vault-depot .depot-funds { justify-content: flex-end; flex-wrap: wrap; }
+.vault-depot .depot-funds button {
+  line-height: 1.2; font-variant-numeric: tabular-nums; min-height: 40px;
+  background: var(--vs-ink); border-radius: 24px; padding: 4px 6px 4px 10px;
+  border: 1px solid #85afbf; box-shadow: inset 0 3px 4px #031016;
+}
+.vault-depot .depot-funds span {
+  font: bold 20px/1 "Trebuchet MS", sans-serif; color: var(--vs-ink);
+  display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; background: #ffce54;
+}
+.vault-depot .depot-funds img, .vault-depot .depot-price img { width: 24px; height: 24px; object-fit: contain; }
+.vault-depot .depot-price {
+  color: var(--vs-ink); background: linear-gradient(#ffe17a,#ffbf3a);
+  box-shadow: inset 0 2px #fff2cb, inset 0 -3px #d68926;
+}
+.vault-depot .depot-stock {
+  display: grid; grid-template-columns: repeat(var(--columns), minmax(0,1fr));
+  padding: clamp(12px, 2vw, 28px); gap: clamp(10px, 1.35vw, 22px);
+}
+.vault-depot article {
+  min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 2px solid var(--vs-ink); border-radius: 8px;
+  box-shadow: 0 3px var(--vs-ink); background: #fff2cb;
+}
+.vault-depot .depot-grade {
+  background: #15384b; justify-content: space-between; border-bottom: 2px solid var(--vs-ink);
+  padding: 8px 11px; font: 800 12px/1.15 var(--vs-type); letter-spacing: .05em;
+  color: #cfe6eb; border-top: 4px solid var(--rarity);
+}
+.vault-depot .depot-grade strong { color: color-mix(in srgb, var(--rarity), white 46%); }
+.vault-depot .depot-art {
+  display: grid; place-items: center; height: clamp(156px, 23vh, 252px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background:
+    repeating-conic-gradient(from 7deg at 50% 60%, #fff2cb21 0deg 9deg, transparent 9deg 18deg),
+    radial-gradient(ellipse at center, #fff2cb 4%, color-mix(in srgb, var(--accent) 56%, #225677) 100%);
+  border-bottom: 3px solid #15384b;
+}
+.vault-depot .depot-board { width: 94%; height: 94%; filter: drop-shadow(0 5px 0 #081d284d); }
+.vault-depot .depot-frame {
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 83%; max-width: 88%; aspect-ratio: .8;
+  border: 2px solid var(--vs-ink); padding: 6px;
+  background: linear-gradient(140deg, #fff, var(--accent) 40%, #2d4353 65%, var(--accent));
+  border-radius: 7px; box-shadow: 0 4px 0 #081d2880, 0 5px 16px #081d285e;
+}
+.vault-depot [data-product="border_holo"] .depot-frame {
+  background: linear-gradient(125deg, #f98cb7, #91eaff, #fbffa5, #95b5ea, #ff78b6);
+}
+.vault-depot [data-product="border_quantum"] .depot-frame {
+  background: linear-gradient(135deg, #66ffff, #3974ff, #8fffff);
+  box-shadow: 0 0 10px 4px #55e9ff, inset 0 0 0 2px #d1ffff;
+}
+.vault-depot [data-product="border_nuka"] .depot-frame {
+  background: repeating-linear-gradient(145deg, #c63929 0 15px, #fff2cb 15px 18px);
+}
+.vault-depot [data-product="border_vault"] .depot-frame {
+  background: linear-gradient(120deg, #dd8c1b, #ffdf73, #fff6b6 36%, #d88511 50%, #ffde68);
+}
+.vault-depot .depot-frame img {
+  width: 100%; min-width: 0; height: 100%; min-height: 0;
+  object-fit: cover; object-position: center top;
+  border: 2px solid var(--vs-ink); border-radius: 2px;
+  background: radial-gradient(at 50% 68%, var(--accent), #143549);
+}
+.vault-depot .depot-tag {
+  display: flex; flex-direction: column; align-items: stretch;
+  flex: 1; text-align: center; color: #102e40;
+  padding: clamp(10px, 1.2vw, 18px); border-bottom: 3px solid #c7b58f;
+}
+.vault-depot h2 { font: 900 clamp(18px, 1.5vw, 23px)/1.1 var(--vs-type); text-wrap: balance; color: #102e40; }
+.vault-depot p {
+  margin: 6px auto 16px; font-size: clamp(14px, 1vw, 16px); color: #315066; text-wrap: balance;
+}
+.vault-depot .depot-price, .vault-depot .depot-owned {
+  margin-top: auto; justify-content: center; min-height: 44px; padding: 4px;
+  border-radius: 6px; border: 2px solid var(--vs-ink); font-size: 18px;
+}
+.vault-depot .depot-price:disabled {
+  background: #d7d6be; color: #3d5157; border-color: #8b958d; box-shadow: inset 0 2px #b6b9a8;
+  cursor: not-allowed;
+}
+.vault-depot .depot-owned { color: #b8ffcc; background: #163837; }
+.vault-depot .depot-owned svg { width: 22px; }
+
+@media (max-width: 1080px) {
+  .vault-depot .depot-stock { grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr)); }
+}
+@media (max-width: 850px) {
+  .vault-depot .depot-heading { display: flex; flex-wrap: wrap; justify-content: space-between; }
+}
+@media (max-width: 680px) {
+  .vault-depot .depot-stock { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .vault-depot .depot-grade { padding-inline: 6px; font-size: 10px; gap: 3px; }
+  .vault-depot .depot-art { height: 140px; }
+  .vault-depot .depot-heading { padding: 12px; justify-content: center; }
+  .vault-depot .depot-funds { justify-content: center; }
+}
+@media (max-width: 360px) {
+  .vault-depot .depot-stock { grid-template-columns: 1fr; }
+}
+@media (max-height: 660px) and (min-width: 681px) {
+  .vault-depot .depot-art { height: 130px; }
+  .vault-depot .depot-heading { padding-block: 7px; }
+  .vault-depot .depot-stock { padding-block: 12px 16px; }
+}

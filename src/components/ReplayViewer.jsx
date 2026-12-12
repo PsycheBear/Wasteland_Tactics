@@ -10,6 +10,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { loadReplays } from '../hooks/useSave.js';
 import Modal from './Modal.jsx';
+import './campaign/VaultPanel.css';
+import './ProfilePanel.css';
 
 const SPEEDS = [0.5, 1, 2];
 const BASE_INTERVAL_MS = 500; // 1x speed = one action every 500ms
@@ -30,9 +32,16 @@ export default function ReplayViewer({ onClose, initialReplay = null }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const timerRef = useRef(null);
+  const logRef = useRef(null);
 
   // Reset step pointer when switching replays.
   useEffect(() => { setStep(0); setPlaying(false); }, [selectedIdx]);
+
+  // Keep the highlighted action visible without moving the outer dialog.
+  useEffect(() => {
+    const pane = logRef.current;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [selectedIdx, step]);
 
   // Play loop — interval scaled by speed multiplier.
   useEffect(() => {
@@ -52,80 +61,52 @@ export default function ReplayViewer({ onClose, initialReplay = null }) {
   };
 
   return (
-    <Modal onClose={onClose} label="Combat replays" zIndex="var(--z-toast)" panelStyle={{
-      background: 'var(--ui-panel, #0a0a0a)', border: '2px solid var(--ui-border, #33ff33)', borderRadius: 8, padding: 24,
-      width: 'clamp(300px, 92vw, 700px)', maxHeight: '80vh', display: 'flex', flexDirection: 'column',
-      color: 'var(--ui-text, #ddd)', fontFamily: "'Share Tech Mono', monospace",
-    }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-          <div style={{ fontSize: 16, color: 'var(--ui-primary, #33ff33)', letterSpacing: 2 }}>REPLAYS</div>
-          <button onClick={onClose} style={{ background: 'transparent', color: 'inherit', border: '1px solid var(--ui-border-dim, #444)', borderRadius: 3, padding: '2px 10px', cursor: 'pointer', fontFamily: 'inherit' }}>Close</button>
-        </div>
-
+    <Modal onClose={onClose} label="Combat replays" zIndex="var(--z-toast)" panelClassName="vault-panel archive-panel"
+      scrimStyle={{ background: '#041724bd', backdropFilter: 'blur(5px)' }}>
+      <header>
+        <h1>REPLAYS</h1>
+        <button onClick={onClose}>Close</button>
+      </header>
+      <div className="archive-content">
         {replays.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', opacity: 0.6 }}>No replays saved yet. Finish a combat round to record one.</div>
+          <p className="archive-empty">No replays saved yet. Finish a combat round to record one.</p>
         ) : (
           <>
-            {/* Replay picker — list down the side */}
-            <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+            <div className="archive-actions" role="group" aria-label="Saved battles">
               {replays.map((r, i) => (
-                <button
-                  key={r.time}
-                  onClick={() => setSelectedIdx(i)}
-                  style={{
-                    padding: '4px 10px', fontSize: 11,
-                    background: i === selectedIdx ? 'rgba(50,180,50,0.25)' : 'rgba(255,255,255,0.05)',
-                    border: i === selectedIdx ? '1px solid var(--ui-primary, #33ff33)' : '1px solid var(--ui-border-dim, #444)',
-                    borderRadius: 3, color: 'inherit', cursor: 'pointer', fontFamily: 'inherit',
-                  }}
-                >
+                <button key={r.time} onClick={() => setSelectedIdx(i)} aria-pressed={i === selectedIdx}>
                   R{r.round} · {r.opponent || '?'} · {r.result === 'win' ? 'W' : 'L'}
                 </button>
               ))}
             </div>
-
-            <div style={{ fontSize: 10, opacity: 0.5, marginBottom: 6 }}>{replay && fmtTime(replay.time)}</div>
-
-            {/* Log preview window */}
-            <div style={{
-              flex: 1, overflowY: 'auto', minHeight: 180, maxHeight: '50vh',
-              background: 'rgba(0,0,0,0.4)', border: '1px solid var(--ui-border-dim, #444)', borderRadius: 4, padding: 8,
-              fontSize: 12, lineHeight: 1.55,
-            }}>
-              {log.slice(0, step + 1).map((entry, idx) => (
-                <div key={idx} style={{ opacity: idx === step ? 1 : 0.55 }}>
-                  {typeof entry === 'string' ? entry : (entry?.text || JSON.stringify(entry))}
-                </div>
-              ))}
-              {log.length === 0 && <div style={{ opacity: 0.5 }}>Log empty.</div>}
-            </div>
-
-            {/* Transport controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-              <button onClick={() => setStep(s => Math.max(0, s - 1))} style={controlBtn}>{'◀'} Prev</button>
-              <button onClick={() => setPlaying(p => !p)} style={{ ...controlBtn, minWidth: 80 }}>{playing ? 'Pause' : 'Play'}</button>
-              <button onClick={() => setStep(s => Math.min(log.length - 1, s + 1))} style={controlBtn}>Next {'▶'}</button>
-              <div style={{ marginLeft: 12, fontSize: 11, opacity: 0.7 }}>Speed:</div>
-              {SPEEDS.map(s => (
-                <button key={s} onClick={() => setSpeed(s)} style={{
-                  ...controlBtn,
-                  background: speed === s ? 'rgba(50,180,50,0.25)' : controlBtn.background,
-                  borderColor: speed === s ? 'var(--ui-primary, #33ff33)' : controlBtn.borderColor,
-                }}>{s}x</button>
-              ))}
-              <div style={{ marginLeft: 'auto', fontSize: 11, opacity: 0.7 }}>
-                Step {Math.min(step + 1, log.length)} / {log.length}
+            <section>
+              <div className="archive-progress">
+                <time>{replay && fmtTime(replay.time)}</time>
+                <span>Step {Math.min(step + 1, log.length)} / {log.length}</span>
+              </div>
+              <div className="archive-log archive-replay" ref={logRef}>
+                {log.slice(0, step + 1).map((entry, idx) => (
+                  <div key={idx} aria-current={idx === step ? 'step' : undefined}>
+                    {typeof entry === 'string' ? entry : (entry?.text || JSON.stringify(entry))}
+                  </div>
+                ))}
+                {log.length === 0 && <div>Log empty.</div>}
+              </div>
+            </section>
+            <div className="archive-actions archive-transport">
+              <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step <= 0}>◀ Prev</button>
+              <button className="archive-primary" onClick={() => setPlaying(p => !p)} disabled={!log.length}>{playing ? 'Pause' : 'Play'}</button>
+              <button onClick={() => setStep(s => Math.min(log.length - 1, s + 1))} disabled={step >= log.length - 1}>Next ▶</button>
+              <div className="archive-actions" role="group" aria-label="Speed">
+                <span>Speed</span>
+                {SPEEDS.map(s => (
+                  <button key={s} onClick={() => setSpeed(s)} aria-pressed={speed === s}>{s}x</button>
+                ))}
               </div>
             </div>
           </>
         )}
+      </div>
     </Modal>
   );
 }
-
-const controlBtn = {
-  padding: '4px 10px', fontSize: 11,
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid var(--ui-border-dim, #444)',
-  borderRadius: 3, color: 'inherit', cursor: 'pointer', fontFamily: "'Share Tech Mono', monospace",
-};
