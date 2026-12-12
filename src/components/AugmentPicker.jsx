@@ -47,6 +47,18 @@ function PerkOffer({ choices, onChoose, onReroll, rerolls, canReroll, disabled, 
   const onKeyDown = event => {
     // This reward is mandatory. Escape cannot skip it or reach a game menu.
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); return; }
+    if (event.key.startsWith('Arrow') && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const slots = [...dialog.current.querySelectorAll('[data-perk-slot]')];
+      const focused = document.activeElement, index = slots.findIndex(slot => slot.contains(focused));
+      const step = event.key === 'ArrowLeft' ? -1 : 1;
+      const across = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+      const next = index < 0 ? 0 : across ? (index + step + slots.length) % slots.length : index;
+      const reroll = across ? focused?.classList.contains('wt-perk-reroll') : event.key === 'ArrowDown';
+      const slot = slots[next];
+      const control = reroll && slot?.querySelector('.wt-perk-reroll:enabled') || slot?.querySelector('.wt-perk-select:enabled');
+      if (control) { event.preventDefault(); event.stopPropagation(); control.focus(); }
+      return;
+    }
     if (event.key !== 'Tab') return;
     const controls = [...dialog.current.querySelectorAll(focusable)];
     const first = controls[0], last = controls.at(-1), focused = document.activeElement;
@@ -57,37 +69,36 @@ function PerkOffer({ choices, onChoose, onReroll, rerolls, canReroll, disabled, 
   return createPortal(<div className="wt-perk-overlay" data-preview={preview || undefined}>
     <section ref={dialog} className="wt-perk-picker" role="dialog" aria-modal="true" aria-label="Choose an augment" aria-describedby={`${prefix}-instruction`} onKeyDown={onKeyDown}>
       <header className="wt-perk-masthead">
-        <p className="wt-perk-department"><span aria-hidden="true" />VAULT 38 · PERSONNEL DEVELOPMENT<span aria-hidden="true" /></p>
+        {preview && <p className="wt-perk-preview">Perk preview</p>}
         <h1 ref={heading} tabIndex={-1}>Choose your next perk</h1>
-        <p id={`${prefix}-instruction`}>One choice. A lasting advantage for your crew.</p>
+        <p id={`${prefix}-instruction`} className="wt-perk-instruction">Select one card for your crew. Each reroll replaces just that card.</p>
       </header>
       <div className="wt-perk-options">
         {choices.map((augment, index) => {
           const art = getAugmentArt(augment), remaining = remainingFor(rerolls, index);
           const titleId = `${prefix}-${index}-title`, effectId = `${prefix}-${index}-effect`;
           return <div className="wt-perk-option" key={index} data-perk-slot={index}>
-            <article className="wt-perk-card" data-augment-id={augment.id}>
+            <article className="wt-perk-card" key={augment.id} id={`${prefix}-card-${index}`} aria-labelledby={titleId} data-augment-id={augment.id}>
               <span className="wt-perk-corner wt-perk-corner-tl" aria-hidden="true" /><span className="wt-perk-corner wt-perk-corner-tr" aria-hidden="true" /><span className="wt-perk-corner wt-perk-corner-bl" aria-hidden="true" /><span className="wt-perk-corner wt-perk-corner-br" aria-hidden="true" />
-              <div className="wt-perk-serial" aria-hidden="true"><span>V.T. FIELD MANUAL</span><span>0{index + 1}</span></div>
-              <div className="wt-perk-art"><PerkArtwork key={`${augment.id}-${art?.url}`} augment={augment} art={art} /></div>
-              <div className="wt-perk-paper">
+              <div className="wt-perk-art"><PerkArtwork augment={augment} art={art} /></div>
+              <div className="wt-perk-info">
                 <p className="wt-perk-category">{art?.category || 'Special training'}</p>
                 <h2 id={titleId}>{augment.name}</h2>
-                <div className="wt-perk-rule" aria-hidden="true"><span /></div>
                 <p className="wt-perk-effect" id={effectId}>{augment.desc || augment.description}</p>
+                <svg className="wt-perk-seal" viewBox="0 0 84 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="42" cy="12" r="9.5" /><circle cx="42" cy="12" r="3" fill="currentColor" stroke="none" />
+                  <path d="M9 7h24M4 12h28M14 17h19M51 7h24M52 12h28M51 17h19" />
+                </svg>
               </div>
-              <button className="wt-perk-select" type="button" aria-label={`Choose ${augment.name}`} aria-describedby={effectId} disabled={disabled} onClick={() => onChoose?.(augment, index)}>
-                <span className="wt-perk-choose-label">Choose perk <span aria-hidden="true">→</span></span>
-              </button>
+              <button className="wt-perk-select" type="button" aria-label={`Choose ${augment.name}`} aria-describedby={effectId} disabled={disabled} onClick={() => onChoose?.(augment, index)} />
             </article>
-            <button className="wt-perk-reroll" type="button" disabled={disabled || remaining === 0 || !canReroll(index)} aria-label={`Reroll option ${index + 1}: ${augment.name} (${remaining} remaining)`} onClick={() => onReroll?.(index, augment)}>
+            <button className="wt-perk-reroll" type="button" aria-controls={`${prefix}-card-${index}`} disabled={disabled || remaining === 0 || !canReroll(index)} aria-label={`Reroll option ${index + 1}: ${augment.name} (${remaining} remaining)`} onClick={() => onReroll?.(index, augment)}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 1 0 .2 7M20 3v5h-5" /></svg>
               <span>Reroll</span><span className="wt-perk-rerolls-left">{remaining}<span aria-hidden="true"> / 3</span></span>
             </button>
           </div>;
         })}
       </div>
-      <p className="wt-perk-footer">{preview ? 'OVERSEER FIELD MANUAL · PERK PREVIEW' : 'Your crew is counting on you, Overseer.'}</p>
     </section>
   </div>, document.body);
 }

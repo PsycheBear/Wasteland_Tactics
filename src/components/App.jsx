@@ -29,15 +29,21 @@ const hashForMode = mode => (mode === 'menu' ? 'home' : mode);
 
 export default function App() {
   const [mode, setMode] = useState(() => modeFromHash(window.location.hash));
+  const [campaignTab, setCampaignTab] = useState('main');
   const [labTransfer, setLabTransfer] = useState(null);
   const [benchmarkUnit, setBenchmarkUnit] = useState(null);
   useEffect(() => {
-    const onHashChange = () => setMode(modeFromHash(window.location.hash));
+    const onHashChange = () => {
+      const next = modeFromHash(window.location.hash);
+      if (next !== 'campaign') setCampaignTab('main');
+      setMode(next);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
-  const navigate = next => {
+  const navigate = (next, tab = 'main') => {
     if (!MODES.includes(next)) return;
+    if (next === 'campaign') setCampaignTab(tab);
     window.location.hash = hashForMode(next);
     setMode(next);
   };
@@ -55,6 +61,6 @@ export default function App() {
     {mode === 'lab' && <BattleLab onCampaign={() => navigate('campaign')} onNavigate={navigate} incomingSquad={labTransfer} onTransferConsumed={() => setLabTransfer(null)} onBenchmark={openBenchmark} />}
     {mode === 'practice' && <PracticeRoom onNavigate={navigate} onSendToLab={sendToLab} />}
     {mode === 'benchmark' && <UnitBenchmark onNavigate={navigate} initialUnit={benchmarkUnit} onInitialUnitConsumed={() => setBenchmarkUnit(null)} onSendToLab={sendToLab} />}
-    {mode === 'campaign' && <Campaign onOpenLab={() => navigate('lab')} onOpenPractice={() => navigate('practice')} onOpenBenchmark={() => openBenchmark()} onAnalyzeSquad={sendToLab} />}
+    {mode === 'campaign' && <Campaign onHome={() => navigate('menu')} initialMenuTab={campaignTab} onOpenLab={() => navigate('lab')} onOpenPractice={() => navigate('practice')} onOpenBenchmark={() => openBenchmark()} onAnalyzeSquad={sendToLab} />}
   </Suspense>;
 }

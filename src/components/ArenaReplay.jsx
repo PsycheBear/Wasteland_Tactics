@@ -3,19 +3,22 @@ import { UNIT_DATABASE } from '../data/units.js';
 import { getPortraitUrl, hasPortrait } from '../lib/portraitPath.js';
 import { IMAGES } from '../data/images.js';
 import { BASE } from '../baseUrl.js';
+import { actorCombatPresentation } from '../threeD/hex3D.js';
 import './ArenaReplay.css';
 
 const position = unit => ({ x: (unit.col + 0.5) * 96 / 7 + (unit.row % 2 ? 4 : 0), y: (unit.row + 0.5) * 12.5 });
 const eventColor = type => ({ magic: '#c4a4ff', physical: '#f5dba1', true: '#fff', heal: '#90e9aa', revive: '#90e9aa' }[type] || '#d4ad67');
 
-function Standee({ unit }) {
+function Standee({ unit, time, events, targets }) {
   const [failed, setFailed] = useState(false);
   const def = UNIT_DATABASE[unit.id];
   const src = hasPortrait(def?.portraitBase) ? getPortraitUrl(def.portraitBase, unit.stars || 1, unit.id) : IMAGES[unit.id]?.[unit.stars || 1] || IMAGES[unit.id]?.[1];
   const p = position(unit);
-  const action = unit.victory ? 'victory' : unit.action;
+  const { action, targetUid, deathAge } = actorCombatPresentation(unit, time, events);
+  const target = targets.get(targetUid);
+  const facing = target && position(target).x < p.x ? -1 : 1;
   const role = unit.role || def?.role || '';
-  return <div className={`arena-unit ${unit.alive ? '' : 'is-defeated'}`} data-side={unit.side} data-action={action} data-role={role} data-attack-mode={unit.attackMode || ''} style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: 10 + unit.row }} aria-hidden="true">
+  return <div className={`arena-unit ${unit.alive ? '' : 'is-defeated'}`} data-side={unit.side} data-action={action} data-role={role} data-attack-mode={unit.attackMode || ''} style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: 10 + unit.row, '--facing': facing, opacity: deathAge === null ? undefined : Math.min(1, Math.max(0, (1.2 - deathAge) / .8)) }} aria-hidden="true">
     <span className="arena-unit-shadow" />
     {src && !failed ? <img className="arena-unit-art" src={src} alt="" draggable={false} onError={() => setFailed(true)} /> : <span className="arena-unit-placeholder">{def?.name?.slice(0, 2) || 'SY'}</span>}
     <span className="arena-unit-stars">{unit.summoned ? 'SYNTH' : '★'.repeat(unit.stars || 1)}</span>
@@ -28,11 +31,11 @@ function Standee({ unit }) {
 }
 
 /** A seekable renderer: everything on screen comes from the selected replay frame. */
-export default function ArenaReplay({ frame, events = [] }) {
+export default function ArenaReplay({ frame, events = [], playing = false, speed = 1, gridOnly = false }) {
   const units = frame?.units || [];
-  const byId = new Map(units.map(unit => [unit.uid, unit]));
-  const recent = events.filter(event => event.time <= (frame?.time || 0) && event.time > (frame?.time || 0) - 0.28 && ['physical', 'magic', 'true', 'heal', 'ability', 'death'].includes(event.type)).slice(-20);
-  return <div className="arena-replay" style={{ '--arena-texture': `url("${BASE}/arena-1.webp")` }} aria-label="Combat replay arena">
+  const byId = gridOnly ? null : new Map(units.map(unit => [unit.uid, unit]));
+  const recent = gridOnly ? [] : events.filter(event => event.time <= (frame?.time || 0) && event.time > (frame?.time || 0) - 0.28 && ['physical', 'magic', 'true', 'heal', 'ability', 'death'].includes(event.type)).slice(-20);
+  return <div className="arena-replay" data-playing={playing} style={{ '--arena-texture': `url("${BASE}/arena-1.webp")`, '--wt-anim-speed': speed }} aria-label="Combat replay arena">
     <div className="arena-replay-grid">{Array.from({ length: 8 }, (_, row) => <div className="arena-replay-row" key={row} style={{ marginLeft: row % 2 ? '4%' : 0 }}>
       {Array.from({ length: 7 }, (_, col) => {
         const side = row < 4 ? 'red' : 'blue';
@@ -44,7 +47,7 @@ export default function ArenaReplay({ frame, events = [] }) {
       })}
     </div>)}</div>
     <div className="arena-midline" aria-hidden="true" />
-    {units.map(unit => <Standee unit={unit} key={unit.uid} />)}
+    {!gridOnly && units.map(unit => <Standee unit={unit} time={frame.time} events={events} targets={byId} key={unit.uid} />)}
     <svg className="arena-replay-effects" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {recent.map((event, index) => {
         const source = byId.get(event.sourceUid);

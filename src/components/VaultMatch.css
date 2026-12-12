@@ -1,0 +1,231 @@
+/* Match screen. Keep a stable camera rectangle while the shop and HUD change. */
+[data-in-game].campaign-layout-v9.vault-match {
+  --enamel: #102d37; --brass: #cfaf6c; --enamel-line: #477478; --cream: #fff0ce;
+  --shop-height: clamp(125px, 19dvh, 205px);
+  --socket: clamp(28px, 5.1dvh, 49px);
+  --plate: linear-gradient(#215064, #132f37 55%, #0c2028);
+  background: #10262e !important; padding: 0 !important; position: relative;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important; color: var(--cream);
+}
+.vault-match[data-view=vault] { height: 100dvh !important; min-height: 520px !important; overflow: hidden !important; }
+.vault-match .wt-game-vignette, .vault-match .wt-game-border { display: none; }
+.vault-match[data-view=vault] .wt-main-layout {
+  display: block; position: relative; margin: 0; width: 100%; max-width: none; height: 100%; min-height: 0;
+}
+.vault-match[data-view=vault].campaign-layout-v9 .wt-center-column.has-integrated-bench {
+  display: block !important; width: 100%; height: 100%; position: relative;
+  background: linear-gradient(180deg,#264754,#0d1d24) center / cover;
+}
+.vault-match[data-view=vault] .wt-main-layout .wt-arena-frame:has(.wt-campaign-3d) {
+  position: absolute; inset: 0 0 calc(var(--shop-height) - 3px); height: auto; width: 100%;
+  min-height: 0; max-width: none; margin: 0; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; background: #122d32 !important;
+}
+.vault-match[data-view=vault] .wt-arena-frame .wt-campaign-3d { width: 100%; max-width: none; }
+.vault-match[data-view=vault] .wt-campaign-3d::after {
+  content: ''; pointer-events: none; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #10293465, transparent 20% 80%, #10293465);
+  box-shadow: inset 0 -12px 32px #03191e28;
+}
+.vault-match[data-view=vault] .campaign-shop {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(70vw, 138dvh); z-index: 20;
+}
+.vault-match[data-view=vault] .wt-board-vignette { display: none; }
+.vault-match .vault-match-header {
+  position: absolute; inset: 0 0 auto; height: 50px; z-index: 35; display: flex;
+  justify-content: center; align-items: flex-start; pointer-events: none; color: var(--cream);
+}
+.vault-match-header nav, .vault-match-timeline { display: flex; align-items: center; pointer-events: auto; }
+.vault-match-header nav { gap: 5px; position: absolute; left: 12px; top: 9px; }
+.vault-match-header nav button, .vault-match[data-view=vault] .arena-3d :is(.arena-3d-camera button,.arena-3d-borderless-toggle,.arena-3d-inspect), .vault-match .vault-log-toggle {
+  background: var(--plate); color: var(--cream); border: 1px solid #bda66b;
+  box-shadow: 0 1px 3px #071c26a8, inset 0 0 0 2px #0b232a, inset 0 0 0 3px #427278;
+  padding: 4px 10px; border-radius: 3px; min-height: 32px; font: 700 12px/1 'Trebuchet MS', sans-serif; cursor: pointer;
+}
+.vault-match-header nav button { display: grid; place-items: center; padding: 5px; width: 34px; height: 34px; }
+.vault-match-header nav button:disabled { opacity: .55; cursor: default; }
+.vault-match-header nav button[aria-pressed=true], .vault-match .wt-arena-frame .arena-3d .arena-3d-borderless-toggle[aria-pressed=true] { color: #ffe297; background: linear-gradient(#377682,#20434a); }
+.vault-match-header nav button:hover:not(:disabled), .vault-match .vault-log-toggle:hover { filter: brightness(1.3); }
+.vault-match .vault-match-timeline {
+  gap: clamp(8px, 1.3vw, 24px); position: relative; isolation: isolate; background: linear-gradient(90deg,#a48644,#ffe298,#b88a47);
+  padding: 2px 34px 5px; height: clamp(40px,5.3dvh,60px);
+  clip-path: polygon(0 0,100% 0,calc(100% - 19px) 100%,19px 100%);
+}
+.vault-match-timeline::before, .vault-match-timeline::after { content: ''; position: absolute; inset: 0 4px 3px; z-index: -1; background: #081d26; clip-path: inherit; }
+.vault-match-timeline::after { inset: 0 7px 5px; background: linear-gradient(0deg,#236773 2px,#0a252e 3px,#173940); }
+.vault-match-timeline strong { display: flex; align-items: center; gap: 7px; font-size: clamp(18px,2.4dvh,26px); white-space: nowrap; }
+.vault-match-timeline strong svg { color: #f2c46a; }
+.vault-match-timeline ol { list-style: none; padding: 0; margin: 0; display: flex; gap: clamp(7px,.75vw,15px); }
+.vault-match-timeline li { display: flex; color: #819a9a; }
+.vault-match-timeline li svg { width: clamp(13px,1.22vw,21px); height: 18px; }
+.vault-match-timeline li:nth-child(4) { border-right: 1px solid #527e83; padding-right: 9px; }
+.vault-match-timeline li.cleared { color: #7cdbb0; }
+.vault-match-timeline li[aria-current] { color: #ffda65; transform: scale(1.2); filter: drop-shadow(0 0 4px #ffc54898); }
+.vault-match .vault-match-timeline .wt-phase-badge {
+  color: #b8ebe3 !important; font-size: 11px !important; border: 0 !important; padding: 0; background: none !important;
+  line-height: 1; text-shadow: none; letter-spacing: 1px;
+}
+.vault-match-timeline .campaign-clock { display: flex; align-items: center; gap: 6px; min-width: 34px; }
+.vault-match-timeline .campaign-clock .wt-stat-value { color: var(--cream); font-size: clamp(17px,2.3dvh,24px); font-variant-numeric: tabular-nums; text-shadow: none; }
+.vault-match-timeline .campaign-clock .wt-stat-label { display: none; }
+.vault-match-timeline .campaign-clock .wt-timer-urgent { color: #ff916e; }
+.vault-match-opponent { position: absolute; top: clamp(40px,5.3dvh,60px); font-size: 11px; letter-spacing: 1px; font-weight: bold; text-transform: uppercase; text-shadow: 0 1px 3px #081921; background: #0c242ed6; padding: 3px 16px; border-radius: 0 0 12px 12px; }
+.vault-match[data-view=vault] .wt-campaign-3d .arena-3d-camera { top: 9px; right: 12px; gap: 5px; }
+.vault-match[data-view=vault] .wt-campaign-3d .arena-3d-borderless-toggle { top: 9px; right: 165px; }
+.vault-match[data-view=vault] .wt-campaign-3d .arena-3d-inspect { right: 12px; bottom: 9px; }
+.vault-match[data-view=vault] .arena-3d-placement { bottom: auto; top: 10%; color: var(--cream); background: #0d2b32eb; border-color: var(--brass); }
+.vault-match .campaign-scout-preview { top: 49px; left: 12px; background: #112e37ee; color: #fee4a8; border-color: var(--brass); }
+.vault-match[data-view=vault] .campaign-board-capacity {
+  left: 50%; top: 38%; transform: translate(-50%,-50%) skewX(-5deg);
+  padding: 0; gap: 10px; color: #163542; mix-blend-mode: multiply; opacity: .28; background: none; border: 0;
+}
+.vault-match[data-view=vault] .campaign-board-capacity svg { height: clamp(35px,6.5vh,82px); }
+.vault-match[data-view=vault] .campaign-board-capacity strong { font: 900 clamp(40px,7.8vh,88px)/1 'Trebuchet MS',sans-serif; letter-spacing: -.08em; }
+.vault-match[data-view=tactical] .campaign-board-capacity svg { height: 19px; }
+
+/* The ten sockets stay at the screen edge. The adjoining trait strip only
+   grows when a new unique companion is actually deployed. */
+.vault-match[data-view=vault] .campaign-left-rail, .vault-match[data-view=vault].campaign-layout-v9 .wt-info-panel {
+  position: absolute; top: 56px; bottom: calc(var(--shop-height) + 14px);
+  z-index: 10; display: flex; width: auto !important; max-height: none; min-height: 0; overflow: visible !important;
+  justify-content: center; pointer-events: none; margin: 0; padding: 0 !important;
+}
+.vault-match[data-view=vault] .campaign-left-rail { left: 0; flex-direction: row; gap: 0; align-items: flex-start; padding-top: 4dvh !important; }
+.vault-match[data-view=vault] .campaign-equipment-rack {
+  order: -1; position: relative; border: 2px solid #b99a58; border-left: 0;
+  padding: 12px 9px 12px 5px; border-radius: 0 12px 12px 0; background: #102832f5;
+  box-shadow: inset 0 0 0 3px #112227, inset 0 0 0 4px var(--enamel-line), 0 2px 4px #07161e70;
+  pointer-events: auto; max-height: 100%; display: flex; flex-direction: column;
+}
+.vault-match .vault-item-sockets { display: flex; flex-wrap: wrap; gap: 3px; }
+.vault-match[data-view=vault] .vault-item-sockets { display: grid; grid-template-columns: var(--socket); overflow-y: auto; scrollbar-width: none; }
+.vault-match[data-view=vault] .vault-item-sockets > span, .vault-match[data-view=vault] .vault-item-sockets > button {
+  width: var(--socket) !important; height: var(--socket) !important; background: #091921 !important;
+  border: 1px solid #3a5257 !important; box-shadow: inset 0 0 0 2px #030d12; padding: 2px !important;
+}
+.vault-match .vault-item-sockets > button img { width: 100%; height: 100%; }
+.vault-match .vault-item-sockets > button:is([aria-pressed=true],:hover) { outline: 2px solid #ffd069; outline-offset: -2px; }
+.vault-match[data-view=vault] .campaign-equipment-rack .wt-items-header { display: none; }
+.vault-match[data-view=vault] .campaign-equipment-rack > div:nth-child(n+3) { display: none; }
+.vault-match[data-view=vault] .campaign-equipment-rack:focus-within > div:nth-child(4) { position: absolute; display: block; bottom: 0; left: 100%; width: max-content; background: var(--enamel); color: var(--cream) !important; font-size: 12px !important; padding: 6px; }
+.vault-match[data-view=vault] .campaign-left-rail .wt-synergy-panel {
+  width: clamp(142px, 12vw, 200px) !important; max-height: 100%; overflow-y: auto; scrollbar-width: thin;
+  border: 0 !important; padding: 10px 0 0 !important; margin-left: -6px; background: none !important; box-shadow: none !important;
+  pointer-events: auto;
+}
+.vault-match[data-view=vault] .wt-synergy-panel :is(.wt-panel-header, .wt-synergy-empty) { display: none; }
+.vault-match[data-view=vault] .wt-synergy-panel .wt-trait-row {
+  position: relative; width: fit-content; max-width: 100%; padding: 2px 10px 2px 0 !important;
+  margin: 0 0 5px; border: 0 !important; border-radius: 20px 6px 6px 20px;
+  background: linear-gradient(90deg,#0a202bef,#122d36d9) !important; color: var(--cream);
+}
+.vault-match[data-view=vault] .wt-trait-row .wt-trait-name { color: #e1e6d8; font-size: clamp(11px,1.48dvh,15px); }
+.vault-match[data-view=vault] .wt-trait-row.is-active .wt-trait-name { color: #ffda7e; }
+.vault-match[data-view=vault] .wt-trait-row .wt-trait-thresholds { margin-top: 1px; }
+.vault-match[data-view=vault] .wt-trait-row .wt-trait-thresholds > span { color: #b7c8c6; }
+.vault-match[data-view=vault] .wt-trait-row .wt-trait-thresholds > .is-reached { color: #ffda7e; }
+.vault-match[data-view=vault] .wt-trait-row .wt-trait-effect { display: none; color: #ecebd4; font-size: 12px; }
+.vault-match[data-view=vault] .wt-trait-row:is(:hover,:focus) .wt-trait-effect { display: block; margin: 4px 0; padding-left: 14px; }
+.vault-match .vault-perks { background: #0b222ee8; padding: 8px; color: #fff0cc; }
+
+/* Each opponent is a scout target during the rounds that support scouting. */
+.vault-match[data-view=vault].campaign-layout-v9 .wt-info-panel { right: 10px; flex-direction: column; align-items: flex-end; }
+.vault-match .vault-standings { display: flex; flex-direction: column; align-items: end; gap: clamp(3px,.8dvh,10px); max-height: 100%; pointer-events: auto; }
+.vault-match .vault-player {
+  --avatar: clamp(33px,5.3dvh,64px); flex: 0 1 var(--avatar); height: var(--avatar); min-height: 26px;
+  display: flex; align-items: center; gap: 8px; justify-content: flex-end; width: min(15vw,225px);
+  font: 700 clamp(11px,1.35dvh,15px)/1.2 'Trebuchet MS',sans-serif;
+  padding: 0; background: none; border: none; box-shadow: none; position: relative; isolation: isolate;
+  color: var(--cream); text-shadow: 0 1px 1px #03131a; cursor: pointer;
+}
+.vault-match .vault-player:disabled { cursor: default; opacity: 1; }
+.vault-match .vault-player::before {
+  content: ''; position: absolute; z-index: -1; inset: 8% 12px 8% 0;
+  background: linear-gradient(90deg,#0f262dcc,#0c212afb); border-block: 1px solid #66909385;
+  clip-path: polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);
+}
+.vault-match .vault-player:not(:disabled):hover::before,.vault-match .vault-player[data-you=true]::before { background: linear-gradient(90deg, #1c5362,#0f3946); border-color: #dfbd71; }
+.vault-match .vault-player[data-out=true] { filter: grayscale(1); opacity: .58; }
+.vault-match .vault-player[data-rival=true]::before { border-color: #ff9d74; }
+.vault-match .vault-player span { text-align: left; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; margin-left: 14px; }
+.vault-match .vault-player i { display: block; height: 3px; margin-top: 3px; background: #081c20; }
+.vault-match .vault-player i b { display: block; height: 100%; background: #76b4b3; }
+.vault-match .vault-player[data-you=true] i b { background: #91e573; }
+.vault-match .vault-player strong { font-size: 1.2em; font-variant-numeric: tabular-nums; }
+.vault-match .vault-player svg { width: var(--avatar); height: var(--avatar); margin-left: -3px; border: 2px solid #b79859; border-radius: 50%; background: radial-gradient(#ffde9c,#916744); object-fit: cover; object-position: center 20%; box-shadow: 0 0 0 2px #10252c; }
+.vault-match .vault-player[data-you=true] svg { border-color: #ffdf7c; }
+.vault-match .vault-log-toggle { margin-top: 2px; min-height: 27px; color: #f4d898; font-size: 11px; }
+.vault-log { width: min(32vw,310px); max-height: calc(100% - 40px); overflow: auto; background: #071c23ed; border: 1px solid #d1aa67; padding: 10px; }
+.vault-match .vault-log .wt-log-panel .wt-log-entry { color: #fff0cc !important; font-size: 12px !important; }
+.vault-match .vault-log .wt-log-panel .wt-log-entry span { color: inherit !important; }
+.vault-match .wt-overseer-dock > button { align-self: flex-start; max-width: 14vw; min-height: 32px !important; color: var(--cream) !important; background: var(--plate) !important; border-color: var(--brass) !important; letter-spacing: .3px !important; }
+.vault-match .wt-overseer-dock:has(.wt-terminal) > button { max-width: none; }
+.vault-match[data-view=tactical] .vault-match-header { position: relative; min-height: 69px; }
+.vault-match[data-view=tactical] .wt-main-layout { padding: 0 8px 32px; min-height: 650px; }
+.vault-match[data-view=tactical] .vault-player { width: 100%; }
+.vault-match[data-view=tactical] .wt-info-panel { overflow: visible !important; }
+
+.vault-combat-call, body:has(.vault-match) .wt-round-text, .vault-planning-notice {
+  position: absolute; z-index: 45; margin: 0; top: 8%; left: 50%; transform: translateX(-50%);
+  padding: 8px 70px; text-align: center; pointer-events: none; white-space: nowrap;
+  font: bold clamp(23px,3.4dvh,46px)/1.2 Georgia,serif; letter-spacing: 2px; text-transform: uppercase;
+  color: #fff3cf; background: linear-gradient(90deg,transparent,#112c3aef 25% 75%,transparent);
+  text-shadow: 0 2px #082532, 0 0 8px #fff4bd4d; animation: vault-call 1.35s both;
+}
+.vault-combat-call::after, body:has(.vault-match) .wt-round-text::after {
+  content: ''; position: absolute; left: 12%; right: 12%; bottom: 0; height: 2px;
+  background: linear-gradient(90deg,transparent,#7cdaef,#fff4cf,#7cdaef,transparent);
+  filter: drop-shadow(0 0 6px #78caf8);
+}
+body:has(.vault-match) .wt-round-text { animation: vault-call .96s .49s both; }
+body:has(.vault-match) .wt-round-text-defeat { color: #ffb495; }
+.vault-planning-notice { top: 42%; font: 700 15px/1.4 'Trebuchet MS',sans-serif; text-transform: none; letter-spacing: 0; animation-duration: 2.4s; }
+@keyframes vault-call {
+  0% { opacity: 0; transform: translate(-50%, -9px); }
+  15%,76% { opacity: 1; transform: translate(-50%,0); }
+  100% { opacity: 0; transform: translate(-50%,-3px); }
+}
+@media (max-height: 670px) {
+  .vault-match .vault-match-opponent { display: none; }
+  .vault-match .vault-match-timeline { height: 34px; }
+}
+@media (max-width: 980px) {
+  [data-in-game].campaign-layout-v9.vault-match[data-view=vault] { --shop-height: 154px; }
+  .vault-match[data-view=vault] .campaign-shop { width: 100%; }
+  .vault-match .wt-overseer-dock:not(:has(.wt-terminal)) { bottom: var(--shop-height) !important; }
+  .vault-match .wt-overseer-dock > button { max-width: 155px; font-size: 9px !important; }
+  .vault-match .vault-match-timeline { gap: 8px; padding-inline: 22px; }
+  .vault-match-timeline li:nth-child(n+5) { display: none; }
+  .vault-match[data-view=vault].campaign-layout-v9 .wt-info-panel { top: 84px; }
+  .vault-match .vault-player { width: auto; gap: 6px; }
+  .vault-match .vault-player strong { margin-left: 12px; }
+  .vault-match .vault-player span { display: none; }
+  .vault-match[data-view=vault] .wt-campaign-3d .arena-3d-borderless-toggle { top: 46px; right: 12px; }
+  .vault-match[data-view=vault] .campaign-left-rail .wt-synergy-panel { width: 48px !important; }
+  .vault-match[data-view=vault] .wt-trait-row .wt-trait-summary { display: none; }
+  .vault-match[data-view=vault] .campaign-left-rail .wt-synergy-panel:focus-within { width: 155px !important; }
+  .vault-match[data-view=vault] .wt-trait-row:focus .wt-trait-summary { display: block; }
+}
+@media (max-width: 640px) {
+  .vault-match .campaign-scout-preview { top: 84px; left: 4px; max-width: 72%; }
+  [data-in-game].campaign-layout-v9.vault-match[data-view=vault] { --shop-height: 177px; --socket: 27px; }
+  .vault-match .vault-match-header { height: 43px; }
+  .vault-match .vault-match-opponent { display: none; }
+  .vault-match-header nav { top: 46px; left: 4px; gap: 2px; }
+  .vault-match[data-view=vault] .wt-campaign-3d .arena-3d-camera { top: 46px; right: 4px; }
+  .vault-match[data-view=vault] .wt-campaign-3d .arena-3d-borderless-toggle { top: 82px; right: 4px; }
+  .vault-match[data-view=vault] .campaign-left-rail, .vault-match[data-view=vault].campaign-layout-v9 .wt-info-panel { top: 114px; }
+  .vault-match .vault-player { --avatar: 26px; height: 26px; }
+  .vault-match .vault-standings { gap: 4px; max-height: 100%; overflow: auto; }
+  .vault-match .vault-planning-notice { white-space: normal; width: 96%; padding-inline: 36px; }
+  .vault-match[data-view=tactical] .vault-match-header { min-height: 89px; }
+}
+@keyframes vault-fade {
+  0%,100% { opacity: 0; }
+  12%,75% { opacity: 1; }
+}
+.vault-match[data-motion=reduced] :is(.vault-combat-call,.vault-planning-notice),
+body:has(.vault-match[data-motion=reduced]) .wt-round-text { animation-name: vault-fade; }
+@media (prefers-reduced-motion:reduce) {
+  .vault-combat-call, .vault-planning-notice, body:has(.vault-match) .wt-round-text { animation-name: vault-fade; }
+}

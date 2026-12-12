@@ -48,7 +48,7 @@ export function campaignVisualEvent(raw) {
     if (!sourceUid) return null;
     return { ...base, targetUid: targetUid || uid(raw.allyUids?.[0]) || sourceUid, type: 'ability', cause: 'ability', projectile: false, label: UNIT_DATABASE[raw.unitId]?.ability || 'Ability' };
   }
-  if (raw.type === 'heal' || raw.type === 'death' || raw.type === 'revive') {
+  if (raw.type === 'dodge' || raw.type === 'heal' || raw.type === 'death' || raw.type === 'revive') {
     if (!targetUid) return null;
     return { ...base, sourceUid: sourceUid || targetUid, type: raw.type, cause: raw.type, projectile: false };
   }

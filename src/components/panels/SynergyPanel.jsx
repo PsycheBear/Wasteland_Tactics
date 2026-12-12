@@ -20,7 +20,7 @@ function SynergyPanel({ synergies, augments }) {
         const nextTier = tiers.find(t => s.count < t);
         const displayBonus = activeTier ? s.bonuses[activeTier] : (nextTier ? `Need ${nextTier - s.count} more for ${s.bonuses[nextTier]}` : s.bonuses[tiers[0]]);
         return (
-        <div key={s.trait} className={`wt-synergy-row wt-trait-row ${activeTier ? 'wt-synergy-row-active is-active' : 'is-inactive'}`} data-trait={s.trait} data-tier={reachedTiers.length} style={{ '--synergy-color': s.color }}>
+        <div key={s.trait} className={`wt-synergy-row wt-trait-row ${activeTier ? 'wt-synergy-row-active is-active' : 'is-inactive'}`} tabIndex={0} title={displayBonus} data-trait={s.trait} data-tier={reachedTiers.length} style={{ '--synergy-color': s.color }}>
           <div className="wt-trait-heading">
             <span className="wt-trait-badge"><GameIcon iconImg={s.iconImg} icon={s.icon} size={34} /><span aria-label={`${s.count} ${s.name} companions`} className="wt-trait-count">{s.count}</span></span>
             <div className="wt-trait-summary">
@@ -51,7 +51,7 @@ function SynergyPanel({ synergies, augments }) {
         );
       })}
       {augments.length > 0 && (
-        <div style={{ marginTop: 8, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 6 }}>
+        <div className="vault-perks" style={{ marginTop: 8, borderTop: '1px solid var(--ui-border-dim)', paddingTop: 6 }}>
           <div style={{ fontSize: 10, fontWeight: 'bold', color: '#cc66ff', marginBottom: 4 }}>AUGMENTS</div>
           {augments.map(augId => {
             const aug = AUGMENT_POOL.find(a => a.id === augId);

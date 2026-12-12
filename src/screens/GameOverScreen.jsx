@@ -1,13 +1,17 @@
 // Full-screen game-over overlay: run summary + restart / share actions.
 
 import React from 'react';
+import { TacticianArt, getTactician } from '../components/Tactician.jsx';
 import { GameIcon } from '../components/GameIcon.jsx';
 import { AUGMENT_POOL } from '../data/augments.js';
 
-export default function GameOverScreen({ round, level, augments, itemInventory, onRestart }) {
+export default function GameOverScreen({ tactician, round, level, augments, itemInventory, onRestart }) {
   return (
     <div className="wt-shelter-gameover">
       <div role="alertdialog" aria-label="Game over" className="wt-shelter-gameover-card">
+        {tactician && <div aria-label={getTactician(tactician).name + ' · Tactician'} role="img" style={{ width: 88, margin: '0 auto' }}>
+          <TacticianArt id={tactician} />
+        </div>}
         <h1>GAME OVER</h1>
         <h2>Trial Failed</h2>
         <p>Survived {round} rounds</p>

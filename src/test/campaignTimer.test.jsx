@@ -97,6 +97,46 @@ async function useWinningCombat() {
 }
 
 describe('campaign prep timer transition', () => {
+  it('persists manual prep, waits for Fight and keeps the combat clock active', () => {
+    const menu = render(<StrictMode><WastelandTactics /></StrictMode>);
+    fireEvent.click(screen.getByRole('button', { name: 'SETTINGS' }));
+    const toggle = screen.getByRole('switch', { name: 'Auto-Fight' });
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(JSON.parse(localStorage.getItem('wt_settings')).autoFight).toBe(false);
+    menu.unmount();
+
+    continueRun();
+    const clock = screen.getByRole('timer', { name: /Unlimited prep/ });
+    expect(clock.textContent).toBe('∞');
+    expect(clock.title).toContain('Fight');
+    expect(clock.classList.contains('wt-timer-urgent')).toBe(false);
+    act(() => { vi.advanceTimersByTime(120000); });
+    expect(screen.getByText('PREP', { selector: '.wt-phase-badge' })).toBeTruthy();
+    expect(runCombat).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'FIGHT' }));
+    expect(runCombat).toHaveBeenCalledOnce();
+    expect(screen.getByText('COMBAT', { selector: '.wt-phase-badge' })).toBeTruthy();
+    expect(screen.getByText(/^\d+s$/, { selector: '.campaign-clock .wt-stat-value' })).toBeTruthy();
+  });
+
+  it('restores the chosen prep time for a fresh campaign after re-enabling Auto-Fight', () => {
+    localStorage.setItem('wt_settings', JSON.stringify({ autoFight: false, volume: 0 }));
+    const menu = render(<WastelandTactics />);
+    fireEvent.click(screen.getByRole('button', { name: 'SETTINGS' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Auto-Fight' }));
+    fireEvent.click(screen.getByRole('button', { name: '45s' }));
+    menu.unmount();
+
+    render(<WastelandTactics />);
+    fireEvent.click(screen.getByRole('button', { name: 'START' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish campaign loading' }));
+    expect(screen.getByText('45s', { selector: '.wt-stat-value' })).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText('44s', { selector: '.wt-stat-value' })).toBeTruthy();
+  });
+
   it('commits COMBAT and launches the engine once when the loaded run countdown expires', () => {
     render(<StrictMode><WastelandTactics /></StrictMode>);
     fireEvent.click(screen.getByRole('button', { name: 'CONTINUE', exact: true }));
@@ -251,7 +291,8 @@ describe('campaign deployment and session handoffs', () => {
     expect(screen.getByText('30s', { selector: '.wt-stat-value' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep playing' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(screen.getByText('PREP', { selector: '.wt-phase-badge' })).toBeTruthy();
+    const badge = screen.getByText('PAUSED', { selector: '.wt-phase-badge' });
+    expect(badge.closest('[data-phase]')?.dataset.phase).toBe('prep');
     expect(screen.getByRole('button', { name: 'Resume game' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'MENU', exact: true }));
     fireEvent.keyDown(screen.getByRole('button', { name: 'Keep playing' }), { key: 'Tab', shiftKey: true });
@@ -323,12 +364,13 @@ describe('campaign deployment and session handoffs', () => {
       fireEvent(document, new MouseEvent('pointermove', { bubbles: true, clientX: 300, clientY: 200 }));
       fireEvent(canvas, new MouseEvent('pointerup', { bubbles: true, button: 0, clientX: 300, clientY: 200 }));
       expect(document.querySelector('[data-slot-location="board"][data-slot-index="10"] [data-unit-uid="saved-sturges"]')).toBeTruthy();
-      expect(screen.getByText('Select a unit')).toBeTruthy();
+      expect(screen.getByRole('region', { name: 'Players' })).toBeTruthy();
+      expect(screen.queryByRole('region', { name: /unit information/ })).toBeNull();
       if (gesture === 'same-gesture click') {
         // A synthesized drag click stays suppressed before a new pointerdown
         // or keydown starts the player's next intentional gesture.
         fireEvent.click(screen.getByRole('button', { name: 'Sturges, 1 star, cost 1', exact: true }));
-        expect(screen.getByText('Select a unit')).toBeTruthy();
+        expect(screen.getByRole('region', { name: 'Players' })).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Return to bench' })).toBeNull();
         return;
       }
@@ -340,7 +382,8 @@ describe('campaign deployment and session handoffs', () => {
         fireEvent.click(deployed);
       }
       expect(screen.getByRole('button', { name: 'Return to bench' })).toBeTruthy();
-      expect(screen.queryByText('Select a unit')).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Players' })).toBeNull();
+      expect(screen.getByRole('region', { name: 'Preston Garvey unit information' })).toBeTruthy();
     } finally {
       if (descriptor) Object.defineProperty(document, 'elementFromPoint', descriptor);
       else delete document.elementFromPoint;
@@ -626,7 +669,7 @@ describe('complete recruitment shop lock', () => {
     expect(restored.shop).toEqual(checkpoint.shop);
     expect(restored.pool).toEqual(checkpoint.pool);
     menu();
-    fireEvent.click(screen.getByRole('button', { name: 'PLAY', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'START', exact: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Finish campaign loading' }));
     expect(screen.getByRole('button', { name: 'Lock shop', exact: true }).getAttribute('aria-pressed')).toBe('false');
     expect(saveFromSettings().shopLocked).toBe(false);

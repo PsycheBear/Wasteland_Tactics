@@ -17,11 +17,16 @@ import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder.js';
 import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder.js';
 import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents.js';
 import '@babylonjs/core/Culling/ray.js';
+import { createTacticianMotion } from './tacticianMotion.js';
+import { campaignDestinations } from './campaignMovement.js';
+import { drawCombatReadouts } from './combatReadouts.js';
+import { createEncounterCharacter } from './illustratedRoster.js';
+import { cutoutAttackProfile } from './illustratedMotion.js';
 import { createShelterCharacter } from './characters.js';
 import { SHELTER_MODEL_CATALOG } from './modelCatalog.js';
 import { createModelCharacter } from './modelAssets.js';
 import { acquireWorldMaterials } from './worldMaterials.js';
-import { buildVaultEnvironment } from './vaultEnvironment.js';
+import { buildVaultEnvironment, buildServiceChannels, shadeServiceFloor } from './vaultEnvironment.js';
 import { HEX_RADIUS, hexToWorld, arenaCell, isSelectedActor, actorKey, actorCombatPresentation, actorWeaponProfile, canvasPickCoordinates } from './hex3D.js';
 import { COMBAT_EFFECT_SECONDS, createCombatEffect, shouldRenderCombatEffect } from './combatEffects.js';
 import { createCampaignDeck, campaignBenchSlotPosition, campaignBenchBounds } from './campaignDeck.js';
@@ -119,7 +124,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     cells.push(mesh);
   }
   // A broken yellow center stripe keeps the opposing halves readable in 3D.
-  for (let i = -5; i <= 5; i += 1.4) box(`center-mark-${i}`, i, 0.18, 0, 0.7, 0.025, 0.075, vaultGold);
+  for (const i of [-5, -3.7, -2.4, 2.4, 3.7, 5]) box(`center-mark-${i}`, i, 0.18, 0, 0.7, 0.025, 0.075, vaultGold);
   const hoverHex = CreateCylinder('hover-hex', { diameter: HEX_RADIUS * 1.9, height: 0.016, tessellation: 6 }, scene);
   hoverHex.material = material('hover-highlight', '#f4cc6e', { glow: 0.5, alpha: 0.45 });
   hoverHex.rotation.y = Math.PI / 6;
@@ -200,6 +205,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
         bayBox(`bay-service-panel-handle-${x}`, x + .4, 2.95, -6.27, .065, .3, .045, gold);
       }
     }
+    const fans = buildServiceChannels(scene, { add, blue, deepBlue, gold, steel, cream });
     const groups = new Map();
     for (const mesh of pieces) {
       const key = mesh.material.uniqueId;
@@ -216,7 +222,8 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       merged.isPickable = false; merged.receiveShadows = false; merged.parent = root;
       merged.freezeWorldMatrix(); meshes.push(merged);
     }
-    return { root, meshes };
+    fans.forEach(fan => { fan.parent = root; });
+    return { root, meshes, fans };
   };
 
   const actors = new Map();
@@ -247,6 +254,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
         patch.material = floor[0]; patches.push(patch);
       }
       openRoomFloor = Mesh.MergeMeshes(patches, true, true);
+      shadeServiceFloor(openRoomFloor);
       openRoomFloor.name = 'campaign-borderless-room-floor';
       openRoomFloor.isPickable = false; openRoomFloor.receiveShadows = true;
       openRoomFloor.metadata = { kind: 'environment', feature: 'campaign-open-floor', borderlessFloor: true, patches: patches.length };
@@ -267,7 +275,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
   let campaignLegalSeams = null, campaignLegalKey = '';
   let campaignCellRings = [];
   const prepareCampaignFloor = () => {
-    if (!campaignOpponentTiles) campaignOpponentTiles = ['#d5ddcf', '#d0d8cb', '#dbe1d4', '#cbd5c7']
+    if (!campaignOpponentTiles) campaignOpponentTiles = ['#9ca89a', '#98a495', '#9fa99c', '#9aa697']
       .map((color, index) => material(`campaign-opponent-floor-${index}`, color, { surface: 'concrete' }));
     if (!campaignSeams) {
       const lines = cells.map(cell => {
@@ -295,7 +303,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
   let disposed = false;
   let motionTime = 0;
   let sampleMotionTime = 0;
-  let latestWallTime = 0;
+  let destinations = new Map();
   const campaignFloorPoints = [], campaignActorPositions = [];
   for (let row = 0; row < 8; row++) for (let col = 0; col < 7; col++) {
     const center = hexToWorld(row, col);
@@ -344,8 +352,10 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
         minX = Math.min(minX, projected.x); maxX = Math.max(maxX, projected.x);
         minY = Math.min(minY, projected.y); maxY = Math.max(maxY, projected.y);
       }
+      // The floating timeline sits above the rear row at all zoom resets.
+      if (borderlessCampaign()) maxY += .6;
       const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
-      const halfHeight = Math.max((maxY - minY) / 2 + .28, ((maxX - minX) / 2 + .42) / Math.max(.1, aspect)) * zoomLevel;
+      const halfHeight = Math.max((maxY - minY) / 2 + .27, ((maxX - minX) / 2 + .42) / Math.max(.1, aspect)) * zoomLevel;
       camera.orthoTop = centerY + halfHeight; camera.orthoBottom = centerY - halfHeight;
       camera.orthoLeft = centerX - halfHeight * aspect; camera.orthoRight = centerX + halfHeight * aspect;
       return;
@@ -388,6 +398,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
 
   const identity = Matrix.Identity();
   let lastBenchLayout = '';
+  const companion = callbacks.tacticianAnchor && canvas ? createTacticianMotion(callbacks.tacticianAnchor, camera, canvas) : null;
   const getBenchLayout = () => {
     if (disposed || boardView() !== 'campaign') return [];
     const rect = canvas?.getBoundingClientRect?.();
@@ -413,13 +424,15 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     if (signature !== lastBenchLayout) { lastBenchLayout = signature; callbacks.onBenchLayout?.(slots); }
   };
 
-  const healthMaterial = material('health-green', '#77d982', { unlit: true });
+  const enemyHealth = material('health-red', '#fa5140', { unlit: true });
+  const contactMaterial = material('contact-shadow', '#071925', { unlit: true, alpha: .31 });
+  const healthMaterial = material('health-green', '#74e575', { unlit: true });
   const manaMaterial = material('ap-cyan', '#64c8e9', { unlit: true });
-  const barBackground = material('bar-background', '#263b3d', { unlit: true });
+  const barBackground = material('bar-background', '#08171b', { unlit: true });
   const makeBar = (name, root, y, fillMaterial) => {
-    const background = CreatePlane(`${name}-background`, { width: 0.97, height: 0.085 }, scene);
+    const background = CreatePlane(`${name}-background`, { width: 1.12, height: y > 0 ? .145 : .085 }, scene);
     background.parent = root; background.position.y = y; background.material = barBackground; background.isPickable = false;
-    const fill = CreatePlane(`${name}-fill`, { width: 0.91, height: 0.055 }, scene);
+    const fill = CreatePlane(`${name}-fill`, { width: 1.06, height: y > 0 ? .094 : .052 }, scene);
     fill.parent = background; fill.position.z = -0.008; fill.material = fillMaterial; fill.isPickable = false;
     return { root: background, fill };
   };
@@ -435,19 +448,22 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     if (drag?.actor === actor) cancelDrag();
     actor.removed = true;
     actor.model.meshes.forEach(mesh => shadow.removeShadowCaster(mesh));
-    actor.model.dispose(); actor.hud.dispose(); actor.ring.dispose();
+    actor.model.dispose(); actor.hud.dispose(); actor.ring.dispose(); actor.contact.dispose();
   };
   const makeActor = unit => {
     const key = actorKey(unit);
     const requestedModel = unit.modelId || unit.id;
     const modelId = Object.hasOwn(SHELTER_MODEL_CATALOG, requestedModel) ? requestedModel : 'preston';
     const customModel = callbacks.modelFactory?.(scene, unit);
-    const model = customModel || createShelterCharacter(scene, { unitId: modelId, stars: unit.stars || 1, side: unit.side, uid: key });
+    const createCharacter = unit.illustration ? createEncounterCharacter : createShelterCharacter;
+    const model = customModel || createCharacter(scene, { unitId: unit.illustration || modelId, stars: unit.stars || 1, side: unit.side, uid: key });
+    const contact = CreateCylinder(`${key}-contact`, { height: .005, diameter: 1.05, tessellation: 24 }, scene);
+    contact.material = contactMaterial; contact.isPickable = false; contact.scaling.z = .64;
     const hud = new TransformNode(`${key}-hud`, scene);
     hud.billboardMode = Mesh.BILLBOARDMODE_ALL;
     const ring = CreateTorus(`${key}-team-ring`, { diameter: 1, thickness: 0.065, tessellation: 32 }, scene);
     ring.material = ringMats[unit.side] || ringMats.blue; ring.isPickable = false;
-    const actor = { key, unit, model, hud, ring, health: makeBar(`${key}-health`, hud, 0.08, healthMaterial), mana: makeBar(`${key}-ap`, hud, -0.035, manaMaterial), position: actorPosition(unit), from: null, target: null, elapsed: 0, duration: 0, removed: false };
+    const actor = { key, unit, model, hud, ring, contact, health: makeBar(`${key}-health`, hud, 0.08, unit.side === 'red' ? enemyHealth : healthMaterial), mana: makeBar(`${key}-ap`, hud, -0.035, manaMaterial), position: actorPosition(unit), from: null, target: null, elapsed: 0, duration: 0, removed: false };
     bindModel(actor, model);
     if (!customModel && model.source !== 'illustrated-cutout') createModelCharacter(scene, { unitId: modelId, stars: unit.stars || 1, side: unit.side, uid: key }).then(imported => {
       if (!imported) return;
@@ -458,7 +474,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     return actor;
   };
   const createEffect = (key, event) => createCombatEffect(scene, {
-    key, event, source: findActor(event.sourceUid), target: findActor(event.targetUid), material,
+    key, event, events: current.events, source: findActor(event.sourceUid), target: findActor(event.targetUid), material,
   });
   const fxOptions = () => ({
     particleFx: current.particleFx !== false,
@@ -487,28 +503,35 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     }
     if (drag && (current.readOnly || !isAllowedCell(arenaCell(drag.actor.unit.row, drag.actor.unit.col)))) cancelDrag();
     if (current.time !== previousTime || current.playing !== wasPlaying) sampleMotionTime = motionTime;
-    const now = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
-    const transitionDuration = clamp(now - latestWallTime, 0.04, 0.25);
-    latestWallTime = now;
     const valid = current.units.filter(unit => unit.zone === 'bench'
       ? boardView() === 'campaign' && !!campaignBenchSlotPosition(unit.benchIndex ?? unit.localIndex, benchCapacity())
       : Number.isInteger(unit.row) && Number.isInteger(unit.col) && arenaCell(unit.row, unit.col));
+    const advancing = boardView() === 'campaign' && current.live;
+    destinations = advancing ? campaignDestinations(valid, current.time < previousTime ? new Map() : destinations) : new Map();
     const liveKeys = new Set(valid.map(actorKey));
     for (const [key, actor] of actors) if (!liveKeys.has(key)) { disposeActor(actor); actors.delete(key); }
     for (const unit of valid) {
       const key = actorKey(unit);
       let actor = actors.get(key);
-      if (actor && (actor.unit.id !== unit.id || actor.unit.modelId !== unit.modelId || actor.unit.stars !== unit.stars || actor.unit.side !== unit.side)) { disposeActor(actor); actors.delete(key); actor = null; }
+      if (actor && (actor.unit.illustration !== unit.illustration || actor.unit.id !== unit.id || actor.unit.modelId !== unit.modelId || actor.unit.stars !== unit.stars || actor.unit.side !== unit.side)) { disposeActor(actor); actors.delete(key); actor = null; }
       if (!actor) { actor = makeActor(unit); actors.set(key, actor); }
       const presentationScale = Number.isFinite(unit.presentationScale) ? clamp(unit.presentationScale, .7, 1.4) : 1;
-      const scale = (boardView() === 'campaign' ? unit.zone === 'bench' ? .74 : .9 : 1) * presentationScale;
+      const scale = (boardView() === 'campaign' ? unit.zone === 'bench' ? .56 : .70 : 1) * presentationScale;
       actor.model.root.scaling.copyFrom(actor.baseScaling).scaleInPlace(scale);
       actor.standingHeight = actor.baseStandingHeight * scale;
-      const destination = actorPosition(unit);
-      const changed = Vector3.DistanceSquared(actor.position, destination) > 0.001;
-      if (changed && (current.playing || current.live) && current.readOnly && current.time > previousTime && current.time - previousTime <= 0.4) {
-        actor.from = actor.position.clone(); actor.target = destination; actor.elapsed = 0; actor.duration = transitionDuration;
-      } else if (changed) { actor.position.copyFrom(destination); actor.from = actor.target = null; }
+      const destination = destinations.has(key) ? vector(destinations.get(key)) : actorPosition(unit);
+      const changed = Vector3.DistanceSquared(actor.target || actor.position, destination) > .001;
+      const replayStep = current.playing && current.time > previousTime && current.time - previousTime <= .4;
+      // Do not restart a step on each 100 ms combat snapshot, or advance it while paused.
+      if (advancing && !unit.alive) {
+        actor.from = actor.target = null;
+      } else if (changed && (advancing || replayStep) && current.readOnly && !current.reducedAnimations) {
+        actor.from = actor.position.clone(); actor.target = destination; actor.elapsed = 0;
+        actor.duration = advancing ? clamp(Vector3.Distance(actor.position, destination) * .07, .15, current.time < .3 ? .28 : .4)
+          : .18 / clamp(current.playbackSpeed || 1, .25, 4);
+      } else if (changed || !current.live && !current.playing && !current.paused) {
+        actor.position.copyFrom(destination); actor.from = actor.target = null;
+      }
       actor.unit = unit;
       actor.model.root.position.copyFrom(actor.dragPosition || actor.position);
       // A rewind/new fight must not reuse a death that happened in the future.
@@ -519,12 +542,13 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       actor.model.setSelected(selected);
       actor.ring.material = selected ? ringMats.selected : ringMats[unit.side] || ringMats.blue;
       actor.ring.scaling.setAll(selected ? 1.1 : 1);
+      actor.hud.scaling.setAll(boardView() === 'campaign' ? .86 : 1);
       actor.ring.setEnabled(unit.zone !== 'bench' && unit.alive !== false && unit.hp > 0);
       actor.hud.setEnabled(unit.showHud !== false && unit.alive !== false && unit.hp > 0);
       const health = clamp((unit.hp ?? 1) / Math.max(1, unit.maxHp || 1), 0, 1);
       const mana = clamp((unit.ap || 0) / Math.max(1, unit.apMax || 1), 0, 1);
-      actor.health.fill.scaling.x = Math.max(0.001, health); actor.health.fill.position.x = (health - 1) * 0.455;
-      actor.mana.fill.scaling.x = Math.max(0.001, mana); actor.mana.fill.position.x = (mana - 1) * 0.455;
+      actor.health.fill.scaling.x = Math.max(0.001, health); actor.health.fill.position.x = (health - 1) * .53;
+      actor.mana.fill.scaling.x = Math.max(0.001, mana); actor.mana.fill.position.x = (mana - 1) * .53;
       actor.mana.root.setEnabled((unit.apMax || 0) > 0);
     }
     const desiredEffects = new Set();
@@ -585,6 +609,9 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     const delta = clamp(deltaSeconds, 0, 0.1);
     const activeDelta = current.paused ? 0 : delta;
     motionTime += activeDelta;
+    if (campaignSurroundings && boardView() === 'campaign' && !current.reducedAnimations) {
+      campaignSurroundings.fans.forEach((fan, i) => { fan.rotation.y = motionTime * (i ? .74 : -.74); });
+    }
     const playbackSpeed = clamp(current.playbackSpeed || 1, 0.25, 4);
     const presentationSpeed = clamp(current.presentationSpeed || 1, 0.25, 4);
     const replayTime = current.time + (current.playing ? clamp(motionTime - sampleMotionTime, 0, 0.25 / playbackSpeed) * playbackSpeed : 0);
@@ -600,6 +627,12 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
         Vector3.LerpToRef(actor.from, actor.target, progress * progress * (3 - 2 * progress), actor.position);
         if (progress >= 1) actor.from = actor.target = null;
       }
+    }
+    // Finish every step before computing any opponent's aim.
+    const cameraRight = camera.getDirection(Vector3.Right());
+    const cameraUp = camera.getDirection(Vector3.Up());
+    const lastDeath = finished ? current.events.findLast(event => event.type === 'death' && event.time <= effectTime)?.time : null;
+    for (const actor of actors.values()) {
       const displayPosition = actor.dragPosition || actor.position;
       actor.model.root.position.copyFrom(displayPosition);
       actor.ring.position.copyFrom(displayPosition); actor.ring.position.y += 0.012;
@@ -607,10 +640,34 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
       const presentation = actorCombatPresentation(actor.unit, effectTime, reserve ? [] : current.events);
       if (reserve) { presentation.action = 'idle'; presentation.targetUid = null; }
       const alive = actor.unit.alive !== false && actor.unit.hp > 0;
-      if (!reserve && alive && winningSide && actor.unit.side === winningSide) presentation.action = 'victory';
+      actor.contact.position.copyFrom(displayPosition); actor.contact.position.y += .009;
+      actor.contact.visibility = alive ? 1 : 0;
+      if (presentation.action === 'windup' && actor.unit.windupDuration) {
+        presentation.attackProgress = clamp(1 - (actor.unit.windupRemaining - (effectTime - current.time)) / actor.unit.windupDuration, 0, 1);
+      } else if (presentation.attackAge != null && ['attack', 'idle', 'hit'].includes(presentation.action)) {
+        // Age stays in simulation seconds. Each rig samples its own recovery envelope.
+        delete presentation.attackProgress;
+        presentation.action = presentation.attackAge * presentationSpeed < cutoutAttackProfile(presentation, actor.unit.modelId).duration
+          ? 'attack' : presentation.hitAge !== null ? 'hit' : 'idle';
+      }
+      if (actor.unit.previewPose && !current.live) {
+        // Preview the complete action including rest, rather than rapid-fire looping recoil.
+        const cycle = (motionTime * presentationSpeed) % 1.45;
+        if (actor.unit.previewPose === 'attack') {
+          const windup = presentation.attackMode === 'melee' ? .2 : .3;
+          const duration = cutoutAttackProfile(presentation, actor.unit.modelId || actor.unit.id).duration;
+          presentation.action = cycle < windup ? 'windup' : cycle < windup + duration ? 'attack' : 'idle';
+          presentation.attackProgress = cycle < windup ? cycle / windup : (cycle - windup) / duration;
+        } else if (actor.unit.previewPose === 'hit') presentation.hitAge = cycle;
+        else if (actor.unit.previewPose === 'dodge') presentation.dodgeAge = cycle;
+      }
+      const finishedAt = lastDeath ?? current.time;
+      if (!reserve && alive && winningSide === actor.unit.side && effectTime - finishedAt >= .65) presentation.action = 'victory';
       const killer = findActor(presentation.killerUid);
       if (!presentation.killerWeaponType && killer) presentation.killerWeaponType = actorWeaponProfile(killer.unit).weaponType;
-      const target = reserve || presentation.action === 'victory' ? null : findActor(presentation.targetUid || actor.unit.targetUid);
+      const aimAt = ['attack','ability'].includes(presentation.action) ? presentation.targetUid : actor.unit.opponentUid;
+      const target = reserve || presentation.action === 'victory' ? null : alive
+        ? findActor(aimAt || presentation.targetUid || actor.unit.targetUid) : killer;
       const direction = target ? target.position.subtract(actor.position) : new Vector3(0, 0, !current.readOnly ? 1 : actor.unit.side === 'blue' ? -1 : 1);
       if (reserve) actor.model.root.rotation.y = 0;
       else if (direction.lengthSquared() > 0.001) actor.model.root.rotation.y = Math.atan2(direction.x, direction.z);
@@ -624,17 +681,21 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
         presentation.deathProgress = clamp(presentation.deathAge / .8, 0, 1);
       }
       // Gallery/manual attacks cycle; authoritative combat uses each shot's age.
-      if (presentation.attackStartedAt == null && actor.unit.attackProgress == null) {
+      if (!actor.unit.previewPose && presentation.action !== 'windup' && presentation.attackStartedAt == null && actor.unit.attackProgress == null) {
         delete presentation.attackProgress; delete presentation.attackAge;
       }
-      const cameraRight = camera.getDirection(Vector3.Right());
-      if (target && direction.lengthSquared() > .001) actor.aimSign = Vector3.Dot(direction, cameraRight) >= 0 ? 1 : -1;
+      if (target && Math.abs(Vector3.Dot(direction, cameraRight)) > .05 && (alive || actor.fallSign == null)) actor.aimSign = Vector3.Dot(direction, cameraRight) >= 0 ? 1 : -1;
+      if (alive) actor.fallSign = null;
+      else actor.fallSign ??= -(actor.aimSign || (actor.unit.side === 'red' ? -1 : 1));
+      const stepping = actor.target && alive && ['idle', 'move', 'windup'].includes(presentation.action);
       actor.model.animate({ ...presentation, time: current.readOnly && !current.live ? replayTime : motionTime,
-        action: actor.target && alive ? 'move' : presentation.action, speed: actor.unit.attackSpeed || 1,
+        action: stepping ? 'move' : presentation.action, speed: actor.unit.attackSpeed || 1,
+        aimPitch: target ? clamp(Math.atan2(Vector3.Dot(direction, cameraUp), Math.max(.25, Math.abs(Vector3.Dot(direction, cameraRight)))), -.52, .52) : 0,
+        jointMotion: !current.reducedAnimations, weaponHand: actor.unit.weaponHand, deathDirection: actor.fallSign,
         presentationSpeed, alive, role: presentation.role || actor.unit.role, isBoss: actor.unit.isBoss,
-        aimSign: actor.aimSign || 1, castRemaining: actor.unit.castRemaining });
+        aimSign: actor.aimSign || (actor.unit.side === 'red' ? -1 : 1), castRemaining: actor.unit.castRemaining });
       if (reserve && actor.unit.benchIndex === current.draggedBenchIndex) actor.model.meshes.forEach(mesh => { mesh.visibility *= .25; });
-      // Chibi heads and headwear are deliberately large. Anchor bars to the
+      // Costumes and headwear vary in height. Anchor bars to the
       // current posed top, rather than a cached height or a presumed foot origin.
       const bounds = modelVerticalBounds(actor.model);
       actor.modelHeight = bounds.height;
@@ -643,6 +704,8 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     }
     for (const effect of effects.values()) effect.update((effectTime - effect.event.time) * presentationSpeed);
     scene.render();
+    if (callbacks.readoutCanvas) drawCombatReadouts(callbacks.readoutCanvas, camera, actors, current.events, effectTime, current.reducedAnimations);
+    companion?.draw(activeDelta, current.reducedAnimations, !!inspectedKey);
     publishBenchLayout();
   };
   const pickAt = (clientX, clientY, predicate) => {
@@ -651,6 +714,16 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
     if (clientX < rect.left || clientY < rect.top || clientX > rect.left + rect.width || clientY > rect.top + rect.height) return null;
     const { x, y } = canvasPickCoordinates(rect, engine.getRenderWidth(), engine.getRenderHeight(), engine.getHardwareScalingLevel(), clientX, clientY);
     return scene.pick(x, y, predicate, false, camera);
+  };
+  const moveTacticianAt = (clientX, clientY) => {
+    if (!companion || inspectedKey) return;
+    const floor = pickAt(clientX, clientY, mesh => mesh.metadata?.kind === 'hex' && mesh.isEnabled());
+    if (floor?.hit) companion.move(floor.pickedPoint);
+  };
+  const pickUnitAt = (clientX, clientY) => {
+    const pick = pickAt(clientX, clientY, mesh => mesh.metadata?.kind === 'unit' && mesh.isEnabled()
+      && mesh.isVisible && mesh.isPickable && actors.get(mesh.metadata.uid)?.unit.alive !== false);
+    return pick?.hit ? actors.get(pick.pickedMesh.metadata.uid)?.unit : null;
   };
   const pickCellAt = (clientX, clientY) => {
     const pick = pickAt(clientX, clientY, mesh => mesh.metadata?.kind === 'hex' && mesh.isPickable && mesh.isEnabled());
@@ -753,7 +826,7 @@ export function createArenaScene(engine, canvas = null, callbacks = {}) {
   }, PointerEventTypes.POINTERDOWN | PointerEventTypes.POINTERMOVE | PointerEventTypes.POINTERUP);
   resetCamera();
   return {
-    scene, camera, update, render, resize, resetCamera, zoom, focusUnit, pickCellAt, pickBenchAt, setHoverCell, getBenchLayout,
+    scene, camera, update, render, resize, resetCamera, zoom, focusUnit, moveTacticianAt, dockTactician: () => companion?.dock(), pickUnitAt, pickCellAt, pickBenchAt, setHoverCell, getBenchLayout,
     getModelHeight: reference => {
       const actor = findActor(reference);
       if (!actor) return null;

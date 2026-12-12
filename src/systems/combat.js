@@ -10,7 +10,7 @@ import { COST_COLORS, POOL_SIZES, UNIT_KEYS, XP_TO_LEVEL, CAROUSEL_ROUNDS, isCar
 import { sound, WT_SETTINGS } from './audio.js';
 import { FO4_COMPANIONS } from '../data/fo4Companions.js';
 import { logError } from '../lib/logger.js';
-import { CAMPAIGN_STEP_SECONDS, CAMPAIGN_COMBAT_SECONDS, getStarMultiplier, mitigateDamage, gainMana, getCombatTiming, createCombatClock, advanceCombatClock, beginAttackWindup, finishAttackWindup, beginCastTiming, finishCastTiming } from './combatRules.js';
+import { campaignDistance as gridDist, compareCampaignTargets, CAMPAIGN_STEP_SECONDS, CAMPAIGN_COMBAT_SECONDS, getStarMultiplier, mitigateDamage, gainMana, getCombatTiming, createCombatClock, advanceCombatClock, beginAttackWindup, finishAttackWindup, beginCastTiming, finishCastTiming } from './combatRules.js';
 
 // ── FO4 Companion roster ─────────────────────────────────────────────
 // Used by Sole Survivor's "Survivor's Bond" passive (each adjacent FO4
@@ -192,22 +192,8 @@ export const applyShroudMultiplier = (target, damage, isAoE) => {
   return damage * mult;
 };
 
-// ── Grid distance for proximity targeting ───────────────────────────
-// Board is 2 rows of 7: positions 0-6 = row 0, 7-13 = row 1
-// Player front row (7-13) faces enemy front row (7-13), back rows face each other
-const gridRow = (pos) => Math.floor(pos / 7);
-const gridCol = (pos) => pos % 7;
-const gridDist = (posA, posB, opposingSide = false) => {
-  const colA = gridCol(posA), colB = gridCol(posB);
-  const rowA = gridRow(posA), rowB = gridRow(posB);
-  // When targeting the opposing side, front rows (row 1) are closest to each other
-  // Effective row distance: player row 1 vs enemy row 1 = 0, row 1 vs row 0 = 1, row 0 vs row 0 = 2
-  const effectiveRowDist = opposingSide ? (1 - rowA) + (1 - rowB) : Math.abs(rowA - rowB);
-  return Math.abs(colA - colB) + effectiveRowDist;
-};
-
 // ── getActiveSynergies ──────────────────────────────────────────────
-export const getActiveSynergies = (board) => {
+export const getTraitProgress = (board) => {
   const boardUnits = board.filter(u => u !== null);
   const uniqueUnitTypes = [...new Set(boardUnits.map(u => u.id))];
   const traitCounts = {};
@@ -215,11 +201,11 @@ export const getActiveSynergies = (board) => {
     const unit = UNIT_DATABASE[unitId];
     unit.traits.forEach(trait => { traitCounts[trait] = (traitCounts[trait] || 0) + 1; });
   });
-  return Object.entries(traitCounts).filter(([trait, count]) => {
-    const firstThreshold = Math.min(...Object.keys(TRAITS[trait].bonuses).map(Number));
-    return count >= firstThreshold;
-  }).map(([trait, count]) => ({ trait, count, ...TRAITS[trait] }));
+  return Object.entries(traitCounts).map(([trait, count]) => ({ trait, count, ...TRAITS[trait] }));
 };
+
+export const getActiveSynergies = board => getTraitProgress(board)
+  .filter(entry => entry.count >= Math.min(...Object.keys(entry.bonuses).map(Number)));
 
 // ── Ghost Player System ─────────────────────────────────────────────
 const GHOST_NAMES = ['Raider Boss', 'Vault Dweller', 'Brotherhood Knight', 'Railroad Agent', 'Institute Synth', 'Minuteman General', 'Wasteland Drifter'];
@@ -1903,9 +1889,9 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
     if (healTick > 0 && tick % 40 === 0) {
       pUnits.forEach(unit => {
         if (unit.currentHp > 0 && unit.currentHp < unit.maxHp) {
-          const healAmount = unit.maxHp * healTick * augHealMult;
+          const healAmount = Math.min(unit.maxHp - unit.currentHp, unit.maxHp * healTick * augHealMult);
           unit.currentHp = Math.min(unit.maxHp, unit.currentHp + healAmount);
-          spawnVFX('heal', { targetUid: unit.uid }, rectMap);
+          spawnVFX('heal', { targetUid: unit.uid, amount: healAmount }, rectMap);
           logs.unshift(`[HEAL] Support heals ${unit.name} for ${Math.round(healAmount)}`);
         }
       });
@@ -2088,7 +2074,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
             const victim = alive[0];
             const strikeDmg = u.bossDmg || 300;
             victim.currentHp -= strikeDmg;
-            spawnVFX('impact', { targetUid: victim.uid, isCrit: true, unitId: 'boss' }, rectMap);
+            spawnVFX('impact', { targetUid: victim.uid, amount: strikeDmg, isCrit: true, unitId: 'boss' }, rectMap);
             spawnFloat(strikeDmg, true, victim.uid, true, setFloatingNumbers);
             logs.unshift(`[ZAP] ${u.name} teleport-strikes ${victim.name} for ${Math.round(strikeDmg)}!`);
             try { sound.criticalHit?.(); } catch(_) {}
@@ -2149,6 +2135,9 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         : [];
       let abilityTarget = unit.id === 'dima' ? dimaReviveTargets[0] || null : null;
       const castMultiplier = (isEnemy ? 1 : abilityMult) * (1 + (unit.itemAbilityPower || 0));
+      // Snapshot before resolution, including units that will no longer be
+      // targetable afterwards. This is strictly presentation data.
+      const previousHp = callbacks.is3D?.() ? [...foes, ...allies].map(target => [target, target.currentHp]) : [];
       const triggered = triggerAbility(unit, allies, foes, logs, castMultiplier, abilityUnits);
       if (triggered) {
         unit._castCount = (unit._castCount || 0) + 1;
@@ -2164,12 +2153,24 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         else if (['ronnie','pickman'].includes(unit.id)) abilityTarget = foes.filter(e=>e.currentHp>0).sort((a,b)=>b.currentHp-a.currentHp)[0];
         else if (['cade','irma','ingram','silver-shroud'].includes(unit.id)) abilityTarget = allies.filter(a=>a.currentHp>0&&a.currentHp<a.maxHp).sort((a,b)=>(a.currentHp/a.maxHp)-(b.currentHp/b.maxHp))[0];
         else if (['strong','preston','cait','deacon','desdemona','cross','sole-survivor'].includes(unit.id)) abilityTarget = { uid: unit.uid };
+        for (const [target, before] of previousHp) {
+          const amount = Math.max(0, target.currentHp) - Math.max(0, before);
+          if (!amount) continue;
+          if (amount < 0) {
+            spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, amount: -amount, unitId: unit.id }, rectMap);
+            if (target.currentHp <= 0) spawnVFX('death', { attackerUid: unit.uid, targetUid: target.uid, killerWeaponType: getWeaponType(unit.id, visualAttackMode(unit)) }, rectMap);
+          } else if (before > 0) {
+            spawnVFX('heal', { targetUid: target.uid, amount }, rectMap);
+          }
+        }
+        const affected = previousHp.find(([target, before]) => target.currentHp !== before);
+        if (affected) abilityTarget = affected[0];
         if (abilityTarget) {
           spawnVFX('ability', { unitId: unit.id, fromUid: unit.uid, toUid: abilityTarget.uid }, rectMap);
           // Heal VFX for sturges (single target) and curie (all allies)
-          if (unit.id === 'sturges') {
+          if (unit.id === 'sturges' && !previousHp.length) {
             spawnVFX('heal', { targetUid: abilityTarget.uid }, rectMap);
-          } else if (unit.id === 'curie') {
+          } else if (unit.id === 'curie' && !previousHp.length) {
             allies.filter(a => a.currentHp > 0).forEach(a => spawnVFX('heal', { targetUid: a.uid }, rectMap));
           } else if (unit.id === 'dima') {
             // Render-only revive pulses; combat HP was already restored above.
@@ -2254,7 +2255,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       const pAbilityTriggered = resolvedThisTick.has(unit.uid);
 
       // Proximity targeting: attack nearest enemy by grid distance
-      aliveEnemies.sort((a, b) => gridDist(unit.position, a.position, true) - gridDist(unit.position, b.position, true) || a.position - b.position);
+      aliveEnemies.sort((a, b) => compareCampaignTargets(unit.position, a, b));
       const target = aliveEnemies[0];
 
       let damage = unit.atk * (unit.buffAtkMult || 1) * (1 + (unit.killBonusAtk || 0)) * (0.8 + Math.random() * 0.4);
@@ -2337,7 +2338,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
           cleaveDmg = applyShroudMultiplier(ct, cleaveDmg, true);
           ct.currentHp -= cleaveDmg;
           damageStats[unit.uid] = (damageStats[unit.uid] || 0) + cleaveDmg;
-          spawnVFX('impact', { attackerUid: unit.uid, targetUid: ct.uid, isCrit: false, unitId: unit.id }, rectMap);
+          spawnVFX('impact', { attackerUid: unit.uid, targetUid: ct.uid, amount: cleaveDmg, isCrit: false, unitId: unit.id }, rectMap);
           spawnFloat(cleaveDmg, false, ct.uid, false, setFloatingNumbers);
           hitUnits.push(ct.uid);
           if (ct.currentHp <= 0) dyingUnits.push(ct.uid);
@@ -2353,7 +2354,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       const pIsMelee = isMeleeUnit(unit.id);
       spawnVFX('lunge', { attackerUid: unit.uid, targetUid: target.uid, unitId: unit.id, isAbilityAttack: pAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       if (!pIsMelee) spawnVFX('projectile', { fromUid: unit.uid, toUid: target.uid, unitId: unit.id, cost: UNIT_DATABASE[unit.id]?.cost }, rectMap);
-      spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, isCrit, unitId: unit.id, isAbilityAttack: pAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
+      spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, amount: damage, isCrit, unitId: unit.id, isAbilityAttack: pAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       spawnFloat(damage, isCrit, target.uid, false, setFloatingNumbers);
       { const wType = getWeaponType(unit.id, visualAttackMode(unit));
         if (isCrit) { screenShake(4); try { if (sound.criticalHit) sound.criticalHit(); else sound.crit(); } catch(_) { sound.crit(); } }
@@ -2394,7 +2395,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         dyingUnits.push(target.uid);
         // V.A.T.S. kill cam on last enemy kill
         const aliveEnemiesAfterKill = eUnits.filter(e => e.currentHp > 0 && e.uid !== target.uid);
-        if (aliveEnemiesAfterKill.length === 0) {
+        if (aliveEnemiesAfterKill.length === 0 && !callbacks.is3D?.()) {
           const topBar = document.createElement('div');
           topBar.className = 'wt-vats-letterbox wt-vats-letterbox-top';
           const botBar = document.createElement('div');
@@ -2470,7 +2471,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       const visiblePlayers = alivePlayers.filter(p => (p._invisibleTimer || 0) <= 0);
       if (visiblePlayers.length === 0) return;
       // Proximity targeting: attack nearest player by grid distance
-      visiblePlayers.sort((a, b) => gridDist(unit.position, a.position, true) - gridDist(unit.position, b.position, true) || a.position - b.position);
+      visiblePlayers.sort((a, b) => compareCampaignTargets(unit.position, a, b));
       const target = visiblePlayers[0];
 
       // Item: stun resist (Fortified Helm)
@@ -2480,6 +2481,11 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       // Item: dodge check (player unit dodges enemy attack)
       if ((target.dodge || 0) > 0 && Math.random() < target.dodge) {
         logs.unshift(`[DODGE] ${target.name} dodges ${unit.name}'s attack!`);
+        if (callbacks.is3D?.()) {
+          const strike = { attackerUid: unit.uid, targetUid: target.uid, unitId: unit.id };
+          spawnVFX('lunge', strike, rectMap);
+          spawnVFX('dodge', strike, rectMap);
+        }
         // Dodge animation
         const dodgeEl = document.querySelector(`[data-unit-uid="${target.uid}"]`);
         if (dodgeEl) {
@@ -2507,7 +2513,7 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
       const eIsMelee = isMeleeUnit(unit.id);
       spawnVFX('lunge', { attackerUid: unit.uid, targetUid: target.uid, unitId: unit.id, isAbilityAttack: eAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       if (!eIsMelee) spawnVFX('projectile', { fromUid: unit.uid, toUid: target.uid, unitId: unit.id, cost: UNIT_DATABASE[unit.id]?.cost }, rectMap);
-      spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, isCrit: false, unitId: unit.id, isAbilityAttack: eAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
+      spawnVFX('impact', { attackerUid: unit.uid, targetUid: target.uid, amount: damage, isCrit: false, unitId: unit.id, isAbilityAttack: eAbilityTriggered && unit.id === 'dogmeat' }, rectMap);
       spawnFloat(damage, false, target.uid, true, setFloatingNumbers);
       { const wType = getWeaponType(unit.id, visualAttackMode(unit));
         if (wType === 'ballistic') { try { sound.gunshot?.(); } catch(_) {} if (!sound.gunshot) sound.hit(); }

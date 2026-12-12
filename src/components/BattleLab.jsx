@@ -11,6 +11,7 @@ import { decodeLabConfig, encodeLabConfig, readLabHash } from '../lib/battleLabC
 import { prepareLabSquad } from '../lib/labHandoff.js';
 import CommandHeader from './CommandHeader.jsx';
 import ArenaReplay from './ArenaReplay.jsx';
+import { useLabPlayback } from './useLabPlayback.js';
 import { labSceneUnits } from '../threeD/adapters.js';
 import './BattleLab.css';
 
@@ -30,7 +31,10 @@ function describeEvent(event, names) {
   const source = names.get(event.sourceUid) || 'Unit';
   const target = names.get(event.targetUid) || 'unit';
   const amount = number(event.amount);
-  const action = event.type === 'ability' ? `${source} cast ${event.label}`
+  const action = event.type === 'windup' ? `${source} targeted ${target}`
+    : event.type === 'cast-start' ? `${source} readied ${event.label}`
+    : event.type === 'attack' ? `${source} attacked ${target}`
+    : event.type === 'ability' ? `${source} cast ${event.label}`
     : event.type === 'heal' ? `${source} healed ${target} for ${amount}`
       : event.type === 'death' ? `${source} eliminated ${target}`
         : event.type === 'revive' ? `${source} revived ${target}`
@@ -83,9 +87,8 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
   const [result, setResult] = useState(null);
   const [baseline, setBaseline] = useState(null);
   const [replaying, setReplaying] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [frameIndex, setFrameIndex] = useState(0);
-  const [speed, setSpeed] = useState(1);
+  const playback = useLabPlayback(result?.representative);
+  const { playing, frame, frameIndex, speed } = playback;
   const [metric, setMetric] = useState('damage');
   const [inspectorTab, setInspectorTab] = useState('unit');
   const [modal, setModal] = useState(null);
@@ -99,7 +102,6 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
   const selectionUnit = config[selection?.side]?.find(u => u.id === selection?.id);
   const selectedDef = UNIT_DATABASE[selectionUnit?.unitId];
   const frames = result?.representative.frames || [];
-  const frame = frames[frameIndex];
   const replayNames = new Map((frames.at(-1)?.units || []).map(u => [u.uid, u.summoned ? 'Synth summon' : UNIT_DATABASE[u.id]?.name || u.id]));
   const replayLog = (result?.representative.events || []).filter(event => !replaying || (event.time || 0) <= (frame?.time || 0));
   const visibleRoster = useMemo(() => Object.entries(UNIT_DATABASE).filter(([id, def]) => id !== 'robot-dog' && (!cost || def.cost === cost) && `${def.name} ${def.traits.map(t => TRAITS[t]?.name).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => a[1].cost - b[1].cost || a[1].name.localeCompare(b[1].name)), [search, cost]);
@@ -115,7 +117,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
       const { squad, skipped } = prepareLabSquad(incomingSquad.squad);
       leaveSharedSetup();
       setConfig(old => ({ ...old, blue: squad, blueName: 'Transferred squad', presetId: '' }));
-      setSelection(null); setResult(null); setBaseline(null); setPlaying(false); setReplaying(false); setError(''); setActiveSide('blue');
+      setSelection(null); setResult(null); setBaseline(null); playback.seek(0); setReplaying(false); setError(''); setActiveSide('blue');
       setNotice(`Copied ${squad.length} units into blue.${skipped ? ` ${skipped} extra copies or units were omitted to fit the lab; the strongest copy of each unit was kept.` : ''}`);
     } catch (err) { setError(err.message); }
     onTransferConsumed?.();
@@ -127,30 +129,13 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
       const shared = readLabHash(window.location.hash);
       if (!shared) { setError('This shared matchup could not be read. Check the complete link.'); return; }
       setConfig({ ...shared, presetId: '', blueName: 'Blue squad', redName: 'Red squad' });
-      setSelection(null); setResult(null); setBaseline(null); setPlaying(false); setReplaying(false); setError('');
+      setSelection(null); setResult(null); setBaseline(null); playback.seek(0); setReplaying(false); setError('');
       worker.current?.terminate(); worker.current = null; setRunning(false);
     };
     window.addEventListener('hashchange', loadHash);
     return () => window.removeEventListener('hashchange', loadHash);
   }, []);
   useEffect(() => () => { worker.current?.terminate(); worker.current = null; }, []);
-  useEffect(() => {
-    if (!playing || !frames.length) return;
-    const started = performance.now();
-    const initialTime = frames[frameIndex]?.time || 0;
-    let index = frameIndex;
-    let request;
-    const advance = now => {
-      const time = initialTime + (now - started) / 1000 * speed;
-      let next = index;
-      while (next + 1 < frames.length && frames[next + 1].time <= time) next++;
-      if (next !== index) { index = next; setFrameIndex(next); }
-      if (next >= frames.length - 1) { setPlaying(false); return; }
-      request = requestAnimationFrame(advance);
-    };
-    request = requestAnimationFrame(advance);
-    return () => cancelAnimationFrame(request);
-  }, [playing, frames, speed]);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(''), 4500);
@@ -177,7 +162,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
     leaveSharedSetup();
     setConfig(old => ({ ...update(old), presetId: '' }));
     if (result) setBaseline(result);
-    setResult(null); setPlaying(false); setReplaying(false); setFrameIndex(0); setError('');
+    setResult(null); playback.seek(0); setReplaying(false); setError('');
   };
   const selectUnit = (side, unit) => { setSelection({ side, id: unit.id }); setActiveSide(side); setInspectorTab('unit'); };
   const addUnit = unitId => {
@@ -227,12 +212,12 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
     leaveSharedSetup();
     const preset = cloneLabPreset(id);
     setConfig({ ...preset, presetId: id, seed: config.seed });
-    setSelection(null); setResult(null); setBaseline(null); setPlaying(false); setReplaying(false); setError('');
+    setSelection(null); setResult(null); setBaseline(null); playback.seek(0); setReplaying(false); setError('');
     setNotice(`Loaded ${preset.name}.`);
   };
   const run = () => {
     if (!config.blue.length || !config.red.length) { setError('Deploy at least one unit on each side before simulating.'); return; }
-    setRunning(true); setError(''); setPlaying(false);
+    setRunning(true); setError(''); playback.pause();
     const previous = result || baseline;
     worker.current?.terminate();
     try {
@@ -242,7 +227,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
       activeWorker.onmessage = ({ data }) => {
         if (worker.current !== activeWorker) return;
         if (data.error) { fail(data.error); return; }
-        setBaseline(previous); setResult(data.result); setRunning(false); setFrameIndex(0); setReplaying(true); setPlaying(false); setInspectorTab('report');
+        setBaseline(previous); setResult(data.result); setRunning(false); playback.seek(0); setReplaying(true); setInspectorTab('report');
         activeWorker.terminate(); worker.current = null;
       };
       activeWorker.onerror = () => fail('The simulation worker could not start. Reload the page and try again.');
@@ -325,7 +310,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
           <div className="lab-board-toolbar"><div className="lab-team-label" data-side="red"><span>RED SQUAD</span><h2>{named('red')}</h2></div><span>{config.red.length}/8 deployed</span><button className="lab-btn small quiet" disabled={running || replaying || !config.red.length} onClick={() => { edit(old => ({ ...old, red: [] })); setSelection(null); }}>Clear red</button></div>
           <TraitList squad={config.red} />
           <div className={`lab-combat-surface ${arenaView === '3d' ? 'has-real-3d' : ''}`}>
-            {arenaView === '3d' && <Suspense fallback={<div className="arena-loading" role="status">Loading 3D arena…</div>}><Arena3D units={replaying ? frame?.units || [] : labSceneUnits(config)} time={replaying ? frame?.time || 0 : 0} events={replaying ? result.representative.events : []} playing={replaying && playing} playbackSpeed={speed} selection={selection} readOnly={replaying || running} activeSide={activeSide}
+            {arenaView === '3d' && <Suspense fallback={<div className="arena-loading" role="status">Loading 3D arena…</div>}><Arena3D units={replaying ? frame?.units || [] : labSceneUnits(config)} time={replaying ? frame?.time || 0 : 0} events={replaying ? result.representative.events : []} playing={replaying && playing} paused={replaying && !playing} playbackSpeed={speed} selection={selection} readOnly={replaying || running} activeSide={activeSide}
               onUnitClick={unit => { if (!replaying) place(unit.side, unit.side === 'red' ? 3 - unit.row : unit.row - 4, unit.col); }}
               onCellClick={(side, row, col) => place(side, row, col)}
               onUnitMove={(unit, cell) => place(cell.side, cell.row, cell.col, { side: unit.side, id: unit.instanceId }, true)}
@@ -333,19 +318,27 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
               onUnavailable={() => { setArenaView('flat'); setNotice('3D is unavailable in this browser. Tactical view is ready.'); }}
             /></Suspense>}
             <div className={arenaView === '3d' ? 'arena-accessible-grid' : ''}>
-            {replaying ? <ArenaReplay frame={frame} frames={frames} events={result.representative.events} view={arenaView} /> : <>
+            {replaying ? <ArenaReplay frame={frame} events={result.representative.events} playing={playing} speed={speed} gridOnly={arenaView === '3d'} /> : <>
               {renderHalf('red')}
               <div className="lab-no-mans-land"><span />COMMONWEALTH PROVING GROUND<span /></div>
               {renderHalf('blue')}
             </>}
             </div>
           </div>
-          {replaying && <div className="lab-replay-clock">{(frame?.time || 0).toFixed(1)}s / {result.representative.duration.toFixed(1)}s</div>}
+          {replaying && <div className="lab-replay-clock">{Math.min(frame?.time || 0, result.representative.duration).toFixed(1)}s / {result.representative.duration.toFixed(1)}s</div>}
           <TraitList squad={config.blue} />
           <div className="lab-board-footer"><div className="lab-team-label" data-side="blue"><span>BLUE SQUAD</span><h2>{named('blue')}</h2></div><span>{config.blue.length}/8 deployed</span><button className="lab-btn small quiet" disabled={running || replaying || !config.blue.length} onClick={() => { edit(old => ({ ...old, blue: [] })); setSelection(null); }}>Clear blue</button></div>
         </div>
-        {replaying && frames.length > 0 && <div className="lab-panel lab-replay-controls"><div><button className="lab-btn small" onClick={() => { if (frameIndex >= frames.length - 1) setFrameIndex(0); setPlaying(value => !value); }}>{playing ? 'Pause replay' : 'Play replay'}</button><button className="lab-btn small quiet" onClick={() => { setFrameIndex(0); setPlaying(false); }}>Restart</button><label>Speed<select aria-label="Replay speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>{[0.5, 1, 2, 4].map(n => <option key={n} value={n}>{n}×</option>)}</select></label></div><input className="lab-timeline" aria-label="Replay timeline" type="range" min="0" max={frames.length - 1} value={frameIndex} onChange={event => { setPlaying(false); setFrameIndex(Number(event.target.value)); }} /><span className="lab-help">Representative battle · {result.representative.winner === 'draw' ? 'draw' : `${result.representative.winner} victory`}</span></div>}
-        <div className="lab-runbar"><div className="lab-help">{replaying ? 'Replay is ready. Press Play, scrub the timeline, or edit your squads.' : selectionUnit ? `${selectedDef.name} selected. Click an empty hex to move. Drag to swap units.` : 'Add a unit, then select it to move, upgrade, or equip. Drag also works.'}</div>{replaying && <button className="lab-btn" onClick={() => { setReplaying(false); setPlaying(false); setSelection(null); }}>Edit boards</button>}{result && !replaying && <button className="lab-btn" onClick={() => { setReplaying(true); setFrameIndex(0); }}>View replay</button>}{running ? <button className="lab-btn" onClick={() => { worker.current?.terminate(); worker.current = null; setRunning(false); }}>Cancel simulation</button> : <button className="lab-btn primary" disabled={!config.blue.length || !config.red.length} onClick={run}>Simulate {iterations} battles</button>}</div>
+        {replaying && frames.length > 0 && <div className="lab-panel lab-replay-controls">
+          <div>
+            <button className="lab-btn small" onClick={playback.toggle}>{playing ? 'Pause replay' : 'Play replay'}</button>
+            <button className="lab-btn small quiet" onClick={() => playback.seek(0)}>Restart</button>
+            <label>Speed<select aria-label="Replay speed" value={speed} onChange={event => playback.changeSpeed(Number(event.target.value))}>{[0.5, 1, 2, 4].map(n => <option key={n} value={n}>{n}×</option>)}</select></label>
+          </div>
+          <input className="lab-timeline" aria-label="Replay timeline" type="range" min="0" max={frames.length - 1} value={frameIndex} onChange={event => playback.seek(Number(event.target.value))} />
+          <span className="lab-help">Representative battle · {result.representative.winner === 'draw' ? 'draw' : `${result.representative.winner} victory`}</span>
+        </div>}
+        <div className="lab-runbar"><div className="lab-help">{replaying ? 'Replay is ready. Press Play, scrub the timeline, or edit your squads.' : selectionUnit ? `${selectedDef.name} selected. Click an empty hex to move. Drag to swap units.` : 'Add a unit, then select it to move, upgrade, or equip. Drag also works.'}</div>{replaying && <button className="lab-btn" onClick={() => { setReplaying(false); playback.pause(); setSelection(null); }}>Edit boards</button>}{result && !replaying && <button className="lab-btn" onClick={() => { setReplaying(true); playback.seek(0); }}>View replay</button>}{running ? <button className="lab-btn" onClick={() => { worker.current?.terminate(); worker.current = null; setRunning(false); }}>Cancel simulation</button> : <button className="lab-btn primary" disabled={!config.blue.length || !config.red.length} onClick={run}>Simulate {iterations} battles</button>}</div>
       </section>
       <aside className="lab-panel lab-inspector">
         {result && <div className="lab-tabs" aria-label="Inspector view"><button className={inspectorTab === 'unit' ? 'is-active' : ''} aria-pressed={inspectorTab === 'unit'} onClick={() => setInspectorTab('unit')}>Unit inspector</button><button className={inspectorTab === 'report' ? 'is-active' : ''} aria-pressed={inspectorTab === 'report'} onClick={() => setInspectorTab('report')}>Combat report</button></div>}

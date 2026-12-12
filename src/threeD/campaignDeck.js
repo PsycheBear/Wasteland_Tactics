@@ -1,4 +1,5 @@
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js';
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder.js';
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder.js';
@@ -26,19 +27,48 @@ export function campaignBenchBounds(count = 9) {
   return { minX: -halfWidth, maxX: halfWidth, minY: -.005, maxY: .176, minZ: 5.84, maxZ: 7.8, width: halfWidth * 2, depth: 1.96, count: slots };
 }
 
+/** Flat painted orbit strokes. Shared floor-space UVs keep the crossings seamless. */
+function atomicInlay(scene) {
+  const positions = [], indices = [], normals = [], uvs = [];
+  function stroke(radius, minor, width, tilt, start = 0, end = 2 * Math.PI) {
+    const steps = Math.ceil((end - start) * 10);
+    for (let i = 0; i <= steps; i++) {
+      const angle = start + (end - start) * i / steps;
+      const vertex = positions.length / 3;
+      for (const inset of [width, 0]) {
+        const a = (radius - inset) * Math.cos(angle), b = (minor - inset) * Math.sin(angle);
+        const x = a * Math.cos(tilt) - b * Math.sin(tilt);
+        const z = a * Math.sin(tilt) + b * Math.cos(tilt);
+        positions.push(x, .168, z);
+        normals.push(0, 1, 0);
+        uvs.push(.5 + x / 5, .5 + z / 5);
+      }
+      if (i < steps) indices.push(vertex, vertex + 1, vertex + 3, vertex, vertex + 3, vertex + 2);
+    }
+  }
+  for (let i = 0; i < 3; i++) stroke(1.39, .56, .1, i * Math.PI / 3);
+  for (let i = 0; i < 4; i++) stroke(1.76, 1.76, .085, i * Math.PI / 2, .09, Math.PI / 2 - .09);
+  stroke(.26, .26, .26, 0);
+  const mesh = new Mesh('campaign-atomic-inlay', scene);
+  const data = new VertexData();
+  Object.assign(data, { positions, indices, normals, uvs });
+  data.applyToMesh(mesh);
+  return mesh;
+}
+
 /** Rectangular Vault floor and reserves only; game state and actors stay with the caller. */
 export function createCampaignDeck(scene, { material: suppliedMaterial, benchCount = 9 } = {}) {
   const root = new TransformNode('campaign-deck', scene);
   const lease = suppliedMaterial ? null : acquireWorldMaterials(scene);
   const material = suppliedMaterial || ((_name, color, { surface = 'paintedmetal' } = {}) => lease.material(color, surface));
   const mats = {
-    floor: material('campaign-deck-concrete', '#d7d8c1', { surface: 'concrete' }),
-    steel: material('campaign-bench-steel', '#c6cbb8', { surface: 'steel' }),
-    blue: material('campaign-deck-blue', '#34799d', { surface: 'paintedmetal' }),
-    gold: material('campaign-deck-gold', '#dfb752', { surface: 'paintedmetal' }),
-    ink: material('campaign-deck-ink', '#33555c', { surface: 'paintedmetal' }),
-    pad: material('campaign-bench-inset', '#6d9991', { surface: 'paintedmetal' }),
-    hover: material('campaign-bench-hover', '#e8d397', { surface: 'paintedmetal' }),
+    floor: material('campaign-deck-concrete', '#a29d86', { surface: 'concrete' }),
+    steel: material('campaign-bench-steel', '#728d89', { surface: 'steel' }),
+    blue: material('campaign-deck-blue', '#316281', { surface: 'paintedmetal' }),
+    gold: material('campaign-deck-gold', '#daa939', { surface: 'paintedmetal' }),
+    ink: material('campaign-deck-ink', '#203e4e', { surface: 'paintedmetal' }),
+    pad: material('campaign-bench-inset', '#759e9a', { surface: 'paintedmetal' }),
+    hover: material('campaign-bench-hover', '#c9be82', { surface: 'paintedmetal' }),
   };
   // Stable array identities allow the caller's picker to retain references.
   const benchSlots = [], deckMeshes = [];
@@ -68,25 +98,37 @@ export function createCampaignDeck(scene, { material: suppliedMaterial, benchCou
         plane(name, x + width / 2, z + depth / 2, width, depth, mat);
       }
     };
-    // A shallow ledge, not a raised wall: all trim stays beneath actor feet/caps.
+    // Paint sits between the tile caps (.165) and the legal-cell outlines (.173).
     box('campaign-battle-ledge', 0, .075, 0, 12.2, .16, 11.68, mats.blue);
     tileArea('campaign-battle-floor', -5.88, 5.88, -5.6, 5.6, mats.floor);
+    add(atomicInlay(scene), mats.steel);
     for (const sign of [-1, 1]) {
       plane('campaign-battle-side-enamel', sign * 5.99, 0, .22, 11.68, mats.blue, .164);
-      plane('campaign-battle-side-gold', sign * 5.91, 0, .035, 11.32, mats.gold, .166);
+      plane('campaign-battle-side-gold', sign * 5.92, 0, .08, 11.32, mats.gold, .166);
       plane('campaign-battle-end-enamel', 0, sign * 5.72, 11.76, .24, mats.blue, .164);
-      plane('campaign-battle-end-gold', 0, sign * 5.635, 11.76, .035, mats.gold, .166);
+      plane('campaign-battle-end-gold', 0, sign * 5.64, 11.76, .08, mats.gold, .166);
+      // Recessed service covers lead into the pump housings in the side bays.
+      plane('campaign-rail-gasket', sign * 6.41, 0, .62, 11.68, mats.ink, .161);
+      for (let strip = -3; strip <= 3; strip++) {
+        const z = strip * 1.64;
+        plane('campaign-rail-cover', sign * 6.41, z, .43, 1.5, mats.blue, .164);
+        plane('campaign-rail-catch', sign * 6.41, z, .2, .7, strip % 3 ? mats.ink : mats.gold, .166);
+      }
     }
     // A contiguous front ledge, in the same perspective and at the same floor Y.
     box('campaign-reserve-ledge', 0, .075, 6.82, bench.width, .16, 1.96, mats.blue);
-    tileArea('campaign-reserve-floor', bench.minX + .12, bench.maxX - .12, 5.84, 7.68, mats.steel);
+    tileArea('campaign-reserve-floor', bench.minX + .12, bench.maxX - .12, 5.84, 7.68, mats.blue);
     plane('campaign-reserve-front-enamel', 0, 7.74, bench.width, .12, mats.blue, .164);
     plane('campaign-reserve-front-gold', 0, 7.685, bench.width - .18, .035, mats.gold, .166);
     for (const sign of [-1, 1]) plane('campaign-reserve-end-gold', sign * (bench.maxX - .08), 6.82, .035, 1.85, mats.gold, .166);
     for (let index = 0; index < state.benchCount; index++) {
       const position = campaignBenchSlotPosition(index, state.benchCount);
-      plane('campaign-reserve-slot-rim', position.x, position.z, PAD_WIDTH + .075, PAD_DEPTH + .075, mats.ink, .165);
+      plane('campaign-reserve-slot-rim', position.x, position.z, PAD_WIDTH + .1, PAD_DEPTH + .19, mats.ink, .165);
+      plane('campaign-reserve-slot-bevel', position.x, position.z - .76, PAD_WIDTH, .13, mats.steel, .166);
+      plane('campaign-reserve-slot-tab', position.x, position.z + .79, .33, .08, mats.gold, .167);
       const pad = CreatePlane(`campaign-bench-slot-${index}`, { width: PAD_WIDTH, height: PAD_DEPTH }, scene);
+      // The same inset shading stays on the pad when it changes highlight color.
+      pad.setVerticesData('color', [.64,.75,.82,1, .64,.75,.82,1, 1,1,1,1, 1,1,1,1]);
       pad.rotation.x = Math.PI / 2; pad.position.set(position.x, .168, position.z);
       pad.material = mats.pad; pad.isPickable = true; pad.receiveShadows = true; pad.parent = root;
       pad.metadata = { kind: 'bench', index, position: { ...position }, phase: state.phase };

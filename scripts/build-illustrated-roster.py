@@ -3,6 +3,7 @@
 Run from the repository root with Python, Pillow, numpy and opencv-python.
 Each source atlas is shared by its characters; UVs remain global image pixels.
 Art-specific normalized masks live in docs/art/rig-*-v7.json.
+Use --raiders to trace just the two v17 opponents into illustratedRaiders.json.
 """
 import argparse
 import hashlib
@@ -16,6 +17,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--allow-partial', action='store_true')
+parser.add_argument('--raiders', action='store_true', help='Trace the v17 raider atlas separately from the recruit roster.')
 args = parser.parse_args()
 threshold = 192  # Solid ink/paint, excluding generation's faint alpha halo.
 
@@ -109,31 +111,44 @@ def build(job, unit_id, index, config):
     return result, report
 
 
-jobs = []
-for group in 'abc':
-    doc = json.loads((ROOT / f'docs/art/imagegen-roster-{group}-v7.json').read_text())
-    for job in doc.get('jobs', doc.get('atlases', [])):
-        if 'ids' not in job:
-            job['ids'] = job.get('units', job.get('unitIds'))
-        jobs.append(job)
-parameters = {}
-for path in sorted((ROOT / 'docs/art').glob('rig-*-v7.json')):
-    doc = json.loads(path.read_text())
-    parameters.update(doc.get('units', doc))
-roster = {'piper': json.loads((ROOT / 'public/models/illustrated/piper-v6.json').read_text())}
+if args.raiders:
+    jobs = [json.loads((ROOT / 'docs/art/raiders-v17.json').read_text(encoding='utf-8'))]
+    parameters = json.loads((ROOT / 'docs/art/rig-raiders-v17.json').read_text(encoding='utf-8'))['units']
+    if set(jobs[0]['ids']) != {'raider-1', 'raider-2'} or set(jobs[0]['ids']) != set(parameters):
+        raise ValueError('The raider atlas and fitted masks must cover both opponents.')
+    roster = {}
+else:
+    jobs = []
+    for group in 'abc':
+        doc = json.loads((ROOT / f'docs/art/imagegen-roster-{group}-v7.json').read_text())
+        for job in doc.get('jobs', doc.get('atlases', [])):
+            if 'ids' not in job:
+                job['ids'] = job.get('units', job.get('unitIds'))
+            jobs.append(job)
+    parameters = {}
+    for path in sorted((ROOT / 'docs/art').glob('rig-*-v7.json')):
+        doc = json.loads(path.read_text())
+        parameters.update(doc.get('units', doc))
+    roster = {'piper': json.loads((ROOT / 'public/models/illustrated/piper-v6.json').read_text())}
 report = []
 for job in jobs:
     if not (ROOT / job['output']).exists():
-        if args.allow_partial:
+        if args.allow_partial and not args.raiders:
             continue
         raise FileNotFoundError(job['output'])
     for index, unit_id in enumerate(job['ids']):
         roster[unit_id], entry = build(job, unit_id, index, parameters.get(unit_id, {}))
         report.append(entry)
-if not args.allow_partial and len(roster) != 39:
-    raise ValueError(f'Expected 39 identities, found {len(roster)}')
-(ROOT / 'src/data/illustratedRoster.json').write_text(json.dumps(roster,separators=(',',':'))+'\n')
-(ROOT / 'docs/art/illustrated-roster-v7-validation.json').write_text(json.dumps(dict(
-    generator='scripts/build-illustrated-roster.py', alphaThreshold=threshold,
-    count=len(roster), sourceImagesUnmodified=True, units=report), indent=2)+'\n')
+if args.raiders:
+    for unit_id, entry in roster.items():
+        if len(entry['parts']) != 6 or entry['bounds'] != parameters[unit_id]['bounds']:
+            raise ValueError(f'{unit_id}: expected six layers within the fitted alpha bounds.')
+    (ROOT / 'src/data/illustratedRaiders.json').write_text(json.dumps(roster,separators=(',',':'))+'\n')
+else:
+    if not args.allow_partial and len(roster) != 39:
+        raise ValueError(f'Expected 39 identities, found {len(roster)}')
+    (ROOT / 'src/data/illustratedRoster.json').write_text(json.dumps(roster,separators=(',',':'))+'\n')
+    (ROOT / 'docs/art/illustrated-roster-v7-validation.json').write_text(json.dumps(dict(
+        generator='scripts/build-illustrated-roster.py', alphaThreshold=threshold,
+        count=len(roster), sourceImagesUnmodified=True, units=report), indent=2)+'\n')
 print(f'Traced {len(roster)} identities; {sum(x["contourPoints"] for x in report)} contour points.')

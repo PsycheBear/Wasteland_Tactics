@@ -291,7 +291,8 @@ export function createIllustratedCutout(scene, { asset, unitId = 'piper', uid = 
       const distance = Math.hypot(point[0] - part.pivot[0], point[1] - part.pivot[1]);
       if (distance > reach) { reach = distance; tip = { node: parts[candidate.name], part: candidate, point }; }
     }
-    return { hand, node, part, reach, tip };
+    const restAngle = tip ? Math.atan2(tip.point[1] - part.pivot[1], tip.point[0] - part.pivot[0]) : 0;
+    return { hand, node, part, reach, tip, restAngle };
   }).filter(Boolean).sort((a, b) => b.reach - a.reach);
   let activeWeaponArm = weaponArms[0] || null;
   const chooseWeaponArm = input => {
@@ -300,14 +301,28 @@ export function createIllustratedCutout(scene, { asset, unitId = 'piper', uid = 
     if (/medical|microphone|radiation/.test(String(input.weaponKind || ''))) return weaponArms.find(candidate => candidate.hand === 'Right') || weaponArms[0];
     return weaponArms[0];
   };
-  const rotate = (name, angle, combatArms = false) => {
+  // The painted body shares an outline between adjacent slices. Keep pivots
+  // overlapping on steps and reserve full extension for the leading shoulder.
+  const rotate = (name, angle, combatArms, input, motion) => {
+    const node = rig[name];
+    if (!node) return;
     const arm = /^(arm|forearm|hand)(Left|Right)$/.test(name);
-    // Move the authored whole arm/hand/weapon slice as one piece during an
-    // attack. Moving the other arm exposes painted torso seam remnants, so
-    // keep that supporting silhouette at rest along with the legs and cast arms.
-    if (paintedBody && arm && !name.endsWith(activeWeaponArm?.hand || 'Right')) return;
-    if (paintedBody && !['head', 'torso', 'weapon'].includes(name) && !(arm && combatArms)) return;
-    if (rig[name]) rig[name].rotation.z = angle * (paintedBody && arm && combatArms ? 1 : source.motionScale);
+    if (!paintedBody || ['head', 'torso', 'weapon'].includes(name)) {
+      node.rotation.z = angle * source.motionScale;
+    } else if (arm && combatArms) {
+      if (!name.endsWith(activeWeaponArm?.hand || 'Right')) return;
+      const raising = input.jointMotion && motion.attackMode === 'ranged' && name.startsWith('arm');
+      node.rotation.z = angle * (raising ? clamp((activeWeaponArm.restAngle + (input.aimPitch || 0)) / 1.1, .64, 1.72) : 1);
+    } else if (input.jointMotion && !combatArms) {
+      if (arm) {
+        const cheer = input.action === 'victory';
+        node.rotation.z = clamp(angle * .72, cheer ? -1.38 : -.45, cheer ? 1.38 : .45);
+        node.position.y += Math.abs(node.rotation.z) * .024;
+      } else if (name.startsWith('leg')) {
+        node.rotation.z = angle * .65;
+        node.position.y += Math.max(0, angle) * .23;
+      } else if (name === 'tail') node.rotation.z = angle * .74;
+    }
   };
   const animate = (input = {}) => {
     if (disposed) return;
@@ -320,7 +335,7 @@ export function createIllustratedCutout(scene, { asset, unitId = 'piper', uid = 
     for (const [name, angle] of Object.entries(motion.joints)) {
       const mapped = activeWeaponArm?.hand === 'Left' && /^(arm|forearm|hand)(Left|Right)$/.test(name)
         ? name.replace(/(Left|Right)$/, suffix => suffix === 'Left' ? 'Right' : 'Left') : name;
-      rotate(mapped, angle, combatArms);
+      rotate(mapped, angle, combatArms, input, motion);
     }
     if (paintedBody && combatArms) for (const hand of ['Left','Right']) {
       const arm = rig[`arm${hand}`];

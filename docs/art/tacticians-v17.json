@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in ImageGen",
+  "output": "public/images/tacticians-v17.png",
+  "ids": [
+    "sparky",
+    "rivet",
+    "bix"
+  ],
+  "transparent_background": true,
+  "prompt": "Produce a professional transparent sprite atlas for an original retrofuturistic mobile game. LANDSCAPE WIDE 3:1. Exactly THREE separate highly appealing illustrated tiny mascot hovering pet robots in ONE horizontal row, NO OVERLAP, isolated on true transparent background. Each robot looks to viewer's right, 3/4 front view with clearly visible face; all fit completely inside respective equal thirds, with air gap around every silhouette, centers at 16.7%,50%,83.3% of canvas and equal visual weight. Big friendly chibi heads, little round stubby robot bodies, tiny mitten claws for waving, single small thruster underneath with tiny cyan flame. Think charming 1950s American Fallout Shelter cel animation meets collectible vinyl toys, thick dark brown ink silhouettes, perfect clean black interior outlines, simple crisp limited flat shadow areas and white enamel gleams, expressive shiny oval dark eyes. Bold high contrast, very easily readable at 60px. Cute, polished art for a high end game. Each is a completely different animal-inspired personality and silhouette. LEFT 'Sparky': bright golden yellow enamel robot puppy head with one floppy midnight-blue ear and one perked, ivory muzzle happy open smile and little red tongue, teal blue body with oversized chunky brass collar and yellow lightning bolt charm. CENTER 'Rivet': confident bright tomato-red robot fox with two triangular pointed ears, pale ivory lower face mask, mischievous wink and grin, red and dark charcoal body. RIGHT 'Bix': friendly mint teal owl with warm white cheeks, enormous round yellow rimmed aviator goggle eyes and orange beak, navy and seafoam body with winglike little hands. Do not include ground, shadows outside silhouettes, scenery, effects, hearts, stars, labels, symbols, type, letters or numbers. Only three floating mascots, alpha background."
+}

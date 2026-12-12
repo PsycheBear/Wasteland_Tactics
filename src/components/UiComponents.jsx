@@ -5,6 +5,7 @@ import { ITEM_COMPONENTS, COMPLETED_ITEMS } from '../data/items.js';
 import { COST_COLORS } from '../data/constants.js';
 import { LORE } from '../data/lore.js';
 import { GameIcon } from './GameIcon.jsx';
+import CampaignUnitInspector from './CampaignUnitInspector.jsx';
 import { getWeaponType, IDLE_CLASSES } from '../data/unitTypes.js';
 import { IMAGES } from '../data/images.js';
 import {
@@ -286,6 +287,14 @@ export function UnitTooltip({ unitTooltip, onClose }) {
   const displayName = unit.id === 'robot-dog' ? 'Robot Dog' : (unit.name || db.name);
   const loreText = LORE.units?.[unit.id];
 
+  if (docked) return <>
+    <div data-unit-tooltip-backdrop aria-hidden="true" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 3000 }} />
+    <div role="tooltip" aria-label={`${displayName} details`} data-unit-tooltip="sticky" className="ci-sticky"
+      onTouchStart={startLongPress} onTouchEnd={cancelLongPress} onTouchCancel={cancelLongPress} style={{ pointerEvents: 'auto' }}>
+      <CampaignUnitInspector selected={{ unit }} onClose={onClose} lore={showLore && loreText} loreHint={!showLore && !!loreText} />
+    </div>
+  </>;
+
   // Gather item info
   const equippedItems = unit.items || [];
 
@@ -298,30 +307,15 @@ export function UnitTooltip({ unitTooltip, onClose }) {
 
   return (
     <>
-      {/* Only an explicitly opened inspector owns an outside-dismiss surface.
-          A hover preview must never intercept the unit click underneath it. */}
-      {docked && <div data-unit-tooltip-backdrop aria-hidden="true" onClick={onClose} style={{
-        position: 'fixed', inset: 0, zIndex: 3000, background: 'transparent',
-      }} />}
+      {/* A hover preview must never intercept the unit click underneath it. */}
       <div
         role="tooltip"
         aria-label={`${displayName} details`}
-        data-unit-tooltip={docked ? 'sticky' : 'hover'}
+        data-unit-tooltip="hover"
         onTouchStart={startLongPress}
         onTouchEnd={cancelLongPress}
         onTouchCancel={cancelLongPress}
-        style={docked ? {
-          // Docked (right-click): TFT-style right-edge panel.
-          position: 'fixed', right: 12, top: 80,
-          zIndex: 3001, background: 'linear-gradient(180deg, rgba(22,22,22,0.96), rgba(12,12,12,0.96))',
-          border: `2px solid ${getColor(unit.cost)}`,
-          borderRadius: 8, padding: 14, width: 280,
-          maxHeight: 'calc(100vh - 120px)', overflowY: 'auto',
-          color: '#eee', fontSize: 13,
-          boxShadow: `0 0 20px ${getColor(unit.cost)}55, 0 8px 32px rgba(0,0,0,0.5)`,
-          pointerEvents: 'auto',
-          animation: 'wt-tooltip-slide-in 0.18s ease-out',
-        } : {
+        style={{
           // Hover / cursor-anchored.
           position: 'fixed', left: Math.min(x, window.innerWidth - 280), top: Math.min(y, window.innerHeight - 350),
           zIndex: 3001, background: 'rgba(20,20,20,0.95)', border: '2px solid #ffd700',

@@ -13,7 +13,7 @@
 .arena-replay-cell[data-side='red'].is-occupied > span { background: #ed846f95; }
 .arena-replay-cell[data-side='blue'].is-occupied > span { background: #62c8df95; }
 .arena-midline { position: absolute; top: 50%; left: 1%; right: 1%; border-top: 1px dashed #d4ad6777; pointer-events: none; }
-.arena-unit { position: absolute; width: 11.3%; aspect-ratio: .75; transform: translate(-50%,-72%); pointer-events: none; transition: left .16s linear,top .16s linear,opacity .16s; --unit-team: #62c8df; }
+.arena-unit { position: absolute; width: 11.3%; aspect-ratio: .75; transform: translate(-50%,-72%); pointer-events: none; --step-time: calc(.2s / var(--wt-anim-speed, 1)); transition: left var(--step-time) linear,top var(--step-time) linear,opacity var(--step-time); --unit-team: #62c8df; }
 .arena-unit[data-side='red'] { --unit-team: #ed846f; }
 .arena-unit-shadow { position: absolute; left: 8%; right: 8%; bottom: 13%; height: 14%; background: #020508b8; border-radius: 50%; filter: blur(3px); }
 .arena-unit-art { position: absolute; inset: 4% 7% 17%; width: 86%; height: 79%; object-fit: contain; object-position: center bottom; filter: drop-shadow(1px 2px 2px #000c); }
@@ -35,10 +35,14 @@
 .arena-unit[data-action='victory'] .arena-unit-art { animation: arena-victory calc(1.2s / var(--wt-anim-speed, 1)) ease-in-out infinite; }
 .arena-unit[data-action='windup'] .arena-unit-art { transform: scale(1.04) translateY(-2%); filter: brightness(1.08); }
 .arena-unit.is-defeated { opacity: .22; filter: grayscale(1); }
-.arena-unit.is-defeated .arena-unit-art { transform: rotate(65deg) scale(.75); transform-origin: bottom center; }
-@keyframes arena-melee { 0% { transform: translate(0,0) rotate(0); } 35% { transform: translate(12%,-4%) rotate(8deg); } 100% { transform: translate(0,0) rotate(0); } }
-@keyframes arena-ranged { 0% { transform: translate(0,0); } 25% { transform: translate(-8%,0) scale(.97); } 100% { transform: translate(0,0) scale(1); } }
-@keyframes arena-sniper { 0% { transform: translate(0,0) scale(1); } 40% { transform: translate(-4%,-3%) scale(1.02); filter: brightness(1.15); } 70% { transform: translate(-10%,0) scale(.96); } 100% { transform: translate(0,0) scale(1); } }
+.arena-unit.is-defeated .arena-unit-art { transform: rotate(calc(var(--facing) * -75deg)) scale(.75); transform-origin: bottom center; animation: arena-fall calc(.56s / var(--wt-anim-speed, 1)) ease-in; }
+.arena-unit.is-defeated > span:not(.arena-unit-shadow) { display: none; }
+.arena-replay[data-playing='false'] .arena-unit { transition: none; }
+.arena-replay[data-playing='false'] .arena-unit .arena-unit-art { animation-play-state: paused; }
+@keyframes arena-fall { 0% { transform: rotate(0); } 75% { transform: rotate(calc(var(--facing) * -82deg)) scale(.73); } }
+@keyframes arena-melee { 0% { transform: translate(0,0) rotate(0); } 35% { transform: translate(calc(var(--facing) * 24%), -4%) rotate(calc(var(--facing) * 8deg)); } 100% { transform: translate(0,0) rotate(0); } }
+@keyframes arena-ranged { 0% { transform: translate(0,0); } 25% { transform: translate(calc(var(--facing) * -8%),0) scale(.97); } 100% { transform: translate(0,0) scale(1); } }
+@keyframes arena-sniper { 0% { transform: translate(0,0) scale(1); } 40% { transform: translate(calc(var(--facing) * -4%), -3%) scale(1.02); filter: brightness(1.15); } 70% { transform: translate(calc(var(--facing) * -10%),0) scale(.96); } 100% { transform: translate(0,0) scale(1); } }
 @keyframes arena-hit { 0% { transform: translate(0,0); filter: brightness(1); } 40% { transform: translate(10%,2%) rotate(-4deg); filter: brightness(1.35); } 100% { transform: translate(0,0); } }
 @keyframes arena-cast { 0% { transform: scale(1); } 40% { transform: scale(1.12) translateY(-6%); } 100% { transform: scale(1); } }
 @keyframes arena-victory { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8%) scale(1.05); } }

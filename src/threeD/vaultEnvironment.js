@@ -1,6 +1,8 @@
 import { Color3 } from '@babylonjs/core/Maths/math.color.js';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
+import { Mesh } from '@babylonjs/core/Meshes/mesh.js';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder.js';
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder.js';
 import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder.js';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder.js';
@@ -9,6 +11,84 @@ import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder.js';
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 export const VAULT_WALL_URL = `${base}/images/environments/vault-training-wall-v4.png`;
 export const VAULT_WALL_SIZE = Object.freeze({ width: 9.6, height: 9.6 * 941 / 1672 });
+
+/** Bake the cool falloff under the service bays into the merged floor.
+ * Room-space positions give neighboring atlas patches identical edge colors. */
+export function shadeServiceFloor(floor) {
+  const vertices = floor.getVerticesData('position');
+  const colors = new Float32Array(floor.getTotalVertices() * 4);
+  for (let i = 0, c = 0; i < vertices.length; i += 3, c += 4) {
+    const x = Math.abs(vertices[i]), z = vertices[i + 2];
+    const t = Math.min(1, Math.max(0, (x - 5) / 5.5, (z - 5.7) / 3.2, (-z - 4) / 4));
+    const shade = t * t * (3 - 2 * t);
+    colors[c] = 1 - shade * .81;
+    colors[c + 1] = 1 - shade * .67;
+    colors[c + 2] = 1 - shade * .54;
+    colors[c + 3] = 1;
+  }
+  floor.setVerticesData('color', colors);
+}
+
+/**
+ * Two exposed coolant trenches bookend the cutaway. The caller batches these
+ * with the other campaign service bays. Keep every raised part outside
+ * the deployment grid and north of the expandable reserve platform.
+ */
+export function buildServiceChannels(scene, { add, blue, deepBlue, gold, steel, cream }) {
+  const fans = [];
+  for (const sign of [-1, 1]) {
+    const place = (mesh, x, y, z, mat) => {
+      mesh.position.set(sign * x, y, z);
+      return add(mesh, mat);
+    };
+    const box = (name, x, y, z, width, height, depth, mat) =>
+      place(CreateBox(`campaign-${name}`, { width, height, depth }, scene), x, y, z, mat);
+    const tube = (name, x, y, z, height, diameter, mat, alongZ = false) => {
+      const cylinder = CreateCylinder(`campaign-${name}`, { height, diameter, tessellation: alongZ ? 12 : 24 }, scene);
+      if (alongZ) cylinder.rotation.x = Math.PI / 2;
+      return place(cylinder, x, y, z, mat);
+    };
+
+    box('coolant-trench', 7.79, .1, 0, 2.24, .22, 11.6, deepBlue);
+    box('trench-lip', 8.86, .28, 0, .14, .2, 11.6, blue);
+    tube('trench-pipe', 7.52, .49, 0, 11.26, .52, steel, true);
+    tube('return-pipe', 8.4, .43, 0, 11.26, .29, gold, true);
+    for (const z of [-5.29, -2.45, 2.45, 5.29]) {
+      box('trench-saddle', 7.79, .33, z, 2.17, .21, .29, blue);
+      tube('pipe-collar', 7.52, .49, z, .21, .67, deepBlue, true);
+      tube('return-collar', 8.4, .43, z, .19, .42, steel, true);
+    }
+    // The blue pump housing has a recessed brass-rimmed cooling fan.
+    tube('pump-foot', 7.83, .51, 0, .68, 2.05, blue);
+    tube('pump-rim', 7.83, .85, 0, .12, 1.86, gold);
+    tube('fan-inset', 7.83, .91, 0, .055, 1.63, deepBlue);
+    // Only the six blades rotate, as one local-space mesh per fan. The
+    // casing and hub stay in the static bay batches even while paused.
+    const blades = Array.from({ length: 6 }, (_, blade) => {
+      const angle = blade * Math.PI / 3;
+      const vane = CreateBox('fan-blade', { width: .52, height: .055, depth: .25 }, scene);
+      vane.material = steel;
+      vane.position.set(sign * .43 * Math.cos(angle), 0, .43 * Math.sin(angle));
+      vane.rotation.y = sign * (.32 - angle);
+      return vane;
+    });
+    const fan = Mesh.MergeMeshes(blades, true);
+    fan.name = `campaign-coolant-fan-${sign}`;
+    fan.metadata = { kind: 'environment', feature: 'coolant-fan' };
+    fan.isPickable = false;
+    fan.position.set(sign * 7.83, .966, 0);
+    fans.push(fan);
+    tube('fan-hub', 7.83, .98, 0, .13, .49, blue);
+    tube('fan-cap', 7.83, 1.05, 0, .09, .29, cream);
+    for (const z of [-4.1, 4.1]) {
+      box('trench-cover', 7.78, .66, z, 2.16, .4, 1.43, blue);
+      box('grille-inset', 7.95, .86, z, 1.41, .07, 1.09, deepBlue);
+      for (const dz of [-.36, -.12, .12, .36]) box('grille-slat', 7.95, .905, z + dz, 1.27, .06, .1, steel);
+      box('cover-stripe', 6.94, .87, z, .16, .055, 1.36, gold);
+    }
+  }
+  return fans;
+}
 
 /** A cutaway room around the board. Every tall prop is outside the hex footprint. */
 export function buildVaultEnvironment(scene, { material, box, decorate }) {
@@ -22,7 +102,7 @@ export function buildVaultEnvironment(scene, { material, box, decorate }) {
   const wood = material('workbench-wood', '#ad8855', { surface: 'wood' });
   const light = material('vault-warm-lamp', '#ffe7a3', { unlit: true });
   const screen = material('terminal-green', '#a8ed95', { unlit: true });
-  const floor = ['#e9ddc2', '#e3d5b5', '#eee2c9', '#ddcfaf'].map((color, index) => material(`training-floor-${index}`, color, { surface: 'concrete' }));
+  const floor = ['#b2a991', '#b1a58b', '#ada58c', '#afa78d'].map((color, index) => material(`training-floor-${index}`, color, { surface: 'concrete' }));
 
   box('vault-foundation', 0, -.54, -.08, 14, .9, 13.3, deepBlue);
   box('vault-deck', 0, -.07, -.08, 13.5, .32, 12.95, cream);

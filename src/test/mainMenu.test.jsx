@@ -18,6 +18,7 @@ vi.mock('../components/Game.jsx', () => ({
 vi.mock('../components/PracticeRoom.jsx', () => ({ default: () => <h1>Practice Probe</h1> }));
 vi.mock('../components/UnitBenchmark.jsx', () => ({ default: () => <h1>Loadout Lab Probe</h1> }));
 vi.mock('../components/CharacterArtReview.jsx', () => ({ default: () => <h1>Gallery Probe</h1> }));
+vi.mock('../components/ItemGallery.jsx', () => ({ default: () => <h1>Supply locker probe</h1> }));
 
 beforeEach(() => {
   localStorage.clear();
@@ -46,8 +47,8 @@ describe('main menu routing', () => {
     };
 
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Welcome to Vault 38.' })).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toMatch(/checkpoint is waiting/i);
+    expect(await screen.findByRole('heading', { name: 'Wasteland Tactics' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/checkpoint available/i);
     expect(localStorage.getItem('wt_save')).toBe(before.wt_save);
     expect(localStorage.getItem('wt_battle_lab_v1')).toBe(before.wt_battle_lab_v1);
 
@@ -56,14 +57,24 @@ describe('main menu routing', () => {
     expect(window.location.hash).toBe('#lab');
 
     fireEvent.click(screen.getByRole('button', { name: 'Back home' }));
-    expect(await screen.findByRole('heading', { name: 'Welcome to Vault 38.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Wasteland Tactics' })).toBeTruthy();
     expect(window.location.hash).toBe('#home');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Campaign' }));
+    fireEvent.click(screen.getByRole('button', { name: 'PLAY' }));
     expect(await screen.findByRole('heading', { name: 'Campaign Probe' })).toBeTruthy();
     expect(window.location.hash).toBe('#campaign');
     expect(localStorage.getItem('wt_save')).toBe(before.wt_save);
     expect(localStorage.getItem('wt_battle_lab_v1')).toBe(before.wt_battle_lab_v1);
+  });
+
+  it('links a selected field guide cover to its collection', async () => {
+    render(<App />);
+    const guide = screen.getByRole('button', { name: 'Show Supply locker' });
+    fireEvent.click(guide);
+    expect(guide.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Supply locker' }));
+    expect(await screen.findByRole('heading', { name: 'Supply locker probe' })).toBeTruthy();
+    expect(window.location.hash).toBe('#item-review');
   });
 
   it('lets command-center navigation return home', () => {

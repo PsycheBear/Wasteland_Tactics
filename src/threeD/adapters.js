@@ -1,5 +1,5 @@
 import { UNIT_DATABASE } from '../data/units.js';
-import { getStarMultiplier } from '../systems/combatRules.js';
+import { compareCampaignTargets, getStarMultiplier } from '../systems/combatRules.js';
 import { actorCombatPresentation, actorWeaponProfile } from './hex3D.js';
 
 function actor(unit, side, row, col, extra = {}) {
@@ -54,9 +54,16 @@ export function campaignPresentationScale(unit, modelId = campaignModelId(unit))
   return 1;
 }
 
-export function campaignSceneUnits({ board = [], bench = [], combatUnits = [], combatEnemies = [], phase, animations = {}, time = 0, events = [] }) {
+export function campaignSceneUnits({ board = [], bench = [], combatUnits = [], combatEnemies = [], previewEnemies = [], phase, animations = {}, time = 0, events = [] }) {
   const players = phase === 'combat' ? combatUnits : board.map((unit, position) => unit && ({ ...unit, position })).filter(Boolean);
-  const enemies = phase === 'combat' ? combatEnemies.filter(Boolean) : [];
+  const enemies = (phase === 'combat' ? combatEnemies : phase === 'prep' ? previewEnemies : []).filter(Boolean);
+  // Space the small scripted groups across the rear deck. Combat targeting
+  // keeps its original slot indices even when the scene centers a wave.
+  const enemyColumns = new Map();
+  for (const back of [true, false]) {
+    const row = enemies.filter(unit => (unit.isCreep || unit.uid?.startsWith('ghost_')) && (unit.position < 7) === back);
+    row.forEach((unit, i) => enemyColumns.set(unit.uid, Math.round(8 * (i + 1) / (row.length + 1)) - 1));
+  }
   const battlefield = [['blue', players], ['red', enemies]].flatMap(([side, units]) => units.map((unit, index) => {
     const position = Number.isInteger(unit.position) ? unit.position : index;
     const localRow = position < 7 ? 3 : 0;
@@ -69,18 +76,27 @@ export function campaignSceneUnits({ board = [], bench = [], combatUnits = [], c
         : animations.attacking?.includes(unit.uid) ? 'attack'
           : animations.hit?.includes(unit.uid) ? 'hit' : 'ready';
     const modelId = campaignModelId(unit);
+    // Anticipate the actual opposing slot during the approach and windup.
+    // Ability and hit records still take precedence when they arrive.
+    const opponent = phase === 'combat' && unit.currentHp > 0
+      ? (side === 'blue' ? enemies : players)
+        .filter(other => other.currentHp > 0 && !(other.deaconUntargetable > 0) && !(side === 'red' && other._invisibleTimer > 0))
+        .sort((a, b) => compareCampaignTargets(position, a, b))[0] : null;
     const recent = events.findLast(event => event.sourceUid === unit.uid && event.targetUid !== unit.uid
       && !['death', 'heal'].includes(event.type) && event.cause !== 'impact'
       && Number.isFinite(event.time) && time - event.time >= 0 && time - event.time < 0.7);
     const windupRemaining = Number.isFinite(clock?.windupUntil) ? Math.max(0, clock.windupUntil - time) : 0;
     const windupDuration = unit._combatTiming?.attackWindup || (unit._effectiveRange === 'melee' || unit.range === 'melee' ? .2 : .3);
-    const result = actor(unit, side, side === 'red' ? 3 - localRow : 4 + localRow, position % 7, {
+    const result = actor(unit, side, side === 'red' ? 3 - localRow : 4 + localRow, enemyColumns.get(unit.uid) ?? position % 7, {
       modelId, localIndex: position, zone: side === 'blue' ? 'board' : 'enemy', action,
+      opponentUid: opponent?.uid, windupDuration,
+      ...(['raider-1', 'raider-2'].includes(unit.creepArt)
+        ? { illustration: unit.creepArt, weaponKind: 'fist', weaponHand: 'right' } : {}),
       presentationScale: campaignPresentationScale(unit, modelId),
       isBoss: !!(unit.isBoss || unit.bossMechanic),
       attackProgress: clock?.attackProgress, attackCharge: clock?.attackProgress, hasAttackClock: !!clock,
       windupRemaining, windupProgress: windupRemaining > 0 ? Math.max(0, Math.min(1, 1 - windupRemaining / windupDuration)) : null,
-      castRemaining: Math.max(0, (unit._pendingCast?.resolveAt ?? time) - time), targetUid: recent?.targetUid || unit.targetUid,
+      castRemaining: Math.max(0, (unit._pendingCast?.resolveAt ?? time) - time), targetUid: recent?.targetUid || unit.targetUid || opponent?.uid,
     });
     if (phase !== 'combat') { result.hp = result.maxHp; result.alive = true; }
     else Object.assign(result, actorCombatPresentation(result, time, events));

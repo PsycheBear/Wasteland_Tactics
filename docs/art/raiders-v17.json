@@ -1,0 +1,14 @@
+{
+  "tool": "Built-in ImageGen",
+  "output": "public/models/illustrated/raiders-v17.png",
+  "ids": [
+    "raider-1",
+    "raider-2"
+  ],
+  "references": [
+    "public/images/creeps/raider-1.png",
+    "public/images/creeps/raider-2.png"
+  ],
+  "transparent_background": true,
+  "prompt": "Create a single transparent 2-column game sprite atlas of two original adult raider opponents for an atomic-age wasteland strategy game. Adapt the two attached portrait references as the faces and costumes, extend into full-body art with entire shoes visible. Square canvas, one full-length character centered in EACH half, centers at 25% and 75%, 88% canvas height, aligned soles and matched size. Leave clear transparent air between figures and around every edge, particularly boots. No ground or shadow. Look like Fallout Shelter's vintage 1950s inked animation cels: expressive retro funny faces with tiny black oval eyes, determined cartoon brow, solid dark warm almost black outer outlines, warm parchment skin, muted colors, simple clean shapes, one crisp hard-edged shadow. No gradients, no realism, no texture, no text or lettering. Height 4 heads tall, compact stylized adults, short booted legs. BOTH facing viewer's RIGHT in a slight 3/4 front view, upright in balanced ready stance, feet a short distance apart, arms visible separate from body with air between waist and forearms, fists clenched. LEFT is a tough balding scrapper with dark horseshoe hair, beard, olive sleeveless jacket, charcoal tee and brown diagonal strap, tattered lavender bandages around one wrist, torn brown work pants and stout boots. RIGHT is the masked junkyard brawler with olive trapper hood, bronze goggles, breathing mask, square rust chest guard, studded shoulder pads, navy pants, boots, heavy leather boxing gauntlets. Match portrait details but these are close-range brawlers with empty fists. NO guns, bats or held props, no scenery, no highlights outside the silhouettes. Perfect alpha."
+}

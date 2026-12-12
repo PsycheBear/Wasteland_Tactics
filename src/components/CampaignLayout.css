@@ -143,9 +143,6 @@
   [data-in-game="true"].campaign-layout-v9 .wt-top-bar .wt-top-stage-group { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; flex: 0 0 auto !important; }
   [data-in-game="true"].campaign-layout-v9 .wt-top-bar .wt-top-stage-group > div { justify-content: center !important; flex-wrap: nowrap !important; }
   .campaign-layout-v9 .campaign-battle-status { margin-left: auto; }
-  .campaign-layout-v9 .ct-shop-body { grid-template-columns: clamp(106px, 7.2vw, 138px) minmax(0, 1fr) clamp(88px, 6vw, 110px); }
-  .campaign-layout-v9 .ct-shop-level { width: clamp(106px, 7.2vw, 138px); }
-  .campaign-layout-v9 .ct-shop-economy b { font-size: clamp(12px, .85vw, 16px); }
 }
 
 @media (max-width: 1100px) {

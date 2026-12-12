@@ -162,7 +162,7 @@ export function actorCombatPresentation(unit = {}, time = 0, events = []) {
     ...profile, action, targetUid: activeTarget || unit.targetUid,
     attackStartedAt, attackAge, attackProgress, windupProgress,
     deathStartedAt, deathAge, deathProgress: deathAge === null ? null : clamp(deathAge / ACTOR_POSE_SECONDS.death, 0, 1),
-    hitAge, killerUid: !alive && death ? death.sourceUid || null : null,
+    dodgeAge: eventAge(dodge, now), hitAge, killerUid: !alive && death ? death.sourceUid || null : null,
     killerWeaponType: alive ? null : validWeapon(death?.killerWeaponType) ? death.killerWeaponType : validWeapon(death?.weaponType) ? death.weaponType : null,
   };
 }

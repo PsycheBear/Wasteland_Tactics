@@ -16,7 +16,10 @@ const POSES = [
   { label: 'Walk', action: 'move' },
   { label: 'Attack', action: 'attack' },
   { label: 'Cast', action: 'casting' },
+  { label: 'Hit', action: 'hit' },
+  { label: 'Dodge', action: 'dodge' },
   { label: 'Death', action: 'death' },
+  { label: 'Victory', action: 'victory' },
 ];
 const VIEWS = [
   { id: 'front', label: 'Front', alpha: Math.PI / 2 },
@@ -84,7 +87,7 @@ export default function CharacterArtReview({ onNavigate }) {
   const units = useMemo(() => [{
     uid: REVIEW_UID, id: unitId, name: definition.name, side: 'blue', row: 5, col: 3,
     hp: pose === 'death' ? 0 : 100, maxHp: 100, ap: 0, apMax: 100, alive: pose !== 'death', stars: 1, showHud: false,
-    action: pose, castRemaining: pose === 'casting' ? 1 : 0, attackSpeed: 1,
+    action: pose, previewPose: pose, castRemaining: pose === 'casting' ? 1 : 0, attackSpeed: 1,
   }], [pose, unitId, definition.name]);
   const modelFactory = useMemo(() => (scene, unit) => {
     const options = { uid: unit.uid, unitId: unit.id, side: unit.side, stars: unit.stars };

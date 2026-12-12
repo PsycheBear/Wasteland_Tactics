@@ -1,0 +1,63 @@
+/* Actor-independent, clicks pass through to the battlefield under the avatar. */
+.arena-tactician {
+  position: absolute; top: 0; left: 0; width: 0; height: 0; visibility: hidden;
+  pointer-events: none; color: #fff6d6; font: 700 12px/1.15 'Trebuchet MS',sans-serif;
+}
+.arena-tactician::after {
+  content: ''; position: absolute; bottom: -3px; width: calc(var(--bot-size) * .75); left: 0; transform: translateX(-50%);
+  height: calc(var(--bot-size) * .18); border-radius: 50%; background: #0b242f55;
+}
+.tactician-flight {
+  position: absolute; bottom: 4px; left: calc(var(--bot-size) * -.5);
+  width: var(--bot-size); height: var(--bot-size); animation: bot-hover 2.4s ease-in-out infinite;
+}
+.tactician-flight svg { width: 100%; height: 100%; transform: scaleX(var(--facing)); }
+.tactician-tag {
+  position: absolute; left: 0; transform: translateX(-50%); bottom: calc(var(--bot-size) + 12px);
+  width: max(68px, var(--bot-size)); text-shadow: 0 1px 2px #0d1b23, 0 0 3px #0d1b23; text-align: center;
+}
+.tactician-tag div { margin-left: 9px; margin-top: 2px; background: #16282f; border: 2px solid #091923; height: 9px; position: relative; }
+.tactician-tag b { position: absolute; left: -12px; top: -6px; min-width: 16px; font-size: 11px; line-height: 16px; background: #18313b; border: 1px solid #efd086; }
+.tactician-tag i { display: block; height: 100%; background: #88e46e; }
+.tactician-actions {
+  position: absolute; top: 9px; left: 169px; z-index: 5; font: 700 13px/1.35 'Trebuchet MS',sans-serif;
+}
+.vault-match .arena-3d .tactician-actions button {
+  color: #ffe1a2; background: var(--plate); padding: 2px 6px; border: 1px solid #bd9e5d; border-radius: 3px;
+  min-height: 30px; cursor: pointer; font: inherit;
+}
+.vault-match .arena-3d .tactician-actions > button { display: grid; place-items: center; height: 34px; width: 34px; padding: 2px; }
+.tactician-actions button:hover, .tactician-actions button:focus-visible { filter: brightness(1.3); }
+.tactician-actions svg { width: 27px; height: 27px; border-radius: 50%; }
+.tactician-actions section {
+  position: absolute; left: 0; top: 40px; padding: 10px; width: 200px;
+  background: #102c36fa; color: #ffe1a2; border: 1px solid #c6a567; display: grid; gap: 8px; text-align: left;
+}
+.tactician-actions section span { font-weight: normal; color: var(--cream); }
+.tactician-actions section div { display: flex; gap: 4px; }
+.vault-match .arena-3d .tactician-actions section div button { font-size: 18px; flex: 1; }
+.tactician-emote {
+  position: absolute; left: 90%; bottom: 86%; width: 36px; line-height: 32px; color: #c74637; text-align: center;
+  font-size: 23px; background: #fff6d6; border-radius: 50% 50% 50% 4px; border: 2px solid #172832;
+  animation: tactician-pop 1.5s both;
+}
+@keyframes bot-hover { 50% { translate: 0 -5px; } }
+@keyframes tactician-pop {
+  0%,100% { scale: 0; opacity: 0; }
+  12% { scale: 1.12; opacity: 1; }
+  22%,84% { scale: 1; opacity: 1; }
+}
+.arena-tactician[data-paused=true] * { animation-play-state: paused; }
+.arena-tactician[data-reduced=true] .tactician-flight { animation: none; }
+.arena-tactician[data-reduced=true] .tactician-emote { animation-name: vault-fade; }
+@media (prefers-reduced-motion:reduce) {
+  .tactician-flight { animation: none; }
+  .tactician-emote { animation-name: vault-fade; }
+}
+@media (max-width: 790px) {
+  .tactician-actions { left: 12px; top: 48px; }
+}
+@media (max-width: 640px) {
+  .tactician-actions { top: 84px; left: 5px; }
+  .tactician-tag strong { display: none; }
+}

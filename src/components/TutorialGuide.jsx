@@ -8,7 +8,7 @@ export const TUTORIAL_LESSONS = [
     id: 'welcome', tab: 'Briefing', category: 'WELCOME, OVERSEER', title: 'Welcome to Vault 38.',
     text: 'Build a crew from the Commonwealth. Recruit companions, position your squad, then let them fight. Keep your crew standing for as long as you can.',
     rule: 'Recruit. Deploy. Survive.', ruleLabel: 'Your job starts here',
-    tip: 'A little preparation goes a long way out here.',
+    tip: 'Your Tactician watches the fight. In Vault view, right-click empty floor to move it or a fighter to inspect them.',
     image: '01-welcome-v8.webp', alt: 'An Overseer welcomes Piper, Preston and Dogmeat into the Vault training room.',
   },
   {

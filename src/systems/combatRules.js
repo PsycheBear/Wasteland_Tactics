@@ -6,6 +6,17 @@ export const CAMPAIGN_COMBAT_SECONDS = 60;
 const safe = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
 const bounded = (value, min, max) => Math.min(max, Math.max(min, safe(value)));
 
+// Both armies index their formation from the rear, with slots 7–13 in front.
+// Share this rule with the renderer so it can anticipate the next target.
+export function campaignDistance(a, b, opposing = false) {
+  const rowA = Math.floor(a / 7), rowB = Math.floor(b / 7);
+  return Math.abs(a % 7 - b % 7) + (opposing ? 2 - rowA - rowB : Math.abs(rowA - rowB));
+}
+
+export function compareCampaignTargets(position, a, b) {
+  return campaignDistance(position, a.position, true) - campaignDistance(position, b.position, true) || a.position - b.position;
+}
+
 export function getStarMultiplier(stars = 1) {
   return [1, 1.8, 2.5][Math.max(0, Math.min(2, Math.trunc(safe(stars, 1)) - 1))];
 }

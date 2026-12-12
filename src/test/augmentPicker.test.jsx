@@ -17,6 +17,28 @@ function ChoiceSession({ onPick = () => {} }) {
 }
 
 describe('illustrated Vault perk choices', () => {
+  it('navigates between the three perk cards and their own rerolls without activating anything', () => {
+    const onChoose = vi.fn(), onReroll = vi.fn();
+    render(<AugmentPicker choices={initial} rerolls={[3,2,0]} onChoose={onChoose} onReroll={onReroll} />);
+    const cards = screen.getAllByRole('article');
+    const picks = cards.map(card => within(card).getByRole('button'));
+    const rolls = screen.getAllByRole('button', { name: /^Reroll option/ });
+    expect(cards).toHaveLength(3);
+    cards.forEach((card, index) => {
+      expect(rolls[index].getAttribute('aria-controls')).toBe(card.id);
+      expect(within(card).getByText(initial[index].desc)).toBeTruthy();
+      expect(card.contains(rolls[index])).toBe(false);
+    });
+    const key = key => fireEvent.keyDown(document.activeElement, { key });
+    key('ArrowRight'); expect(document.activeElement).toBe(picks[0]);
+    key('ArrowRight'); expect(document.activeElement).toBe(picks[1]);
+    key('ArrowDown'); expect(document.activeElement).toBe(rolls[1]);
+    key('ArrowLeft'); expect(document.activeElement).toBe(rolls[0]);
+    key('ArrowLeft'); expect(document.activeElement).toBe(picks[2]);
+    key('ArrowDown'); expect(document.activeElement).toBe(picks[2]);
+    expect(onChoose).not.toHaveBeenCalled(); expect(onReroll).not.toHaveBeenCalled();
+  });
+
   it('portals a mandatory choice, isolates the game, traps focus, and restores the original state after choosing', () => {
     const background = document.createElement('aside');
     background.setAttribute('inert', 'inert'); background.setAttribute('aria-hidden', 'false');

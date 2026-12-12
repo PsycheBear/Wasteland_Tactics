@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import CampaignShop from '../components/CampaignShop.jsx';
 import { BASE } from '../baseUrl.js';
 import { UNIT_DATABASE } from '../data/units.js';
+import { IMAGES } from '../data/images.js';
 import illustratedRoster from '../data/illustratedRoster.json';
 
 afterEach(cleanup);
@@ -16,6 +17,34 @@ const setup = (overrides = {}) => ({
 });
 
 describe('campaign recruitment dock', () => {
+  it('shows the actual streak, tier and bottlecap costs while keeping sold slots quiet', () => {
+    const props = setup({ gold: 13, streak: -3 });
+    const { container, rerender } = render(<CampaignShop {...props} />);
+    expect(screen.getByLabelText('Loss streak of 3').textContent).toBe('3');
+    expect(screen.getByLabelText('13 caps available').textContent).toBe('13');
+    const caps = Array.from(container.querySelectorAll('.ct-shop-cap'));
+    expect(caps).toHaveLength(6);
+    expect(caps.every(cap => cap.getAttribute('src') === IMAGES.caps)).toBe(true);
+    const offers = screen.getAllByRole('article');
+    expect(offers[0].dataset.faction).toBe('minutemen');
+    expect(offers[2].dataset.cost).toBe('5');
+    expect(offers[3].textContent).toBe('');
+    expect(offers[3].querySelector('.ct-shop-shutter svg')).toBeTruthy();
+    rerender(<CampaignShop {...props} streak={2} />);
+    expect(screen.getByLabelText('Win streak of 2').textContent).toBe('2');
+  });
+
+  it('keeps fight and the live sell drop target outside the five-card purchase area', () => {
+    const fight = vi.fn(), sell = vi.fn();
+    const actions = <><button onClick={fight}>Fight</button><button data-sell-zone onClick={sell}>Sell</button></>;
+    const { container } = render(<CampaignShop {...setup()} actions={actions} />);
+    const controls = container.querySelector('.campaign-shop > .ct-shop-actions');
+    expect(controls.querySelector('[data-sell-zone]')).toBeTruthy();
+    expect(container.querySelector('.ct-shop-body [data-sell-zone]')).toBeNull();
+    fireEvent.click(within(controls).getByText('Fight')); fireEvent.click(within(controls).getByText('Sell'));
+    expect(fight).toHaveBeenCalledTimes(1); expect(sell).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps five purchase slots and one whole-shop lock without card-level locks', () => {
     const props = setup(); const { rerender } = render(<CampaignShop {...props} actions={<button>Fight</button>} />);
     expect(screen.getAllByRole('article')).toHaveLength(5);

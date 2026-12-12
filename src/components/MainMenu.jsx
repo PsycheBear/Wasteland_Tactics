@@ -1,103 +1,76 @@
-import React, { useMemo } from 'react';
+import React, { useState } from 'react';
 import { BASE } from '../baseUrl.js';
-import './MainMenu.css';
+import { hasRun, loadPlayerStats } from '../hooks/useSave.js';
+import { LAUNCH_ART, LaunchActions, LaunchButton, LaunchIcon, overseerRank } from './LaunchControls.jsx';
+import { loadTactician, TacticianArt } from './Tactician.jsx';
 
 const MODES = [
-  {
-    id: 'campaign',
-    label: 'Campaign',
-    kicker: 'Vault survival run',
-    description: 'Draft a squad, fight through the Commonwealth, and climb the Vault 38 leaderboard.',
-    primary: true,
-  },
-  {
-    id: 'lab',
-    label: 'Battle Lab',
-    kicker: 'Seeded simulators',
-    description: 'Build two squads, run repeated battles, and scrub a 3D replay.',
-  },
-  {
-    id: 'practice',
-    label: 'Practice',
-    kicker: 'Shop drills',
-    description: 'Rehearse purchases, upgrades, and timed shop transitions.',
-  },
-  {
-    id: 'benchmark',
-    label: 'Loadout Lab',
-    kicker: 'Item science',
-    description: 'Compare loadouts against stationary targets and rank replacements.',
-  },
-  {
-    id: 'art-review',
-    label: 'Character Gallery',
-    kicker: 'Painted roster',
-    description: 'Inspect every illustrated dweller with pose and camera controls.',
-  },
+  ['art-review', 'Character Gallery'],
+  ['lab', 'Battle Lab'],
+  ['practice', 'Practice'],
+  ['benchmark', 'Loadout Lab'],
+  ['shop', 'Shop'],
 ];
 
-function hasCampaignSave() {
+const GUIDES = [
+  { id: 'trait-review', title: 'Factions & roles', art: '04-synergies' },
+  { id: 'item-review', title: 'Supply locker', art: '06-equipment' },
+  { id: 'perk-review', title: 'Perk collection', art: '01-welcome' },
+];
+
+function FieldGuide({ onNavigate }) {
+  const [index, setIndex] = useState(0);
+  const guide = GUIDES[index];
+  return <aside className="launch-feature" aria-label="Field guide">
+    <button className="launch-cover" onClick={() => onNavigate(guide.id)} aria-label={`Open ${guide.title}`}>
+      <img key={guide.id} src={`${BASE}/images/tutorial/${guide.art}-v8.webp`} alt="" />
+      <span className="launch-issue">Field guide &nbsp; 0{index + 1}</span>
+      <strong aria-live="polite">{guide.title}<LaunchIcon name="next" /></strong>
+    </button>
+    <div className="launch-index">{GUIDES.map((entry, i) =>
+      <button key={entry.id} aria-pressed={i === index} aria-label={`Show ${entry.title}`} title={entry.title} onClick={() => setIndex(i)} />
+    )}</div>
+  </aside>;
+}
+
+function homeSnapshot() {
+  let caps = 0, reduced = false;
   try {
-    return !!localStorage.getItem('wt_save');
-  } catch {
-    return false;
-  }
+    caps = Number(localStorage.getItem('wt_caps')) || 0;
+    reduced = !!JSON.parse(localStorage.getItem('wt_settings'))?.reducedAnimations;
+  } catch { /* Local preferences are optional. */ }
+  return { caps, reduced, saved: hasRun(), tactician: loadTactician(), rank: overseerRank(loadPlayerStats()?.bestRound) };
 }
 
 export default function MainMenu({ onNavigate }) {
-  const saveReady = useMemo(() => hasCampaignSave(), []);
-  const open = id => onNavigate?.(id);
-
-  return (
-    <main
-      className="command-page main-menu"
-      style={{ '--menu-art': `url(${BASE}/images/environments/commonwealth-menu-v3.png)` }}
-    >
-      <div className="main-menu-stage" aria-hidden="true" />
-      <div className="main-menu-veil" aria-hidden="true" />
-
-      <section className="main-menu-panel" aria-labelledby="main-menu-title">
-        <p className="command-kicker main-menu-kicker">Vault-Tec · Overseer Briefing</p>
-        <div className="main-menu-brand">
-          <span className="command-brand-mark" aria-hidden="true">W</span>
-          <div>
-            <p className="main-menu-product">Wasteland Tactics</p>
-            <h1 id="main-menu-title">Welcome to Vault 38.</h1>
-          </div>
+  const [profile] = useState(homeSnapshot);
+  const openPanel = tab => onNavigate('campaign', tab);
+  return <main className="launch-room launch-home" data-reduced={profile.reduced} style={LAUNCH_ART}>
+    <div className="launch-background" aria-hidden="true" />
+    <div className="launch-safe">
+      <header className="launch-header">
+        <button className="launch-profile" onClick={() => openPanel('profile')} aria-label="Open profile and stats">
+          <span className="launch-avatar"><TacticianArt id={profile.tactician} portrait className="launch-portrait" /></span>
+          <span><strong>Overseer <small>#38</small></strong><span className="launch-rank"><LaunchIcon name="badge"/>{profile.rank.name}</span></span>
+        </button>
+        <LaunchActions caps={profile.caps} onTab={openPanel} />
+      </header>
+      <div className="launch-home-nav">
+        <h1><img src={`${BASE}/logo.png`} alt="Wasteland Tactics" /></h1>
+        <nav aria-label="Game modes and collections">
+          {MODES.map(([id, label]) => <button type="button" key={id} onClick={() => id === 'shop' ? openPanel(id) : onNavigate(id)}>
+            <LaunchIcon name={id} /><span>{label}</span>
+          </button>)}
+        </nav>
+      </div>
+      <FieldGuide onNavigate={onNavigate} />
+      <div className="launch-footer">
+        <span className="launch-location">Vault 38 <i/> Commonwealth</span>
+        <div className="launch-buttons">
+          {profile.saved && <span className="launch-checkpoint" role="status">Checkpoint available</span>}
+          <LaunchButton onClick={() => onNavigate('campaign')}>PLAY</LaunchButton>
         </div>
-        <p className="main-menu-lede">
-          A cutaway vault training room, expressive dwellers, and blue-and-gold command surfaces.
-          Choose a mode to begin. Deep links and local saves stay exactly where you left them.
-        </p>
-
-        <div className="main-menu-actions">
-          <button type="button" className="command-btn primary main-menu-play" onClick={() => open('campaign')}>
-            {saveReady ? 'Open Campaign' : 'Enter Campaign'}
-          </button>
-          {saveReady && (
-            <p className="main-menu-save-note" role="status">
-              A checkpoint is waiting on the campaign title screen — use CONTINUE there to resume.
-            </p>
-          )}
-        </div>
-
-        <ul className="main-menu-grid">
-          {MODES.map(mode => (
-            <li key={mode.id}>
-              <button
-                type="button"
-                className={`main-menu-card${mode.primary ? ' is-primary' : ''}`}
-                aria-label={mode.label}
-                onClick={() => open(mode.id)}
-              >
-                <span className="main-menu-card-kicker">{mode.kicker}</span>
-                <span className="main-menu-card-label">{mode.label}</span>
-                <span className="main-menu-card-copy">{mode.description}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
-  );
+      </div>
+    </div>
+  </main>;
 }

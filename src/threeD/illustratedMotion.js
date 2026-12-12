@@ -37,11 +37,10 @@ export function cutoutAttackProfile(input = {}, unitId = '') {
     if (role === 'vanguard') { swing.duration = .64; swing.lunge = .26; swing.lean = .19; }
     return swing;
   }
-  if (role === 'sniper' || /rifle|sniper|musket/.test(category)) {
-    const rifle = /musket/.test(kind) ? 'musket' : 'rifle';
+  if ((!kind && role === 'sniper') || /rifle|sniper|musket/.test(kind || category)) {
     const hint = ROLE_HINTS.sniper;
     return {
-      name: role === 'sniper' ? 'sniper' : rifle === 'musket' ? 'rifle' : 'rifle',
+      name: role === 'sniper' ? 'sniper' : 'rifle',
       mode: 'ranged',
       duration: role === 'sniper' ? hint.duration : .55,
       recoil: role === 'sniper' ? hint.recoil : .1,
@@ -50,7 +49,7 @@ export function cutoutAttackProfile(input = {}, unitId = '') {
       role: role || 'sniper',
     };
   }
-  if (/medical|healer|healing|medic|stimpak|support/.test(category) || role === 'medic') {
+  if (/medical|healer|healing|medic|stimpak|support/.test(kind || category) || (!kind && role === 'medic')) {
     return { name: 'medical', mode: 'ranged', duration: ROLE_HINTS.medic.duration, recoil: ROLE_HINTS.medic.recoil, lean: ROLE_HINTS.medic.lean, role: role || 'medic' };
   }
   if (/microphone|sonic/.test(category)) return { name: 'sonic', mode: 'ranged', duration: .6, recoil: .03, lean: .04, role };
@@ -64,7 +63,7 @@ export function cutoutAttackProfile(input = {}, unitId = '') {
   if (/stealth|silencer/.test(category) || input.weaponType === 'stealth') {
     return { name: 'stealth', mode: 'ranged', duration: .5, recoil: .05, lean: .04, role };
   }
-  if (/energy|laser|plasma/.test(category) || role === 'caster') {
+  if (/energy|laser|plasma/.test(category) || (!kind && role === 'caster')) {
     return {
       name: role === 'caster' ? 'arcane' : 'energy',
       mode: 'ranged',
@@ -117,6 +116,8 @@ export function cutoutMotionPose(input = {}, { unitId = '', seed = 0, paintedBod
   const explicitPhase = Number.isFinite(input.attackProgress), eventAge = Number.isFinite(input.attackAge);
   // Presentation speed only resamples the pose envelope; combat ages stay authoritative.
   const phase = explicitPhase ? clamp(input.attackProgress) : eventAge ? clamp(input.attackAge * present / duration) : (time * speed * present / duration + seed * .13) % 1;
+  const beat = time * present + (input.jointMotion ? seed * 5 : 0);
+  const beast = ['dogmeat', 'robot-dog'].includes(unitId);
   const body = { x: 0, y: 0, rotation: 0, sx: facing, sy: 1 };
   const joints = Object.create(null);
   const result = { body, joints, opacity: 1, dead: false, centerCorpse: false, profile: profile.name, attackMode: profile.mode, phase, role: profile.role || role || null };
@@ -124,39 +125,51 @@ export function cutoutMotionPose(input = {}, { unitId = '', seed = 0, paintedBod
     const age = Number.isFinite(input.deathAge) ? Math.max(0, input.deathAge) : Number.isFinite(input.deathProgress) ? clamp(input.deathProgress) * .65 : .65;
     const kind = String(input.killerWeaponType || input.deathKind || 'ballistic').toLowerCase();
     const energy = /energy|laser|plasma|disintegrat/.test(kind), explosive = /explosive|rocket|missile/.test(kind);
-    const fall = Number.isFinite(input.deathAge) ? 1 - (1 - clamp(age / (energy ? .5 : explosive ? .48 : .62))) ** 3 : clamp(finite(input.deathProgress, 1));
+    const impact = energy ? .46 : explosive ? .33 : .4 + seed * .055;
+    const fall = Number.isFinite(input.deathAge) ? smooth(.03, impact, age) : clamp(finite(input.deathProgress, 1));
+    const settle = energy ? 0 : Math.sin(Math.PI * clamp((age - impact) / .13));
+    const stagger = Math.sin(Math.PI * clamp(age / .15));
     const fallSign = Number.isFinite(input.deathDirection) ? sign(input.deathDirection) : -facing;
     const angle = energy ? .42 : Math.PI / 2 + (seed - .5) * .1;
     const fade = smooth(energy ? .24 : .62, energy ? 1.02 : 1.25, age);
     const scale = energy ? 1 - .32 * fade : 1 - .24 * fall;
-    body.rotation = fallSign * angle * fall;
+    body.rotation = fallSign * (angle * fall + .11 * stagger - .055 * settle);
+    body.x = -fallSign * stagger * .10;
+    joints.head = stagger * .18;
+    joints.armRight = -.46 * stagger;
+    joints.armLeft = .35 * stagger;
     body.sx = facing * scale; body.sy = scale;
-    body.y = explosive ? Math.sin(clamp(age / .4) * Math.PI) * .09 : 0;
+    body.y = .045 * settle + (explosive ? Math.sin(clamp(age / impact) * Math.PI) * .14 : 0);
     result.opacity = 1 - fade; result.dead = true; result.centerCorpse = true;
     result.corpseProgress = fall;
     return result;
   }
 
   if (['victory', 'win', 'celebrate'].includes(action)) {
-    const cheer = Math.sin(time * 5.2 * speed * present);
-    joints.armLeft = .92 + cheer * .08; joints.armRight = -1.05 - cheer * .06;
-    joints.forearmLeft = .2; joints.forearmRight = -.18;
-    joints.head = .06 + cheer * .02;
-    body.y = .045 + Math.abs(cheer) * .035;
-    body.rotation = cheer * .045;
+    const cheer = Math.sin(beat * 5.2);
+    if (beast) joints.tail = cheer * .48;
+    // A single raised fist keeps the other shoulder relaxed through the salute.
+    const pump = (cheer + 1) / 2;
+    joints.armLeft = .10 + pump * .10;
+    joints.armRight = -.95 - pump * .9;
+    joints.forearmRight = -.47 - pump * .32;
+    joints.head = .04 + cheer * .04;
+    body.y = Math.pow(pump, 3) * (beast ? .16 : .09);
+    body.rotation = facing * (.018 + cheer * .048);
     joints.weapon = .15;
     return result;
   }
 
   if (['move', 'moving', 'walk', 'run'].includes(action)) {
-    const walk = Math.sin(time * 7 * speed * present);
+    const walk = Math.sin(beat * (beast ? 23 : role === 'vanguard' ? 15 : 19));
+    if (beast) joints.tail = walk * .44;
     const stride = role === 'vanguard' ? .28 : role === 'sniper' ? .2 : .24;
     joints.legLeft = walk * stride; joints.legRight = -walk * stride;
     joints.shinLeft = Math.max(0, -walk) * .18; joints.shinRight = Math.max(0, walk) * .18;
     joints.armLeft = -walk * .14; joints.armRight = walk * .14;
-    joints.head = Math.sin(time * 2.2 * present) * .018;
+    joints.head = Math.sin(beat * 2.2) * .038;
     body.y = Math.abs(walk) * (paintedBody ? .038 : .025);
-    body.rotation = paintedBody ? walk * .018 : 0;
+    body.rotation = paintedBody ? facing * .043 + walk * .023 : 0;
   } else if (action === 'windup') {
     const ready = smooth(0, 1, phase);
     const sniperHold = profile.name === 'sniper' || role === 'sniper';
@@ -180,15 +193,16 @@ export function cutoutMotionPose(input = {}, { unitId = '', seed = 0, paintedBod
       body.x = facing * (profile.recoil * kick - .018 * recover);
       body.rotation = facing * (.025 * recover - profile.lean * kick * hold);
       body.y = profile.name === 'launcher' ? .018 * kick : pulse ? .035 * Math.sin(phase * Math.PI) : sniper ? .012 * hold : .006 * recover;
-      const aim = 1 - smooth(.86, 1, phase);
-      joints.armRight = -(pulse ? .35 : sniper ? 1.15 : 1.02) * aim + kick * .045;
+      const aim = 1 - smooth(sniper ? .67 : .51, 1, phase);
+      joints.armRight = -(pulse ? .35 : sniper ? 1.15 : 1.02) * aim - kick * (pulse ? .025 : .115);
       joints.forearmRight = -(sniper ? .22 : .14) * aim + kick * .055;
       joints.armLeft = -(pulse ? .12 : sniper ? .55 : .42) * aim;
       joints.forearmLeft = -.12 * aim;
       joints.weapon = kick * .16; joints.head = facing * (-.045 * recover + kick * .075);
       if (profile.name === 'stealth') { body.x *= .65; body.rotation *= .7; joints.weapon = kick * .08; }
     } else {
-      const strike = Math.exp(-phase * 4.5), follow = Math.sin(phase * Math.PI) * Math.exp(-phase * 2.5);
+      const strike = 1 - smooth(.04, profile.name === 'slam' ? .66 : .54, phase);
+      const follow = Math.sin(phase * Math.PI) * (1 - smooth(.3, .97, phase));
       const maul = profile.name === 'maul';
       body.x = -facing * (profile.lunge * strike - follow * .035);
       body.rotation = facing * (profile.lean * strike - follow * .085);
@@ -200,7 +214,7 @@ export function cutoutMotionPose(input = {}, { unitId = '', seed = 0, paintedBod
       joints.head = facing * (profile.name === 'bite' || maul ? .17 : -.075) * strike;
     }
   } else if (['cast', 'casting', 'ability', 'revive'].includes(action)) {
-    const cast = Math.sin(time * 4 * present);
+    const cast = Math.sin(beat * 4);
     const caster = role === 'caster' || profile.name === 'arcane' || profile.name === 'radiation';
     const medic = role === 'medic' || profile.name === 'medical';
     const lift = caster ? ROLE_HINTS.caster.castLift : medic ? ROLE_HINTS.medic.castLift : .035;
@@ -213,11 +227,15 @@ export function cutoutMotionPose(input = {}, { unitId = '', seed = 0, paintedBod
   } else if (['stunned', 'stun'].includes(action)) {
     joints.head = Math.sin(time * 13 * present) * .1; body.rotation = Math.sin(time * 7 * present) * .025;
   } else if (action === 'dodge') {
-    body.rotation = -facing * (role === 'vanguard' ? .08 : .12);
-    body.x = facing * (role === 'vanguard' ? .08 : .12);
+    const slip = Math.sin(Math.PI * clamp(finite(input.dodgeAge, time % .3) / .30));
+    body.rotation = -facing * .14 * slip;
+    body.x = facing * (role === 'vanguard' ? .14 : .24) * slip;
+    body.sy -= .07 * slip;
+    joints.head = .09 * slip;
   } else {
-    joints.head = Math.sin(time * 2.2 * present) * .018;
-    body.y = Math.max(0, Math.sin(time * 2.2 * present)) * (role === 'sniper' ? .005 : .008);
+    joints.head = Math.sin(beat * 2.2) * .038;
+    body.sy += Math.sin(beat * 2.2) * (role === 'sniper' ? .005 : .009);
+    if (beast) joints.tail = Math.sin(beat * 8) * .33;
     if (role === 'sniper') { joints.armRight = -.35; joints.forearmRight = -.1; joints.armLeft = -.2; }
     if (role === 'vanguard') { body.rotation = facing * .015; joints.armRight = .12; }
   }

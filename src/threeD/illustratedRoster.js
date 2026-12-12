@@ -1,3 +1,4 @@
+import raiders from '../data/illustratedRaiders.json';
 import roster from '../data/illustratedRoster.json';
 import { UNIT_DATABASE } from '../data/units.js';
 import { BASE } from '../baseUrl.js';
@@ -8,6 +9,13 @@ const freezeAsset = value => {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freezeAsset); Object.freeze(value); }
   return value;
 };
+const encounters = Object.fromEntries(Object.entries(raiders).map(([id, asset]) =>
+  [id, { ...asset, url: `${BASE}/${asset.url}` }]));
+
+export function createEncounterCharacter(scene, options) {
+  return createIllustratedCutout(scene, { ...options, asset: encounters[options.unitId], cameraFacing: true });
+}
+
 let nextInstance = 0;
 export const ILLUSTRATED_ROSTER_IDS = Object.freeze(Object.keys(roster));
 export const hasIllustratedRosterAsset = unitId => Object.hasOwn(UNIT_DATABASE, unitId) && Object.hasOwn(roster, unitId);
