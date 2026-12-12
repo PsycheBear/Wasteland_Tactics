@@ -54,14 +54,22 @@ The [item illustration pass](docs/ITEM_ART_V14.md) gives all 32 components and c
 
 The [faction symbol audit](docs/FACTION_SYMBOLS_V15.md) aligns all nine faction badges with Fallout emblems and recognizable game imagery, including the Railroad lantern, Institute human figure, Brotherhood gears and Vault-Tec mark. The badges keep the Fallout Shelter palette and framing. Cabot and Wastelander use documented representative game motifs where no official faction emblem was verified.
 
-The new **Battle Lab** is the opening screen. Choose **Campaign** to open the original survival game and resume its existing saves. The lab and campaign keep separate progress.
+On the Vault 38 home screen, choose **Play** to start or continue a campaign. Choose **Practice** in the Play lobby to rehearse a shop round without spending campaign caps.
 
-### Battle Lab
+| Home menu | What opens |
+|---|---|
+| **Collection** | Four illustrated field guides covering characters, factions and roles, items, and perks. |
+| **Team Planner** | Build and test two squads. Select a unit to analyze its equipment in Loadout Lab. |
+| **Store** | Browse cosmetics and spend saved bottlecaps. The recruitment shop stays inside the game. |
+| **Loadouts** | Choose your Tactician, board, theme and effects. Your Tactician is the avatar beside the board and occupies no squad slot. |
+| **Leaderboard** | Review your ten highest completed campaign scores in this browser. Tied rounds share a rank. |
+
+### Team Planner
 
 An independent tactical sandbox inspired by [NoxuTFT's simulator](https://noxutft.com/tft-simulator):
 
 - Build two squads on connected 7-column hex boards, with up to eight unique units per side.
-- Start from five Commonwealth faction matchups, then change positions, stars, and three-item loadouts.
+- Start with the four-on-four First Contact matchup, choose another preset, or select Empty boards. Your planner saves separately from your campaign.
 - Click a unit and an empty hex to move it; drag onto another unit to swap. Use the inspector to upgrade or remove equipment.
 - Run 25, 100, or 250 seeded battles in a Web Worker, keeping the interface responsive.
 - Compare win/draw rates and per-unit physical, energy, and true damage, healing, damage taken, and eliminations.
@@ -74,19 +82,19 @@ The [overhaul reference notes](docs/OVERHAUL_REFERENCES.md) explain how PrismaTa
 
 ### Practice Room and Loadout Lab
 
-The command-center navigation connects four game modes and the Character Gallery:
+Practice is available under **Play**. Open **Loadout Lab** from **Team Planner**, or choose **Analyze this loadout** on a selected unit.
 
 | Mode | What to do |
 |---|---|
-| **Battle Lab** | Edit two squads, run repeated seeded fights, and inspect a seekable 3D replay with articulated characters, movement, projectiles, cast states, HP, and mana. Switch to Tactical view for a flat board. |
+| **Team Planner** | Edit two squads, run repeated seeded fights, and inspect a seekable 3D replay with articulated characters, movement, projectiles, cast states, HP, and mana. Switch to Tactical view for a flat board. |
 | **Practice** | Rehearse a shop transition with caps, XP, a nine-slot bench, finite shared unit pools, automatic upgrades, equipment crafting, and a configurable clock. |
 | **Loadout Lab** | Compare two loadouts and an unequipped control against configurable stationary targets. Rank extra items or replacements and inspect damage, DPS, mana, cast markers, and fixed-time samples. |
-| **Campaign** | Play the survival run, use configurable purchasing shortcuts, and copy a saved preparation squad into the Battle Lab. |
+| **Campaign** | Play the survival run, use configurable purchasing shortcuts, and copy a saved preparation squad into Team Planner. |
 | **Character Gallery** | Inspect all 39 painted characters beside their portraits, with pose and camera controls. |
 
 Practice includes three starting scenarios, target-unit highlights, contested pool controls, configurable keys, spending/upgrade/missed-target review, validated share links, and exact scenario restart including the shop's random state. Finished drills freeze gameplay until a new starting scenario is loaded or configured. **Save starting scenario** captures a repeatable baseline; **Restart scenario** restores it. Practice keys default to **1–5** to buy, **D** to reroll, **F** for XP, and **E** to sell the selected unit.
 
-Use **Test squad in Battle Lab** to copy a practice deployment, or select a lab unit and choose **Analyze this loadout**. Benchmark results can send the selected loadout back to the Battle Lab. The lab keeps the strongest copy of each unit and accepts up to eight unique units. Experiment JSON exports include both loadouts, target settings, random seed, and candidate items; each experiment includes the same trial seeds for every loadout.
+Use **Test squad in Team Planner** to copy a practice deployment, or select a lab unit and choose **Analyze this loadout**. Benchmark results can send the selected loadout back to Team Planner. The lab keeps the strongest copy of each unit and accepts up to eight unique units. Experiment JSON exports include both loadouts, target settings, random seed, and candidate items; each experiment includes the same trial seeds for every loadout.
 
 Campaign shortcuts use the same buy/reroll/XP/sell defaults, plus **Space** to fight and **T** for the terminal. Change them in Settings. Form fields, native button activation, and browser shortcuts retain their normal keyboard behavior. **Analyze squad** saves the current preparation checkpoint before copying it to the lab.
 
@@ -98,7 +106,7 @@ Development: `npm run dev`, then open the printed local URL. `npm run test:run` 
 
 ### Shelter-style 3D and Windows desktop
 
-Battle Lab, Practice, and Campaign now default to a real Babylon.js 3D arena. The 39 painted roster identities ship as 2.5D cutouts by default (procedural articulated Shelter meshes remain available for gallery/tests). Dogmeat, Robot Dog, and Deathclaw have distinct creature treatments. Camera orbit/zoom, model picking/dragging, health/AP bars, attack/cast/death poses, projectiles, shadows, and world props share the authoritative game state. Tactical view remains available for keyboard placement or devices without WebGL.
+Team Planner, Practice, and Campaign now default to a real Babylon.js 3D arena. The 39 painted roster identities ship as 2.5D cutouts by default (procedural articulated Shelter meshes remain available for gallery/tests). Dogmeat, Robot Dog, and Deathclaw have distinct creature treatments. Camera orbit/zoom, model picking/dragging, health/AP bars, attack/cast/death poses, projectiles, shadows, and world props share the authoritative game state. Tactical view remains available for keyboard placement or devices without WebGL.
 
 Campaign creeps and bosses currently reuse suitable roster silhouettes; dedicated boss/creep sculpts and production artist-authored rigs remain future art work. The [local GLB pipeline](docs/3D_ASSETS.md) allows individual characters to be replaced by animated glTF 2.0 assets without rewriting game rules. Default characters and rendering work without remote asset services. Dual campaign vs lab combat engines and their shared rules are documented in [COMBAT_ENGINE_PARITY.md](docs/COMBAT_ENGINE_PARITY.md).
 
@@ -210,7 +218,7 @@ git clone https://github.com/PsycheBear/Wasteland_Tactics.git
 cd Wasteland_Tactics
 npm install
 npm run dev        # local dev server (HMR) — not the way to "play"
-npm run test:run   # campaign + Battle Lab tests
+npm run test:run   # campaign + Team Planner tests
 npm run build      # production bundle to dist/
 ```
 

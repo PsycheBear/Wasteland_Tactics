@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import './CommandCenter.css';
 import MainMenu from './MainMenu.jsx';
+import Collection from './Collection.jsx';
 import { VaultStamp } from './LaunchControls.jsx';
 
 const BattleLab = lazy(() => import('./BattleLab.jsx'));
@@ -11,18 +12,16 @@ const CharacterArtReview = lazy(() => import('./CharacterArtReview.jsx'));
 const PerkGallery = lazy(() => import('./PerkGallery.jsx'));
 const TraitGallery = lazy(() => import('./TraitGallery.jsx'));
 const ItemGallery = lazy(() => import('./ItemGallery.jsx'));
+const Leaderboard = lazy(() => import('./Leaderboard.jsx'));
 
-const MODES = ['menu', 'lab', 'practice', 'benchmark', 'campaign', 'art-review', 'perk-review', 'trait-review', 'item-review'];
+const MODES = ['menu', 'collection', 'leaderboard', 'lab', 'practice', 'benchmark', 'campaign', 'art-review', 'perk-review', 'trait-review', 'item-review'];
 
 export const modeFromHash = hash => {
   if (!hash || hash === '#' || hash === '#home' || hash === '#menu') return 'menu';
-  if (hash === '#item-review') return 'item-review';
-  if (hash === '#trait-review') return 'trait-review';
-  if (hash === '#perk-review') return 'perk-review';
-  if (hash === '#art-review') return 'art-review';
+  const route = hash.slice(1);
+  if (MODES.includes(route)) return route;
   if (/^#practice(?:=|$)/.test(hash)) return 'practice';
   if (/^#benchmark(?:=|$)/.test(hash)) return 'benchmark';
-  if (hash === '#campaign') return 'campaign';
   return 'lab';
 };
 
@@ -60,6 +59,8 @@ export default function App() {
     </div>
   }>
     {mode === 'menu' && <MainMenu onNavigate={navigate} />}
+    {mode === 'collection' && <Collection onNavigate={navigate} />}
+    {mode === 'leaderboard' && <Leaderboard onNavigate={navigate} />}
     {mode === 'item-review' && <ItemGallery onNavigate={navigate} />}
     {mode === 'trait-review' && <TraitGallery onNavigate={navigate} />}
     {mode === 'perk-review' && <PerkGallery onNavigate={navigate} />}
@@ -67,6 +68,6 @@ export default function App() {
     {mode === 'lab' && <BattleLab onCampaign={() => navigate('campaign')} onNavigate={navigate} incomingSquad={labTransfer} onTransferConsumed={() => setLabTransfer(null)} onBenchmark={openBenchmark} />}
     {mode === 'practice' && <PracticeRoom onNavigate={navigate} onSendToLab={sendToLab} />}
     {mode === 'benchmark' && <UnitBenchmark onNavigate={navigate} initialUnit={benchmarkUnit} onInitialUnitConsumed={() => setBenchmarkUnit(null)} onSendToLab={sendToLab} />}
-    {mode === 'campaign' && <Campaign onHome={() => navigate('menu')} initialMenuTab={campaignTab} onOpenLab={() => navigate('lab')} onOpenPractice={() => navigate('practice')} onOpenBenchmark={() => openBenchmark()} onAnalyzeSquad={sendToLab} />}
+    {mode === 'campaign' && <Campaign onHome={() => navigate('menu')} initialMenuTab={campaignTab} onOpenLab={() => navigate('lab')} onOpenPractice={() => navigate('practice')} onAnalyzeSquad={sendToLab} />}
   </Suspense>;
 }

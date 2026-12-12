@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 760" fill="none" stroke="#211923" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Vault 38 dweller</title>
+  <defs>
+    <linearGradient id="suit" x2=".93" y2=".4"><stop stop-color="#133675"/><stop offset=".5" stop-color="#1c61ac"/><stop offset="1" stop-color="#3b91d2"/></linearGradient>
+    <linearGradient id="gold" x2=".97" y2=".22"><stop stop-color="#df7a19"/><stop offset=".48" stop-color="#ffc22c"/><stop offset="1" stop-color="#ffdf63"/></linearGradient>
+    <linearGradient id="skin" x2=".94" y2=".31"><stop stop-color="#bc5225"/><stop offset=".38" stop-color="#ef8a38"/><stop offset="1" stop-color="#ffbe6e"/></linearGradient>
+    <linearGradient id="hide" x2=".87" y2=".21"><stop stop-color="#48232a"/><stop offset=".6" stop-color="#824027"/><stop offset="1" stop-color="#bd6d39"/></linearGradient>
+    <linearGradient id="curl" x2=".75" y2=".65"><stop stop-color="#63301f"/><stop offset=".5" stop-color="#412029"/><stop offset="1" stop-color="#281826"/></linearGradient>
+    <linearGradient id="computer" x2=".73" y2=".5"><stop stop-color="#403731"/><stop offset=".53" stop-color="#84724b"/><stop offset="1" stop-color="#c4a465"/></linearGradient>
+    <g id="latch">
+      <path d="M-9-10h18v29H-9z" fill="#56382a" stroke-width="3"/>
+      <path d="M-9-9H9v12H-9z" fill="#ffdb8f" stroke-width="3"/>
+      <path d="M-4 8h8v6h-8z" fill="#c48b52" stroke="none"/>
+    </g>
+  </defs>
+
+  <!-- Far boot and the trailing leg -->
+  <path fill="url(#hide)" d="M120 533l86 43-45 58-8 47-66 1-2-15q7-29 20-58l-13-10z"/>
+  <path fill="#321e27" stroke="none" d="M112 544l75 29-53 30-20 40-21 4 15-39-12-9z"/>
+  <path fill="#b46f40" stroke-width="3" d="M125 587l38 17-19 57-33-15z"/>
+  <path stroke="#442328" stroke-width="4" d="M122 608l31 20-39 4 31 17m-26-33 38-7m-42 20 33 17"/>
+  <path fill="url(#hide)" d="M88 663q14-27 43-21 29 6 24 37H88z"/>
+  <path fill="#342027" d="M86 673q38 3 70-1l-1 14-69 1z"/>
+  <path fill="url(#suit)" d="M174 304l-35 112-13 55-30 74q-20 29 5 38 15 18 67 26 15-3 17-21l52-93 33-136z"/>
+  <path fill="#132d5c" stroke="none" d="M170 333l33 53-32 108-55 66 24-70-24 43 15-64 15-57z"/>
+  <path fill="#0b2546" stroke="none" d="M229 359l-50 126-5 58-43 24q31 0 48 26l52-104 22-108z"/>
+  <path fill="#113762" stroke-width="3" d="M92 553q20-4 59 17 30 7 36 25-2 17-28 14-88-15-67-56z"/>
+  <path stroke="#ffe39a" stroke-width="5" d="M179 577l45-78"/>
+
+  <!-- Forward boot. Heavy tread in perspective -->
+  <path fill="url(#hide)" d="M181 536l95 4-4 93q31 52 14 87l-41 8-26 25h-47l1-60 13-68-13-62z"/>
+  <path fill="#442027" stroke="none" d="M177 563l92-21 1 47-55-7-21 59-19 55 13-77z"/>
+  <path fill="#a35a32" stroke-width="3" d="M222 583l38-2-13 76-41 1z"/>
+  <path stroke-width="3" d="M206 578l-15 79m79-82-8 65m-43-62-19 78"/>
+  <path stroke="#321c23" stroke-width="8" d="M210 588l41 16-47 8 43 19-46 7m56-51-51 16 44 13-47 10 39 17"/>
+  <path stroke="#eda65c" stroke-width="3" d="M210 588l41 16-47 8 43 19-46 7m56-51-51 16 44 13-47 10 39 17"/>
+  <path fill="url(#hide)" d="M173 693q16-62 69-51 53 10 48 70l-95 7z"/>
+  <path stroke="#f0a250" stroke-width="4" d="M191 666q40-39 78-6"/>
+  <path fill="#ad6b3c" d="M172 709q35-47 80-37 33 8 40 35l-2 16-57 7-12 19-51 1z"/>
+  <path fill="#33242a" d="M170 726q32-51 87-44 38 7 33 40l-47 9-22 21h-51z"/>
+  <path stroke="#594044" stroke-width="4" d="M185 725l16-13 14 9 18-17 16 9 14-8 11 6m-92 26 18-13 11 8"/>
+  <path fill="#ffe39a" stroke="none" d="M263 647l7-57 1 47q17 28 15 41z"/>
+
+  <!-- Jumpsuit trousers and stitched knee guard -->
+  <path fill="url(#suit)" d="M177 264q-27 51-19 102l-9 57 27-11 29-39q10 4 17 1l-35 107-19 63q-9 28 9 42 42-41 97-7 23 18 30-13l-4-33 1-76 21-94q5-57-29-111z"/>
+  <path fill="#14356a" stroke="none" d="M184 279h119l12 72-27-15-21 39-2 80-25 28-40-1 29-119-36 1-34 41 10-82z"/>
+  <path fill="#25528c" stroke="none" d="M223 375l64-47-29 41-4 47-53 60z"/>
+  <path fill="#093366" stroke="none" d="M207 500l-32 44 21-7 39-20 43-3-33-13 14-12z"/>
+  <path fill="url(#gold)" stroke-width="2.7" d="M283 525l11-68 16-106 12 5-19 115-3 68z"/>
+  <path fill="#ffe5a3" stroke="none" d="M318 340q7 13-7 74l-15 57z"/>
+  <path d="M224 371l29-12 9-42m-3 50 12-6m-41 13-7-4m57-47 13 23" stroke-width="3.3"/>
+  <path fill="#327dc0" d="M173 566q8-53 59-63 56-16 73 42 9 49-14 50-61-37-109 0-20-2-9-29z"/>
+  <path fill="#0b386c" stroke="none" d="M173 581q13-27 43-42l-2 13q39-13 77 10l-7-29q25 24 12 57-58-37-113 1z"/>
+  <path stroke="#60b2de" stroke-width="4" d="M198 527q44-41 83-9"/>
+  <path stroke="#ffe5a3" stroke-width="4" d="M278 514q28 16 25 53"/>
+  <path fill="#245696" stroke-width="4" d="M198 394l-10 46-40 21 5-51z"/>
+  <path fill="#3073ad" stroke-width="3" d="M150 410l52-25-1 18-31 21-22 1z"/>
+  <circle fill="#ffca6c" cx="172" cy="414" r="4" stroke-width="2"/>
+
+  <!-- Bent arm with wrist computer -->
+  <path fill="url(#suit)" d="M256 164q52-1 76 36l33 65-53 26-48-75z"/>
+  <path fill="#132f65" stroke="none" d="M294 183q15 46 56 76l-40 19-31-53z"/>
+  <path fill="#ffe59e" stroke="none" d="M287 172q41 7 59 65l-23-31z"/>
+  <path fill="url(#skin)" d="M311 264q12 38 29 68l41-12-21-78z"/>
+  <path fill="url(#gold)" d="M303 274q5-43 49-48 15 0 19 24-26-6-53 30z"/>
+  <path fill="url(#hide)" d="M353 315q9-9 26-7l19 27q19 30-1 40l-22 11q-12 3-23-10l-9 2q-9-1-11-15l6-19z"/>
+  <path fill="#3b232a" stroke="none" d="M336 365l22-15 31 5 11 14-32 15-17-11-9 2z"/>
+  <path stroke-width="3.4" d="M343 375l17-19 6 1m-5 24 13-16m-1 18 13-14m-1 11 10-11"/>
+  <g transform="translate(357 303) rotate(-19)">
+    <rect x="-32" y="-30" width="64" height="64" rx="10" fill="#4a3c32"/>
+    <rect x="-39" y="-22" width="79" height="46" rx="9" fill="url(#computer)"/>
+    <rect x="-36" y="-23" width="58" height="47" rx="8" stroke-width="3" fill="#a38954"/>
+    <rect x="-31" y="-17" width="47" height="35" rx="6" fill="#092f27" stroke-width="3"/>
+    <path stroke="#99ff75" stroke-width="2.8" d="M-26 4h7l4-10 5 17 4-12 3 5h14"/>
+    <path fill="#bcff8b" opacity=".27" stroke="none" d="M-27-15H1l-18 29h-10z"/>
+    <circle cx="31" cy="-8" r="5.6" fill="#eb7734" stroke-width="2.7"/>
+    <path stroke-width="3" d="M28 5h5m-5 6h5"/>
+    <path stroke="#ffe197" stroke-width="3" d="M-24-20h35m17 1h6"/>
+  </g>
+
+  <!-- Tunic, raised vault collar and yellow placket -->
+  <path fill="url(#suit)" d="M206 163l-35 17q-36 31-12 70l24 27-9 15q-10 17 1 25l120-3-5-22 6-9-5-17q39-36 6-68l-25-33z"/>
+  <path fill="#0f305f" stroke="none" d="M164 230l14-23 22 26-2 27 53 16-41 3 20 11-53 8 13-21zm28-49 19-16 64 10 17 25-59 8z"/>
+  <path fill="#23518a" stroke="none" d="M274 254q25-2 34-24-3 21-20 35l-23 16zm-99 14 44-4-35-14z"/>
+  <path stroke="#112c4e" stroke-width="3" d="M205 209l24 36-7 45m54-92q14 22 11 32m-2 35-10 29"/>
+  <path fill="url(#gold)" d="M201 160l63-4q14 5 17 21l-10 31q-8 17-7 31l-3 67-24-3 3-65q1-14-13-26l-35-34z"/>
+  <path fill="#e8861e" stroke="none" d="M205 181l31 18q17 7 33-4l-7 23q-5 13-4 29l-2 40-15 1 4-55-13-21z"/>
+  <path stroke="#8a411e" stroke-width="2.7" d="M249 291l4-61-3-13"/>
+  <path stroke="#ffeda1" stroke-width="3" d="M257 288l3-53 7-24"/>
+  <path fill="#46343a" stroke-width="2.3" d="M244 210l8-1 3 15-8 1z"/>
+  <path fill="url(#skin)" d="M211 115l49 14-1 22q2 13 15 17-3 15-24 24-30-3-49-23l13-9z"/>
+  <path fill="#9b3b1e" stroke="none" d="M215 122l42 8 3 26-28 22-17-10z"/>
+  <path fill="url(#gold)" stroke-width="4" d="M195 166l9-12q12 21 46 24l17-17q11 3 14 13l-24 23q-39-3-62-31z"/>
+  <path stroke="#fff1b1" stroke-width="3" d="M276 174l-19 19-9-1"/>
+  <path fill="url(#hide)" d="M178 289q54-12 114-1l7 26q-65-10-123 5z"/>
+  <path fill="#472029" stroke-width="3" d="M184 288l19-2v30l-19 2zm86-3 13 1 6 27-16-1z"/>
+  <rect x="220" y="282" width="47" height="34" rx="6" fill="url(#gold)"/>
+  <g stroke-width="3.8">
+    <path d="M230 291h4q9 0 2 8 7 8-1 8h-6m3-8h4"/>
+    <path d="M246 295a5 4.5 0 1 1 10 0 5 4.5 0 1 1-10 0m0 9a5 4.5 0 1 1 10 0 5 4.5 0 1 1-10 0"/>
+  </g>
+  <g fill="url(#hide)" stroke-width="4">
+    <path d="M163 302l38-6 4 53-7 10-45 8z"/>
+    <path d="M161 302l40-9 4 20-44 16z"/>
+    <path d="M289 302l23 2 13 11 4 47-31-3z"/>
+    <path d="M287 302l32 3 8 16-37 3z"/>
+  </g>
+  <g fill="#ffcd61" stroke-width="2"><circle cx="183" cy="313" r="4"/><circle cx="311" cy="316" r="4"/></g>
+
+  <!-- Far arm and the case -->
+  <path fill="url(#suit)" d="M201 171q-28 4-44 22-20 17-34 76l52 22 32-54"/>
+  <path fill="#153566" stroke="none" d="M195 188l-13 44-45 9 19-13-8 23 32 26 25-44z"/>
+  <path stroke-width="3" d="M153 231l25-10m3 25 13-28"/>
+  <path fill="url(#skin)" d="M128 265l-31 85 30 14q19-35 49-80l-24-26z"/>
+  <path fill="#9c3d24" stroke="none" d="M112 310l15-42 44 12-7 16-25-5-38 50z"/>
+  <path fill="url(#gold)" d="M116 268q1-25 19-26 36-1 54 30 4 10-13 18-26-24-60-22z"/>
+  <path fill="#ad521d" stroke="none" d="M120 266q11-20 39-9l21 27q-32-24-60-18z"/>
+  <g transform="rotate(7 102 506)">
+    <path fill="#c47925" d="M16 457l12-12 124 1 23 16-1 93-146 1-15-9z"/>
+    <path fill="url(#gold)" stroke-width="4" d="M15 457h134q9 0 9 10v88H26q-12 0-12-11z"/>
+    <path fill="#a1511f" stroke="none" d="M159 460l13 6v83l-13 3zm-143 61 30 26h111v6H24q-8-2-8-9z"/>
+    <path stroke-width="4" d="M15 491h143l16-7"/>
+    <path stroke="#fff2a9" stroke-width="4" d="M29 453h112m-21 43h30"/>
+    <path d="M48 451v-20q0-9 8-9h59q8 0 8 9v20" stroke="#241a22" stroke-width="14"/>
+    <path d="M48 451v-18q0-11 9-11h58q8 0 8 9v20" stroke="#7b4f36" stroke-width="6"/>
+    <path fill="#472c24" stroke-width="3" d="M37 446h21v9H37zm75 0h22v9h-22z"/>
+    <use href="#latch" x="43" y="489"/><use href="#latch" x="127" y="489"/>
+    <path fill="#795030" stroke="none" d="M20 464h13l-2 8-8-1 1 6h-5zm123 61 8-4 4 5v23h-16l1-10 6-4zm-93 20 11-9 7 5 5-2 4 8zm34-38 3-8 7 3zm-7-39 8 5-10 2z"/>
+  </g>
+  <path fill="url(#hide)" d="M98 323l39 15-9 38 11 22q2 10-9 15l-10-6 1 16q-2 16-12 11-9 8-15-1-10 1-14-8-14-3-8-19l17-32z"/>
+  <path fill="#42232b" stroke="none" d="M85 388l31 10 2 30-13 6-25-10-9-9z"/>
+  <path fill="url(#hide)" stroke-width="4" d="M95 322q24-1 46 17l-7 18q-24-15-47-13z"/>
+  <path d="M120 410l-3-13m-9 36-3-24m-10 24-3-24m-11 14 1-15" stroke-width="3"/>
+
+  <!-- Windblown ponytail -->
+  <path fill="url(#curl)" d="M203 45Q201 7 174 8q-27-2-36 20-25-4-31 20-7 22 8 35 1 17-19 28-20 20 1 40 13 14 27-3 4 16 31 15 24-2 30-21 26-3 19-31 30-38-1-66z"/>
+  <path fill="#291722" stroke="none" d="M196 63q-5 38-37 41-2 22-29 32l-24 18q14-3 21-15 19 26 53 1 27-13 16-30z"/>
+  <path fill="#894422" stroke="none" d="M159 34q-15-2-26 26 2-24 17-39 19-19 41 4-21-4-32 9zm-47 35q-3-27 26-37-18 22-7 47z"/>
+  <path stroke="#ffda79" stroke-width="4" d="M111 77q-17-34 25-46 12-23 33-22 14-1 25 10m-88 87q-31 18-13 39"/>
+  <path stroke-width="4" d="M116 82q20 14 26-14m9 61q19 3 21-24m-49 36q-19 17-18 1m18-108q-19-8-11-15"/>
+  <path fill="#254d96" stroke-width="4" d="M165 37l27-14 16 64-23 4q-29-14-20-54z"/>
+  <path stroke="#ffce40" d="M172 38q-5 21 8 37"/>
+  <!-- Face and pin curls -->
+  <path fill="url(#skin)" d="M182 102q-17-72 58-78 52-6 54 54l9 29q-1 35-31 43-30 12-65-11z"/>
+  <path fill="#c35a23" stroke="none" d="M209 128l-21-28 21-58 76-4 7 30q-42-31-73 26l-2 21q1 15 22 28z"/>
+  <path fill="url(#curl)" d="M205 109q-8-3-18-1l-14-21q-14-27 8-43 8-32 42-26 26-20 53 1 24-5 35 15t-4 32q-11 5 0 21-10 1-13-15-2-14-20-20-16 15-39 12-24 4-27 22 9 9 4 21z"/>
+  <path stroke-width="4" d="M208 41q9-24 32-18m25 4q-21 31-48 24m95-2q25-5 13 18t-1 26"/>
+  <path fill="#79361f" stroke="none" d="M182 49q12-24 36-26-14 8-15 24l-14 24 7-27zm63-22q22-17 39-3-21 2-37 14l-20 4z"/>
+  <path stroke="#ffe398" stroke-width="4" d="M193 29q10-12 31-10 27-21 52 1 28-5 36 19"/>
+  <path fill="url(#skin)" stroke-width="4" d="M211 110q-17-38-34-10-6 16 17 31 10 3 15-4"/>
+  <path stroke="#732e1c" stroke-width="3" d="M185 105q10-9 15 10l-6 4"/>
+  <circle cx="197" cy="128" fill="#ffe075" r="5" stroke-width="2.5"/>
+  <g fill="#22151a" stroke="none">
+    <ellipse cx="242" cy="87" rx="6.8" ry="11" transform="rotate(-8 242 87)"/>
+    <ellipse cx="283" cy="82" rx="5.5" ry="10" transform="rotate(-8 283 82)"/>
+    <path d="M226 79q3-20 23-12-15 1-23 12zm47-12q8-14 18 1l-9-3zm-34 15-6-5 5 10zm40-3-4-5 2 8z"/>
+  </g>
+  <path stroke-width="3.5" d="M265 86q17 9 5 14"/>
+  <path d="M239 112q25 5 49-7-6 26-20 26t-29-19z" stroke-width="3.4" fill="#fff9dc"/>
+  <path stroke="#692820" stroke-width="2.5" d="M236 115q0-5 7-7"/>
+  <path stroke="#fff1a2" stroke-width="3.8" d="M294 80l6 27q0 23-22 37"/>
+</svg>

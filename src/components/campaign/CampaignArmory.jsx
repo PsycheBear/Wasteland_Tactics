@@ -1,6 +1,7 @@
 import React from 'react';
 import { BASE } from '../../baseUrl.js';
 import { sound } from '../../systems/audio.js';
+import { TACTICIANS, getTactician, TacticianArt } from '../Tactician.jsx';
 import './VaultPanel.css';
 import './CampaignArmory.css';
 
@@ -31,6 +32,7 @@ const EFFECTS = [
   { id: 'abilityVfx', name: 'Ability Effects', desc: 'Light trails and shield flares' },
 ];
 const CATEGORIES = {
+  tacticians: { title: 'YOUR TACTICIAN', options: TACTICIANS },
   themes: { title: 'UI THEME', field: 'uiTheme', options: THEMES },
   boards: { title: 'ARENA BOARDS', field: 'boardSkin', options: BOARDS },
   effects: { title: 'VISUAL EFFECTS', options: EFFECTS },
@@ -64,6 +66,7 @@ function Insignia({ id }) {
 }
 
 function Swatch({ option, tab }) {
+  if (tab === 'tacticians') return <TacticianArt id={option.id} portrait className="armory-portrait" />;
   if (tab === 'effects') return <span className="armory-switch" />;
   if (tab === 'boards') return <img className="armory-board" src={`${BASE}/${option.image}`} alt="" />;
   if (tab === 'damage') return <span className="armory-number" data-style={option.id} style={{ color: option.color }}>-247</span>;
@@ -73,7 +76,7 @@ function Swatch({ option, tab }) {
   </span>;
 }
 
-function ArmoryPreview({ settings }) {
+function ArmoryPreview({ settings, avatar }) {
   const theme = equipped(THEMES, settings.uiTheme);
   const board = equipped(BOARDS, settings.boardSkin);
   const damage = equipped(DAMAGE, settings.dmgStyle);
@@ -82,7 +85,11 @@ function ArmoryPreview({ settings }) {
     <div className="armory-tv">
       <div className="armory-tuning">LIVE PREVIEW</div>
       <div className="armory-glass" aria-hidden="true" data-curve={enabled(settings, 'crtMode')}>
-        <div className="armory-scene" data-shake={enabled(settings, 'screenShake')}
+        {avatar ? (
+          <div className="armory-stage" style={{ backgroundImage: `url("${BASE}/${board.image}")` }}>
+            <TacticianArt id={avatar.id} className="armory-tactician" />
+          </div>
+        ) : <div className="armory-scene" data-shake={enabled(settings, 'screenShake')}
           style={{ backgroundImage: `url("${BASE}/${board.image}")` }}>
           <div className="armory-team" data-side="rival">
             {['cross', 'hancock', 'deacon'].map(id => <img key={id} alt="" src={`${BASE}/images/units/${id}/1.png`} />)}
@@ -93,55 +100,58 @@ function ArmoryPreview({ settings }) {
           <span className="armory-number" data-style={damage.id} style={{ color: damage.color }}>-247</span>
           {enabled(settings, 'abilityVfx') && <i className="armory-burst" />}
           {enabled(settings, 'particleFx') && <i className="armory-sparks" />}
-        </div>
+        </div>}
         {enabled(settings, 'phosphor') && <i className="armory-phosphor" />}
         {enabled(settings, 'scanlines') && <i className="armory-scanlines" />}
       </div>
-      <div className="armory-channel"><Insignia id={theme.id} /> {theme.name}</div>
+      <div className="armory-channel" aria-live="polite"><Insignia id={theme.id} /> {avatar ? avatar.name : theme.name}</div>
     </div>
-    <dl>
+    {!avatar && <dl>
       <div><dt>Board</dt><dd>{board.name}</dd></div>
       <div><dt>Damage</dt><dd>{damage.name}</dd></div>
       <div><dt>Effects</dt><dd title={active.map(effect => effect.name).join(', ')}>{active.length} / {EFFECTS.length}</dd></div>
-    </dl>
+    </dl>}
   </aside>;
 }
 
-export default function CampaignArmory({ armoryTab, setArmoryTab, settings, setSettings }) {
+export default function CampaignArmory({ armoryTab, setArmoryTab, settings, setSettings, tactician, onTactician }) {
   const { title, field, options } = CATEGORIES[armoryTab];
-  const current = field && equipped(options, settings[field]);
+  const avatar = armoryTab === 'tacticians' ? getTactician(tactician) : null;
+  const current = avatar || (field && equipped(options, settings[field]));
   function select(id) {
     sound.terminalTab();
+    if (avatar) return onTactician(id);
     setSettings(previous => field
       ? { ...previous, [field]: id }
       : { ...previous, [id]: !enabled(previous, id) });
   }
 
-  return <section className="vault-panel-scroll campaign-armory" aria-label="Armory">
+  return <section className="vault-panel-scroll campaign-armory" aria-label="Loadouts">
     <div className="vault-panel">
-      <h1>ARMORY</h1>
-      <div className="vault-panel-tabs" role="group" aria-label="Armory categories">
+      <h1>LOADOUTS</h1>
+      <div className="vault-panel-tabs" role="group" aria-label="Loadout categories">
         {Object.keys(CATEGORIES).map(tab => <button type="button" key={tab} aria-pressed={armoryTab === tab}
           onClick={() => { sound.terminalTab(); setArmoryTab(tab); }}>{tab.toUpperCase()}</button>)}
       </div>
-      <div className="armory-interior">
+      <div className="armory-interior" data-avatar={!!avatar}>
         <div>
           <h2>{title}</h2>
           <div className="armory-options" data-tab={armoryTab}>
             {options.map(option => {
-              const selected = field ? option === current : enabled(settings, option.id);
+              const selected = current ? option === current : enabled(settings, option.id);
               return <button type="button" key={option.id} aria-pressed={selected} onClick={() => select(option.id)}>
                 <span className="armory-art" aria-hidden="true"><Swatch option={option} tab={armoryTab} /></span>
                 <span className="armory-caption">
                   <strong>{option.name}</strong>
                   {option.desc && <small>{option.desc}</small>}
                 </span>
-                {selected && field && <span className="armory-check" aria-hidden="true">{armoryTab === 'damage' ? 'ACTIVE' : 'EQUIPPED'}</span>}
+                {selected && current && <span className="armory-check" aria-hidden="true">{armoryTab === 'damage' ? 'ACTIVE' : 'EQUIPPED'}</span>}
               </button>;
             })}
           </div>
+          {avatar && <p className="armory-note">Your tactician cheers from the sidelines without taking up a squad slot.</p>}
         </div>
-        <ArmoryPreview settings={settings} />
+        <ArmoryPreview settings={settings} avatar={avatar} />
       </div>
     </div>
   </section>;

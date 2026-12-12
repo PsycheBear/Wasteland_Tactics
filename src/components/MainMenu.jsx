@@ -1,32 +1,43 @@
 import React, { useState } from 'react';
 import { BASE } from '../baseUrl.js';
 import { hasRun, loadPlayerStats } from '../hooks/useSave.js';
-import { LAUNCH_ART, LaunchActions, LaunchButton, LaunchIcon, OverseerButton, VaultStamp, overseerRank } from './LaunchControls.jsx';
+import { LaunchActions, LaunchButton, LaunchIcon, LaunchRoom, OverseerButton, VaultStamp, overseerRank } from './LaunchControls.jsx';
 import { loadTactician } from './Tactician.jsx';
+import { GUIDES, GuideCover } from './Collection.jsx';
 
 const MODES = [
-  ['art-review', 'Character Gallery'],
-  ['lab', 'Battle Lab'],
-  ['practice', 'Practice'],
-  ['benchmark', 'Loadout Lab'],
-  ['shop', 'Shop'],
+  ['collection', 'Collection'],
+  ['lab', 'Team Planner'],
+  ['shop', 'Store', true],
+  ['cosmetics', 'Loadouts', true],
+  ['leaderboard', 'Leaderboard'],
 ];
 
-const GUIDES = [
-  { id: 'trait-review', title: 'Factions & roles', art: '04-synergies' },
-  { id: 'item-review', title: 'Supply locker', art: '06-equipment' },
-  { id: 'perk-review', title: 'Perk collection', art: '01-welcome' },
-];
+const party = `${BASE}/images/environments/party`;
+
+// The scene and cast shadows use the painted floor's coordinate system.
+function Expedition() {
+  return <div className="launch-background" role="img" aria-label="A Brotherhood knight, a Vault 38 dweller, the Ghoul and Dogmeat stride through the vault entrance.">
+    <svg className="launch-expedition" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g fill="#172444" opacity=".73">
+        <path d="M529 793l115 0-134 148H234l192-115 61 18zM690 829h65l-59 112H578zM775 890h61l42 51H728zM1071 806h53l120 135h-95zM1170 839h74l163 102h-149zM895 866l35-10 82 43 30-5 77 47H997z"/>
+        <ellipse cx="491" cy="842" rx="87" ry="9"/>
+        <ellipse cx="800" cy="898" rx="63" ry="8"/>
+        <ellipse cx="1207" cy="841" rx="65" ry="7"/>
+        <ellipse cx="1023" cy="900" rx="32" ry="6"/>
+      </g>
+      <image href={`${party}/knight.svg`} x="331" y="224" width="405" height="628" />
+      <image href={`${party}/ghoul.svg`} x="966" y="211" width="370" height="640" />
+      <image href={`${party}/dweller.svg`} x="600" y="149" width="416" height="760" />
+      <image href={`${party}/dogmeat.svg`} x="860" y="574" width="284" height="335" />
+    </svg>
+  </div>;
+}
 
 function FieldGuide({ onNavigate }) {
   const [index, setIndex] = useState(0);
-  const guide = GUIDES[index];
   return <aside className="launch-feature" aria-label="Field guide">
-    <button className="launch-cover" onClick={() => onNavigate(guide.id)} aria-label={`Open ${guide.title}`}>
-      <span className="launch-issue">Field guide <span>No. 0{index + 1}</span></span>
-      <img key={guide.id} src={`${BASE}/images/tutorial/${guide.art}-v8.webp`} alt="" />
-      <strong aria-live="polite">{guide.title}<LaunchIcon name="next" /></strong>
-    </button>
+    <GuideCover index={index} onNavigate={onNavigate} />
     <div className="launch-index">{GUIDES.map((entry, i) =>
       <button key={entry.id} aria-pressed={i === index} aria-label={`Show ${entry.title}`} title={entry.title} onClick={() => setIndex(i)} />
     )}</div>
@@ -34,22 +45,20 @@ function FieldGuide({ onNavigate }) {
 }
 
 function homeSnapshot() {
-  let caps = 0, settings;
+  let caps = 0;
   try {
     caps = Number(localStorage.getItem('wt_caps')) || 0;
-    settings = JSON.parse(localStorage.getItem('wt_settings'));
   } catch { /* Local preferences are optional. */ }
   return {
-    caps, reduced: !!settings?.reducedAnimations, theme: settings?.uiTheme || 'tactical',
-    saved: hasRun(), tactician: loadTactician(), rank: overseerRank(loadPlayerStats()?.bestRound),
+    caps, saved: hasRun(), tactician: loadTactician(), rank: overseerRank(loadPlayerStats()?.bestRound),
   };
 }
 
 export default function MainMenu({ onNavigate }) {
   const [profile] = useState(homeSnapshot);
   const openPanel = tab => onNavigate('campaign', tab);
-  return <main className="launch-room launch-home" data-reduced={profile.reduced} data-theme={profile.theme} style={LAUNCH_ART}>
-    <div className="launch-background" aria-hidden="true" />
+  return <LaunchRoom className="launch-home">
+    <Expedition />
     <div className="launch-safe">
       <header className="launch-header">
         <OverseerButton tactician={profile.tactician} rank={profile.rank} onClick={() => openPanel('profile')} />
@@ -58,7 +67,7 @@ export default function MainMenu({ onNavigate }) {
       <div className="launch-home-nav">
         <h1><img src={`${BASE}/logo.png`} alt="Wasteland Tactics" /></h1>
         <nav aria-label="Game modes and collections">
-          {MODES.map(([id, label]) => <button type="button" key={id} onClick={() => id === 'shop' ? openPanel(id) : onNavigate(id)}>
+          {MODES.map(([id, label, panel]) => <button type="button" key={id} onClick={() => panel ? openPanel(id) : onNavigate(id)}>
             <LaunchIcon name={id} /><span>{label}</span><LaunchIcon name="chevron"/>
           </button>)}
         </nav>
@@ -72,5 +81,5 @@ export default function MainMenu({ onNavigate }) {
         </div>
       </div>
     </div>
-  </main>;
+  </LaunchRoom>;
 }

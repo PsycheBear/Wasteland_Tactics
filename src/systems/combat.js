@@ -10,6 +10,7 @@ import { COST_COLORS, POOL_SIZES, UNIT_KEYS, XP_TO_LEVEL, CAROUSEL_ROUNDS, isCar
 import { sound, WT_SETTINGS } from './audio.js';
 import { FO4_COMPANIONS } from '../data/fo4Companions.js';
 import { logError } from '../lib/logger.js';
+import { clearRun, recordCampaign } from '../hooks/useSave.js';
 import { campaignDistance as gridDist, compareCampaignTargets, CAMPAIGN_STEP_SECONDS, CAMPAIGN_COMBAT_SECONDS, getStarMultiplier, mitigateDamage, gainMana, getCombatTiming, createCombatClock, advanceCombatClock, beginAttackWindup, finishAttackWindup, beginCastTiming, finishCastTiming } from './combatRules.js';
 
 // ── FO4 Companion roster ─────────────────────────────────────────────
@@ -2711,14 +2712,13 @@ export const runCombat = (playerUnits, enemyUnits, callbacks) => {
         setHp(finalHp);
 
         if (!won && finalHp <= 0) {
-          try {
-            const stats = JSON.parse(localStorage.getItem('wt_player_stats') || '{}');
-            stats.gamesPlayed = (stats.gamesPlayed || 0) + 1;
-            stats.bestRound = Math.max(stats.bestRound || 0, round);
-            stats.lastRound = round;
-            localStorage.setItem('wt_player_stats', JSON.stringify(stats));
-            callbacks.setPlayerStats?.(stats);
-          } catch(_){}
+          const stats = recordCampaign({
+            round,
+            level: xpMetaRef.current.level,
+            difficultyId: getDifficultyMode(callbacks.difficultyId).id,
+          });
+          clearRun(); // Reloading the result screen must not replay the final checkpoint.
+          callbacks.setPlayerStats?.(stats);
           setPhase('gameover');
           return;
         }

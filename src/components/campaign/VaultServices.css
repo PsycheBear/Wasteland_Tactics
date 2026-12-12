@@ -61,10 +61,9 @@
   .vault-toolbar .launch-profile { font-size: .9em; }
 }
 @media (max-width: 640px) {
-  .vault-toolbar nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .23em; }
-  .vault-toolbar nav button { height: 2.35em; font-size: clamp(12px,3.3vw,15px); }
-  .vault-toolbar nav button:first-child { grid-row: span 2; height: auto; flex-direction: column; }
-  .vault-toolbar nav button:not(:first-child) .launch-symbol { display: none; }
+  .vault-toolbar nav { display: grid; grid-template-columns: .8fr 1.15fr .8fr 1.1fr 1.55fr; gap: .23em; }
+  .vault-toolbar nav button { height: 42px; min-width: 0; padding-inline: 0; white-space: normal; font-size: clamp(12px,3.3vw,15px); }
+  .vault-toolbar nav .launch-symbol { display: none; }
 }
 @media (max-height: 520px) and (min-width: 641px) {
   .vault-toolbar { flex-wrap: nowrap; font-size: 13px; }

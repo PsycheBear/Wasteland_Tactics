@@ -2,11 +2,9 @@ import React from 'react';
 
 export const COMMAND_MODES = [
   { id: 'menu', label: 'Home' },
-  { id: 'lab', label: 'Battle Lab' },
-  { id: 'practice', label: 'Practice' },
-  { id: 'benchmark', label: 'Loadout Lab' },
-  { id: 'campaign', label: 'Campaign' },
-  { id: 'art-review', label: 'Character Gallery' },
+  { id: 'collection', label: 'Collection' },
+  { id: 'lab', label: 'Team Planner' },
+  { id: 'campaign', label: 'Play' },
 ];
 
 export default function CommandHeader({ mode, onNavigate, actions, disabled = false }) {

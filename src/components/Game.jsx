@@ -49,7 +49,7 @@ import CampaignMenuShop from './campaign/CampaignMenuShop.jsx';
 import CampaignArmory from './campaign/CampaignArmory.jsx';
 import SettingsTab from './campaign/SettingsTab.jsx';
 
-function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyzeSquad, onHome, initialMenuTab = 'main' } = {}) {
+function WastelandTactics({ onOpenLab, onOpenPractice, onAnalyzeSquad, onHome, initialMenuTab = 'main' } = {}) {
   const [campaign3D, setCampaign3D] = useState(() => { try { return localStorage.getItem('wt_campaign_view') !== 'flat'; } catch { return true; } });
   const [projectedBenchSlots, setProjectedBenchSlots] = useState([]);
   const arenaController = useRef(null);
@@ -60,8 +60,12 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
   const [phase, setPhase] = useState('menu');
   const [menuTab, setMenuTab] = useState(() => ['cosmetics', 'shop', 'settings'].includes(initialMenuTab) ? initialMenuTab : 'main');
   const [tactician, setTactician] = useState(loadTactician);
+  const chooseTactician = id => {
+    setTactician(id);
+    try { localStorage.setItem('wt_tactician', id); } catch { /* Optional cosmetic preference. */ }
+  };
   const [shopTab, setShopTab] = useState('featured');
-  const [armoryTab, setArmoryTab] = useState('themes');
+  const [armoryTab, setArmoryTab] = useState('tacticians');
   const [shopConfirm, setShopConfirm] = useState(null);
   const [currencyPopup, setCurrencyPopup] = useState(false);
   const [dataDialog, setDataDialog] = useState(null); // 'reset-shop' | 'reset-all' | 'import'
@@ -104,6 +108,8 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
     localStorage.removeItem('wt_settings');
     localStorage.removeItem('wt_tactician');
     setTactician(loadTactician());
+    localStorage.removeItem('wt_player_stats');
+    setPlayerStats({});
     localStorage.removeItem('wt_tutorial_seen');
     localStorage.removeItem('wt_caps');
     localStorage.removeItem('wt_crystals');
@@ -1364,16 +1370,14 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
       }}>
       {playTransition && <LoadingScreen tactician={tactician} difficulty={difficultyId} campaign3D={campaign3D} reduced={settings.reducedAnimations} onComplete={onPlayTransitionComplete} />}
       {phase === 'menu' && !playTransition && menuTab === 'main' &&
-        <CampaignLobby tactician={tactician} onTactician={id => {
-          setTactician(id);
-          try { localStorage.setItem('wt_tactician', id); } catch { /* Optional cosmetic preference. */ }
-        }} difficulty={difficultyId} onDifficulty={setDifficultyId} caps={playerCaps} hasSave={hasSave}
+        <CampaignLobby tactician={tactician} onTactician={chooseTactician} onPractice={onOpenPractice}
+          difficulty={difficultyId} onDifficulty={setDifficultyId} caps={playerCaps} hasSave={hasSave}
           onHome={onHome} onPanel={tab => tab === 'profile' ? setProfileOpen(true) : setMenuTab(tab)}
           reduced={settings.reducedAnimations} onStart={startGame} />}
-      {/* Armory, shop and settings retain their existing controls. */}
+      {/* Loadouts, store and settings */}
       {phase === 'menu' && !playTransition && menuTab !== 'main' && (
         <VaultServices active={menuTab} tactician={tactician} rank={rank} onProfile={() => setProfileOpen(true)}
-          onOpenLab={onOpenLab} onOpenPractice={onOpenPractice} onOpenBenchmark={onOpenBenchmark}
+          onOpenLab={onOpenLab}
           onTab={tab => {
             if (tab === 'main' && onHome && initialMenuTab !== 'main') { onHome(); return; }
             setMenuTab(tab);
@@ -1384,9 +1388,9 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
             const music = menuMusicRef.current;
             if (music) { music.currentTime = 0; music.play().catch(() => {}); }
           }}>
-          {/* ARMORY TAB (Cosmetics) */}
           {menuTab === 'cosmetics' && (
             <CampaignArmory key={tabKey} armoryTab={armoryTab} setArmoryTab={setArmoryTab}
+              tactician={tactician} onTactician={chooseTactician}
               settings={settings} setSettings={setSettings} />
           )}
 
@@ -1474,7 +1478,7 @@ function WastelandTactics({ onOpenLab, onOpenPractice, onOpenBenchmark, onAnalyz
       <ConfirmDialog
         open={dataDialog === 'reset-all'}
         title="Delete all saved data?"
-        message="This permanently removes campaign saves, settings, tutorial progress, and shop purchases stored in this browser."
+        message="This permanently removes campaign saves, leaderboard records, settings, tutorial progress, and store purchases stored in this browser."
         cancelLabel="Keep data"
         confirmLabel="Delete everything"
         danger

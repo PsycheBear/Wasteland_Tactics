@@ -52,14 +52,14 @@ describe('Campaign keyboard controls', () => {
 });
 
 describe('Command center navigation', () => {
-  it('offers each mode and leaves the current route in place', () => {
+  it('offers the main destinations and leaves the current route in place', () => {
     const navigate = vi.fn();
     render(<CommandHeader mode="lab" onNavigate={navigate} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Battle Lab' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Team Planner' }));
     expect(navigate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Loadout Lab' }));
-    expect(navigate.mock.calls).toEqual([['menu'], ['practice'], ['benchmark']]);
+    fireEvent.click(screen.getByRole('button', { name: 'Collection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(navigate.mock.calls).toEqual([['menu'], ['collection'], ['campaign']]);
   });
 });

@@ -16,14 +16,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Vault 38 launch sequence', () => {
-  it('keeps the selected Armory finish, board, effects and audio settings when reopening the menu', async () => {
+  it('keeps the selected avatar, finish, board, effects and audio settings when reopening Loadouts', async () => {
     const saved = {
       volume: 0, uiSoundVolume: 14, ambientVolume: 26, reducedAnimations: true,
       language: 'en', dmgStyle: 'pip', particleFx: false, abilityVfx: false, screenShake: false,
     };
     localStorage.setItem('wt_settings', JSON.stringify(saved));
     render(<App />);
-    fireEvent.click(button('Armory'));
+    fireEvent.click(button('Loadouts'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Bix' }, { timeout: 4000 }));
+    expect(localStorage.getItem('wt_tactician')).toBe('bix');
+    fireEvent.click(button('THEMES'));
     const nuka = await screen.findByRole('button', { name: /Nuka-Cola Red/ }, { timeout: 4000 });
     fireEvent.click(nuka);
     fireEvent.click(button('BOARDS'));
@@ -34,7 +37,9 @@ describe('Vault 38 launch sequence', () => {
     fireEvent.click(button('Large'));
     fireEvent.click(button('HOME'));
     expect(screen.getByRole('main').dataset.theme).toBe('nuka');
-    fireEvent.click(button('Armory'));
+    fireEvent.click(button('Loadouts'));
+    expect(button('Bix').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('THEMES'));
     expect(button(/Nuka-Cola Red/).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(button('BOARDS'));
     expect(button(/Rubble Ring/).getAttribute('aria-pressed')).toBe('true');
@@ -44,10 +49,10 @@ describe('Vault 38 launch sequence', () => {
     expect(localStorage.getItem('wt_save')).toBeNull();
   });
 
-  it('links the wallet to the shop and confirms the correct bottlecap cost before purchasing', async () => {
+  it('links the wallet to the store and confirms the correct bottlecap cost before purchasing', async () => {
     localStorage.setItem('wt_caps', '325');
     render(<App/>);
-    fireEvent.click(button('325 bottlecaps, open shop'));
+    fireEvent.click(button('325 bottlecaps, open store'));
     const wallet = await screen.findByRole('button', { name: '325 bottlecaps, get currency' }, { timeout: 4000 });
     wallet.focus();
     fireEvent.click(wallet);
@@ -72,6 +77,34 @@ describe('Vault 38 launch sequence', () => {
     expect(screen.getByText('Enemy health').nextElementSibling.textContent).toBe('130%');
     expect(screen.getByText('Enemy attack').nextElementSibling.textContent).toBe('120%');
     expect(screen.getByText('Cap income').nextElementSibling.textContent).toBe('90%');
+  });
+
+  it('opens Practice from Play without overwriting a campaign or changing its Tactician', async () => {
+    const save = JSON.stringify({ version: 3, round: 9 });
+    localStorage.setItem('wt_save', save);
+    render(<App />);
+    fireEvent.click(button('Loadouts'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rivet' }));
+    fireEvent.click(button('HOME'));
+    expect(screen.queryByRole('button', { name: 'Practice' })).toBeNull();
+    fireEvent.click(button('PLAY'));
+    expect(button('Rivet').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('Practice'));
+    expect(window.location.hash).toBe('#practice');
+    expect(await screen.findByRole('button', { name: 'Finish & review' })).toBeTruthy();
+    expect(localStorage.getItem('wt_save')).toBe(save);
+  });
+
+  it('opens the Store and Leaderboard directly from Home', async () => {
+    render(<App />);
+    fireEvent.click(button('Store'));
+    expect(await screen.findByRole('region', { name: 'Cosmetics store' })).toBeTruthy();
+    fireEvent.click(button('HOME'));
+    fireEvent.click(button('Leaderboard'));
+    expect(await screen.findByRole('heading', { name: 'Leaderboard' })).toBeTruthy();
+    expect(window.location.hash).toBe('#leaderboard');
+    fireEvent.click(button('Home'));
+    expect(window.location.hash).toBe('#home');
   });
 
   it('exposes the profile and replay viewer before starting a run', async () => {
@@ -135,6 +168,7 @@ describe('Vault 38 launch sequence', () => {
 
   it('clears the Tactician preference and restores the default portrait on a full reset', async () => {
     localStorage.setItem('wt_tactician', 'bix');
+    localStorage.setItem('wt_player_stats', JSON.stringify({ bestRound: 12 }));
     render(<App />);
     fireEvent.click(button('SETTINGS'));
     const profile = await screen.findByRole('button', { name: 'Open profile and stats' });
@@ -142,6 +176,7 @@ describe('Vault 38 launch sequence', () => {
     fireEvent.click(button('RESET ALL DATA'));
     fireEvent.click(button('Delete everything'));
     expect(localStorage.getItem('wt_tactician')).toBeNull();
+    expect(localStorage.getItem('wt_player_stats')).toBeNull();
     expect(profile.querySelector('svg[data-tactician="sparky"]')).toBeTruthy();
   });
 

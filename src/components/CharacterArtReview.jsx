@@ -105,7 +105,7 @@ export default function CharacterArtReview({ onNavigate }) {
   const readyToRender = style === 'sculpted' || (unitId === 'piper' ? assetStatus === 'ready' : !!activeAsset);
 
   return <main className="command-page character-art-review">
-    <CommandHeader mode="art-review" onNavigate={onNavigate} actions={<a className="command-btn quiet" href="#lab" onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('lab'); } }}>Back to Battle Lab</a>} />
+    <CommandHeader mode="art-review" onNavigate={onNavigate} />
     <section className="command-intro art-review-intro">
       <div><div className="command-kicker">VAULT 38 · CHARACTER GALLERY</div><h1>Meet the <span>Wasteland crew.</span></h1><p>Inspect every painted character inside the 3D Vault. <a href="#perk-review" onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('perk-review'); } }}>Browse perk cards</a> · <a href="#trait-review" onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('trait-review'); } }}>Browse trait badges</a> · <a href="#item-review" onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate('item-review'); } }}>Browse equipment</a></p></div>
       <span className="art-review-pilot">39 illustrated characters</span>
@@ -119,7 +119,7 @@ export default function CharacterArtReview({ onNavigate }) {
           <figure className="art-review-original"><div><img src={portrait} alt={`${definition.name} roster portrait`} /></div><figcaption>Roster portrait</figcaption></figure>
           <figure className="art-review-fullbody"><div>{activeAsset && <svg viewBox={activeAsset.bounds.join(' ')} role="img" aria-label={`${definition.name} full-body painted illustration`}><image href={activeAsset.url} width={activeAsset.width} height={activeAsset.height} /></svg>}</div><figcaption>Full-body illustration</figcaption></figure>
         </div>
-        <p className="command-note">Painted 2.5D is used throughout Campaign, Battle Lab and Practice.</p>
+        <p className="command-note">Campaign, Team Planner and Practice use the painted 2.5D crew.</p>
       </aside>
       <section className="command-panel art-review-stage" aria-label="Interactive character gallery">
         <div className="art-review-style-picker" role="group" aria-label="Character rendering style">

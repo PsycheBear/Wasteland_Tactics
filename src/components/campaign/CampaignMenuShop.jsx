@@ -67,10 +67,10 @@ export default function CampaignMenuShop({
   const cola = `${BASE}/nuka-cola.webp`;
 
   return (
-    <section key={tabKey} className="vault-panel-scroll vault-depot" aria-label="Cosmetics shop">
+    <section key={tabKey} className="vault-panel-scroll vault-depot" aria-label="Cosmetics store">
       <div className="vault-panel">
         <header className="depot-heading">
-          <h1>SHOP</h1>
+          <h1>STORE</h1>
           <div className="depot-funds">
             <button type="button" onClick={onOpenCurrency} aria-label={`${playerCaps} bottlecaps, get currency`}>
               <img src={cap} alt="" />{playerCaps.toLocaleString()} <span>+</span>
@@ -80,7 +80,7 @@ export default function CampaignMenuShop({
             </button>
           </div>
         </header>
-        <div className="vault-panel-tabs" role="group" aria-label="Shop categories">
+        <div className="vault-panel-tabs" role="group" aria-label="Store categories">
           {CATEGORIES.map(id => (
             <button type="button" key={id} aria-pressed={shopTab === id}
               onClick={() => { sound.terminalTab(); setShopTab(id); }}>

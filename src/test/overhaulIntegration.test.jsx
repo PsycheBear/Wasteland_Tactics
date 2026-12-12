@@ -35,7 +35,7 @@ describe('command-center mode handoffs', () => {
     expect(screen.getByLabelText('Loadout A slot 1').value).toBe('power_armor');
     fireEvent.change(screen.getByLabelText('Benchmark unit'), { target: { value: 'preston' } });
     fireEvent.change(screen.getByLabelText('Loadout A slot 1'), { target: { value: 'gauss_rifle' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Battle Lab', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Team Planner', exact: true }));
     await screen.findByRole('button', { name: /^blue row 1 column 4: Cait/ });
     fireEvent.click(screen.getByRole('button', { name: 'Loadout Lab', exact: true }));
     expect((await screen.findByLabelText('Benchmark unit')).value).toBe('preston');

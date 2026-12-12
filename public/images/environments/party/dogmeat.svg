@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 330" fill="none" stroke="#211923" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+  <title>Dogmeat</title>
+  <defs>
+    <linearGradient id="tan" x1=".16" y1=".93" x2=".86" y2=".1">
+      <stop stop-color="#bd6231"/>
+      <stop offset=".55" stop-color="#e3933b"/>
+      <stop offset="1" stop-color="#ffc863"/>
+    </linearGradient>
+    <linearGradient id="sable" x1="0" y1="1" x2=".63" y2="0">
+      <stop stop-color="#20202f"/>
+      <stop offset=".65" stop-color="#364050"/>
+      <stop offset="1" stop-color="#4c5360"/>
+    </linearGradient>
+    <linearGradient id="bib" x1=".35" y1="1" x2=".72" y2="0">
+      <stop stop-color="#d98540"/>
+      <stop offset=".55" stop-color="#ffc963"/>
+      <stop offset="1" stop-color="#ffe398"/>
+    </linearGradient>
+    <linearGradient id="leather">
+      <stop stop-color="#771e2a"/>
+      <stop offset=".48" stop-color="#d93427"/>
+      <stop offset="1" stop-color="#ff6434"/>
+    </linearGradient>
+    <linearGradient id="tongue" x1=".25" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ae3445"/>
+      <stop offset=".48" stop-color="#f35b56"/>
+      <stop offset="1" stop-color="#ff9779"/>
+    </linearGradient>
+  </defs>
+  <!-- Tail and far hind leg -->
+  <path fill="url(#tan)" d="M67 162C37 155 26 130 36 91Q18 99 15 120L12 111C4 132 11 159 22 170L12 165Q22 189 55 189Z"/>
+  <path fill="url(#sable)" stroke="none" d="M35 98Q25 116 21 134L17 128Q19 150 37 165L28 162Q39 174 55 177L64 163Q26 150 35 98"/>
+  <path fill="#ffe39a" stroke="none" d="M32 96Q18 108 17 124L22 113L21 121Z"/>
+  <path fill="#a45030" d="M80 209Q77 227 87 239L82 247Q72 265 87 270Q104 278 109 260L119 218Z"/>
+  <path fill="#67322c" stroke="none" d="M80 219Q80 229 90 239Q84 251 86 255L95 251L94 257L110 253L118 220Z"/>
+  <path d="M86 268Q83 264 87 260M94 270Q91 267 94 262" stroke-width="2.4"/>
+  <!-- Back, belly and weight-bearing shoulder -->
+  <path fill="url(#tan)" d="M126 114Q111 130 85 137Q44 146 30 183L36 180C24 201 31 228 45 242L41 264Q39 286 55 286Q69 286 70 268L72 248Q85 238 89 222L111 237L128 236Q156 255 192 228L202 232Q217 199 203 165L187 133Z"/>
+  <path stroke="none" fill="#873f2c" d="M32 201Q35 213 45 222L41 212Q53 226 71 209L71 194L94 190Q89 214 119 224L139 239L175 233L169 238Q143 249 124 232L111 234L87 218Q84 235 70 246L67 270Q65 277 59 279L58 245Q46 242 36 225Q33 220 32 201"/>
+  <path fill="url(#sable)" stroke="none" d="M37 174Q53 145 94 137L122 118L145 137L156 168L132 155L140 170L121 163Q101 170 97 192L92 184L88 196C83 164 63 157 37 174"/>
+  <path fill="#59616b" stroke="none" d="M45 167Q62 146 97 137L85 145L107 139L86 149L94 149Q74 154 69 160Q57 160 45 167"/>
+  <path fill="#ffe39a" stroke="none" d="M37 175C55 147 78 147 108 132L88 145L93 139Q57 151 37 175"/>
+  <path d="M71 247Q66 251 56 251M88 222Q82 214 82 199" stroke-width="2.5"/>
+  <path fill="#ffc461" stroke="none" d="M46 262Q44 279 53 279Q61 280 64 264L56 269L55 265L51 268Z"/>
+  <path d="M49 283Q47 278 50 273M58 284Q55 279 59 273" stroke-width="2.5"/>
+  <!-- Raised forepaw -->
+  <path fill="url(#tan)" d="M166 215C159 232 168 244 184 249Q183 265 195 270C216 280 230 256 226 233Q221 211 202 205Q180 201 166 215Z"/>
+  <path fill="#984127" stroke="none" d="M169 215Q160 238 185 247Q187 237 193 231L189 250L200 248L215 252Q224 237 213 221L222 229Q214 206 195 207Z"/>
+  <path fill="#ffc36b" stroke="none" d="M185 239Q193 221 208 227L205 220Q221 225 222 240Q219 238 216 238Q217 251 212 259Q196 250 185 260Z"/>
+  <path d="M184 249Q189 245 189 236M195 249Q194 257 199 259M210 246Q212 255 206 260" stroke-width="2.7"/>
+  <path fill="#34202a" stroke-width="2" d="M192 265C194 254 202 253 205 261Q213 254 217 260Q207 275 192 265Z"/>
+  <!-- Ruff and near foreleg -->
+  <path fill="url(#bib)" stroke="none" d="M123 162L154 143L195 149C206 166 211 195 205 212L202 204L195 219L187 216Q177 237 156 240L161 226L146 234L148 213L132 206Z"/>
+  <path fill="#ffe39a" stroke="none" d="M198 163Q213 188 204 204L201 190L198 197L189 186L195 178Z"/>
+  <path fill="url(#tan)" d="M109 178Q93 192 99 216L94 211Q94 236 109 248L105 248C124 263 136 285 142 308Q147 330 165 321Q180 321 184 310Q194 307 192 295C190 284 179 280 165 284L148 226Q151 211 143 201"/>
+  <path fill="#9f462a" stroke="none" d="M107 183Q97 198 105 222L100 220Q103 235 118 250L114 251Q134 270 147 311Q154 322 168 314L163 296Q156 295 151 282L140 248L138 255L134 232L129 237Q106 219 107 183"/>
+  <path fill="#febe63" stroke="none" d="M144 287L152 291L151 284L159 290Q181 278 189 296L181 308L156 316L148 307Z"/>
+  <path fill="#34202a" stroke-width="2" d="M150 319Q148 307 158 306L164 310Q168 300 175 305Q179 294 189 301L191 302Q190 308 183 309Q180 320 165 319Q156 325 150 319Z"/>
+  <path d="M164 311Q164 303 158 300M175 306Q174 298 167 296M185 301Q184 295 179 293M164 284L159 286" stroke-width="2.5"/>
+  <path d="M142 210L161 282M169 287Q187 282 189 297" stroke="#ffe39a" stroke-width="3.4"/>
+  <!-- Collar with brass dog tag -->
+  <path fill="url(#leather)" d="M116 110Q99 127 104 139C109 158 153 182 185 168Q202 162 206 140Z"/>
+  <path d="M107 129Q103 151 153 166M196 158L201 149" stroke="#ff9056" stroke-width="3"/>
+  <path stroke-width="2" fill="#7f2623" d="M122 147a3 3 0 1 0 6 1a3 3 0 1 0-6-1M142 157a3 3 0 1 0 6 1a3 3 0 1 0-6-1"/>
+  <path fill="#ffcc58" stroke-width="3" d="M171 151Q177 159 174 174L182 172Q185 158 181 151Z"/>
+  <g transform="rotate(17 177 181)">
+    <ellipse cx="177" cy="182" rx="14" ry="15" fill="#cb6516" stroke-width="3.5"/>
+    <ellipse cx="179" cy="182" rx="10.5" ry="12.6" stroke="#ffef9f" stroke-width="2.2" fill="#f8ad24"/>
+    <path fill="#fff2a4" stroke="none" d="M182 171Q173 170 170 182L176 178L175 181Z"/>
+  </g>
+  <!-- Far ear, head and near ear -->
+  <path fill="#b25c31" d="M176 51C188 29 206 9 217 12C221 15 227 49 211 67Z"/>
+  <path fill="#f69b73" stroke-width="2.6" d="M190 49Q207 24 215 21Q220 41 208 56Z"/>
+  <path stroke="#ffe39a" stroke-width="3" d="M218 21Q223 42 211 58"/>
+  <path fill="url(#tan)" d="M213 137Q212 151 201 157L203 151C188 164 152 163 128 140L117 140L121 135Q104 132 94 117L104 119Q86 105 89 87L95 91L93 75L102 80L107 65Q94 49 97 16C98 4 102 5 109 9Q135 24 151 49Q165 39 181 40L175 36Q211 40 220 62L227 76L241 93L230 125Z"/>
+  <path fill="url(#sable)" stroke="none" d="M106 43L117 76L130 77L121 86L134 87L127 94Q133 106 146 111L129 110Q139 122 146 123L133 122Q144 147 159 155Q144 151 129 138L121 138L125 134Q107 131 100 122L112 125Q94 111 92 94L101 101L97 82L103 86L110 65L102 50Z"/>
+  <path fill="#543030" stroke-width="2.8" d="M113 67Q101 51 103 16Q120 25 139 57L133 63L128 59L127 67L119 64Z"/>
+  <path fill="#ee8760" stroke="none" d="M111 54Q107 45 106 23L128 53L119 48L120 56L115 53L116 60Z"/>
+  <path d="M101 11Q126 23 147 50M163 46Q195 34 213 57" stroke="#ffe39a" stroke-width="3.6"/>
+  <path fill="url(#bib)" stroke="none" d="M125 111Q154 119 166 91L215 82L210 139L195 152L202 143Q183 163 150 151L161 151Q136 141 129 126L142 128Z"/>
+  <!-- Mask and cheerful oval eyes -->
+  <path stroke="none" fill="url(#sable)" d="M143 87Q149 60 171 60C191 60 193 82 180 94L164 96Q157 86 143 87M209 87C196 79 201 60 210 59Q219 59 227 82Z"/>
+  <path stroke="none" fill="#ffcf72" d="M147 68Q155 51 172 54Q178 58 169 58Q155 60 147 68M195 58Q203 49 211 56Q202 55 195 60Z"/>
+  <g transform="rotate(-10 182 77)" stroke="none" fill="#151521">
+    <ellipse cx="174" cy="78" rx="8.5" ry="12"/>
+    <ellipse cx="215" cy="79" rx="6.1" ry="10.5"/>
+    <circle cx="176" cy="73" r="2.5" fill="#fff9d5"/>
+    <circle cx="216" cy="75" r="2" fill="#fff9d5"/>
+  </g>
+  <!-- Smile, muzzle and tongue -->
+  <path fill="#35313b" d="M162 108C175 146 220 160 242 122Q251 109 249 94Z"/>
+  <path fill="#281524" stroke="none" d="M166 108Q196 149 231 126L246 97Z"/>
+  <path fill="#fff8d8" stroke-width="1.8" d="M226 104L235 118L241 102Z"/>
+  <path fill="url(#tongue)" stroke-width="3.8" d="M177 123C195 113 223 110 233 127C250 155 224 175 207 158C198 149 198 132 177 123Z"/>
+  <path d="M204 124Q215 125 220 142" stroke="#862032" stroke-width="2.5"/>
+  <path d="M230 130Q241 150 226 155" stroke="#ffba8b" stroke-width="3.2"/>
+  <path fill="url(#sable)" stroke="none" d="M146 108C148 80 173 96 192 87C204 82 206 76 221 77L244 74Q271 72 266 94Q263 107 231 113Q196 122 163 104Z"/>
+  <path d="M163 104Q192 121 229 113Q263 108 266 94L265 86M222 77L249 74M156 111Q160 103 170 103" stroke-width="3.6"/>
+  <path fill="#626975" stroke="none" d="M171 95Q194 91 206 83Q214 77 233 80L221 84L231 83Q218 92 188 95L195 92Z"/>
+  <path stroke="#ffe39a" stroke-width="2.8" d="M211 81Q228 78 240 78"/>
+  <path fill="#14131f" stroke-width="3.7" d="M232 78C230 70 247 66 262 69Q276 71 271 80C267 89 258 94 251 93Q236 88 232 78Z"/>
+  <path fill="#777684" stroke="none" d="M237 77Q242 69 262 72L265 75Q245 73 237 77Z"/>
+  <path d="M252 71Q263 70 266 74" stroke="#fff2c8" stroke-width="2.8"/>
+  <path d="M201 99h.1M211 95h.1M214 102h.1" stroke-width="3.3"/>
+</svg>

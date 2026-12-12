@@ -1,0 +1,53 @@
+.guide-room {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--edge) max(var(--edge), (100vw - 1540px) / 2);
+}
+.guide-room .launch-background { --scene: var(--commonwealth); }
+.guide-room .launch-background::after {
+  background: linear-gradient(#061826ae, #0b2a3b48 48%, #041925ba);
+}
+.guide-room section {
+  align-self: center;
+  padding-block: clamp(18px, 4vh, 64px);
+  filter: drop-shadow(0 7px 7px #09111ec2);
+}
+.guide-room h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+  margin: 0 auto .6em;
+  font: 800 clamp(32px,min(6vw,8vh),82px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .025em;
+  text-shadow: 0 3px var(--ink);
+}
+.guide-room h1 .launch-symbol { color: var(--brass); width: 1em; height: 1em; }
+.guide-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: clamp(10px, 1.5vw, 24px);
+  padding: clamp(11px, 1.5vw, 26px);
+  background: linear-gradient(#24526a, var(--steel));
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: inset 0 4px #6993a0, inset 0 -5px #0d2633, 0 5px #071a26;
+}
+.guide-shelf .launch-cover { font-size: clamp(14px, 2.05vw, 35px); }
+.guide-shelf .launch-cover img { aspect-ratio: 4/3; }
+.guide-shelf .launch-cover:is(:hover,:focus-visible) { transform: translateY(-.24em); filter: brightness(1.07); }
+@media (orientation: portrait), (max-width: 720px) and (min-height: 540px) {
+  .guide-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; padding-block: 16px 19px; }
+  .guide-shelf .launch-cover { font-size: min(3.8vw, 34px); }
+  .guide-room .launch-footer .launch-back { font-size: min(4vw, 25px); padding-inline: .56em; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .guide-room { padding-block: 10px; }
+  .guide-room section { padding-block: 10px; }
+  .guide-room h1 { font-size: 7vh; margin-bottom: .3em; }
+  .guide-shelf { max-width: 194vh; margin-inline: auto; padding-block: 8px 12px; }
+  .guide-shelf .launch-cover { font-size: min(2vw, 4vh); }
+  .guide-shelf .launch-cover img { aspect-ratio: 1.6; }
+}

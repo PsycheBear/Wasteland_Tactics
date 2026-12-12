@@ -97,10 +97,10 @@ describe('Practice Room integration', () => {
     expect(cell(0, 5).getAttribute('aria-label')).toContain('Cait');
   });
 
-  it('hands the strongest deployed copy of each unit to the Battle Lab', () => {
+  it('hands the strongest deployed copy of each unit to Team Planner', () => {
     const send = vi.fn();
     renderScenario(fresh({ board: [{ unitId: 'preston', row: 1, col: 1 }, { unitId: 'preston', row: 3, col: 5, stars: 2 }, { unitId: 'sturges', row: 0, col: 3 }] }), { onSendToLab: send });
-    fireEvent.click(screen.getByRole('button', { name: 'Test squad in Battle Lab' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Test squad in Team Planner' }));
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0][0]).toHaveLength(2);
     expect(send.mock.calls[0][0].find(unit => unit.unitId === 'preston')).toMatchObject({ stars: 2, row: 3, col: 5 });

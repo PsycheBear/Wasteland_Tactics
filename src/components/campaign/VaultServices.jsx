@@ -21,17 +21,15 @@ function Volume({ value, onChange, onRestart }) {
 }
 
 export default function VaultServices({
-  active, onTab, onOpenLab, onOpenPractice, onOpenBenchmark, onProfile, tactician, rank,
+  active, onTab, onOpenLab, onProfile, tactician, rank,
   volume, onVolume, onRestart, children,
 }) {
   const controls = [
     ['main', 'HOME', 'back'],
-    ['cosmetics', 'ARMORY', 'cosmetics'],
-    ['shop', 'SHOP', 'shop'],
+    ['cosmetics', 'LOADOUTS', 'cosmetics'],
+    ['shop', 'STORE', 'shop'],
     ['settings', 'SETTINGS', 'settings'],
-    ['lab', 'BATTLE LAB', 'lab', onOpenLab],
-    ['practice', 'PRACTICE', 'practice', onOpenPractice],
-    ['benchmark', 'LOADOUT LAB', 'benchmark', onOpenBenchmark],
+    ['lab', 'TEAM PLANNER', 'lab', onOpenLab],
   ];
   return <main className="vault-services" style={LAUNCH_ART}>
     <div className="launch-background" aria-hidden="true" />

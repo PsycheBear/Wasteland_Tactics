@@ -51,15 +51,20 @@ function Difficulty({ id, onChange }) {
   </div>;
 }
 
-export default function CampaignLobby({ tactician, onTactician, difficulty, onDifficulty, caps, hasSave, onStart, onHome, onPanel, reduced }) {
+export default function CampaignLobby({ tactician, onTactician, difficulty, onDifficulty, caps, hasSave, onStart, onHome, onPractice, onPanel, reduced }) {
   const selected = getTactician(tactician);
   return <main className="launch-room launch-lobby" style={LAUNCH_ART} data-reduced={!!reduced}>
     <div className="launch-background" aria-hidden="true" />
     <div className="launch-safe">
       <header className="launch-header">
-        {onHome ? <button className="launch-back" onClick={onHome} aria-label="Back to home"><LaunchIcon name="back" /> Home</button>
-          : <strong className="launch-eyebrow">Wasteland Tactics</strong>}
-        <LaunchActions caps={caps} onTab={onPanel}/>
+        <div className="launch-buttons">
+          {onHome ? <button className="launch-back" onClick={onHome} aria-label="Back to home"><LaunchIcon name="back" /><span>Home</span></button>
+            : <strong className="launch-eyebrow">Wasteland Tactics</strong>}
+          {onPractice && <button className="launch-back" onClick={onPractice} title="Practice without spending your caps"><LaunchIcon name="practice" />Practice</button>}
+        </div>
+        <LaunchActions caps={caps} onTab={onPanel}>
+          <button onClick={() => onPanel('cosmetics')} aria-label="Loadouts" title="Loadouts"><LaunchIcon name="cosmetics" /><span>Loadouts</span></button>
+        </LaunchActions>
       </header>
       <section className="lobby-selection" aria-label="Campaign lobby">
         <div className="lobby-portraits" role="group" aria-label="Choose a Tactician">

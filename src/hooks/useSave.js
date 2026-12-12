@@ -107,6 +107,44 @@ export const hasRun = () => {
 export const loadPlayerStats = () => readJSON(KEY_PLAYER_STATS, {});
 export const savePlayerStats = (stats) => writeJSON(KEY_PLAYER_STATS, stats);
 
+const positiveInt = value => Number.isSafeInteger(value) && value > 0 ? value : 0;
+const byRound = (a, b) => b.round - a.round;
+const MAX_RECORDS = 10;
+
+// Older releases only kept the best and last rounds. Preserve the two known
+// results when distinct, without inventing dates, difficulties or extra runs.
+export function campaignStandings(stats = loadPlayerStats()) {
+  const best = positiveInt(stats?.bestRound);
+  const last = positiveInt(stats?.lastRound);
+  const records = Array.isArray(stats?.campaignRecords)
+    ? stats.campaignRecords.filter(record => positiveInt(record?.round))
+    : [...new Set([best, last])].filter(Boolean).map(round => ({ round }));
+  records.sort(byRound);
+  return {
+    runs: Math.max(positiveInt(stats?.gamesPlayed), positiveInt(stats?.runs), records.length),
+    bestRound: Math.max(best, records[0]?.round || 0),
+    records: records.slice(0, MAX_RECORDS),
+  };
+}
+
+// Called once by the campaign's game-over transition, never by a render or
+// an individual replay. Keep the profile and leaderboard in the same write.
+export function recordCampaign({ round, level, difficultyId }) {
+  const stats = loadPlayerStats();
+  const { runs, bestRound, records } = campaignStandings(stats);
+  const entry = { round, level, difficultyId, time: Date.now() };
+  const updated = {
+    ...stats,
+    runs: runs + 1,
+    gamesPlayed: runs + 1,
+    bestRound: Math.max(bestRound, round),
+    lastRound: round,
+    campaignRecords: [entry, ...records].sort(byRound).slice(0, MAX_RECORDS),
+  };
+  savePlayerStats(updated);
+  return updated;
+}
+
 // Convenience: increment a counter on the stats object and persist.
 export const bumpPlayerStat = (key, delta = 1) => {
   const stats = loadPlayerStats();

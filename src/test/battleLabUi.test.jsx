@@ -47,7 +47,37 @@ function renderSaved(value = config()) {
   return render(<BattleLab onCampaign={vi.fn()} />);
 }
 
-describe('Battle Lab squad editing', () => {
+describe('Team Planner squad editing', () => {
+  it('offers a starter lineup and opens Loadout Lab with or without a unit', () => {
+    const onBenchmark = vi.fn();
+    render(<BattleLab onBenchmark={onBenchmark} />);
+    expect(screen.getByRole('heading', { name: 'Team Planner' })).toBeTruthy();
+    expect(screen.getByLabelText('Matchup preset').value).toBe('first-contact');
+    expect(screen.queryByLabelText('Random seed')).toBeNull();
+    const details = within(screen.getByRole('complementary', { name: 'Squad details' }));
+    fireEvent.click(details.getByRole('button', { name: 'Loadout Lab' }));
+    expect(onBenchmark).toHaveBeenCalledWith();
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect Curie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze this loadout' }));
+    expect(onBenchmark).toHaveBeenCalledWith(expect.objectContaining({ unitId: 'curie', stars: 2, items: ['stimpak'] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lineup' }));
+    expect(screen.getByRole('heading', { name: 'Blue lineup' })).toBeTruthy();
+  });
+
+  it('builds a matchup from empty boards and switches the inspector with the squad', () => {
+    renderSaved();
+    fireEvent.change(screen.getByLabelText('Matchup preset'), { target: { value: 'empty' } });
+    expect(savedConfig()).toEqual({ seed: 42, blue: [], red: [] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Cait to blue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Red · 0/8' }));
+    expect(screen.getByRole('heading', { name: 'Red lineup' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Simulate 100 battles' }).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Dogmeat to red' }));
+    expect(screen.getByRole('button', { name: 'Simulate 100 battles' }).disabled).toBe(false);
+    expect(deployed('blue', 'cait')).toBeTruthy();
+    expect(deployed('red', 'dogmeat')).toBeTruthy();
+  });
+
   it('moves a selected unit, edits stars and gear, and persists a valid shareable loadout', () => {
     renderSaved();
     fireEvent.click(cell('blue', 0, 3));
@@ -142,9 +172,10 @@ describe('Battle Lab squad editing', () => {
   });
 });
 
-describe('Battle Lab import and sharing', () => {
+describe('Team Planner import and sharing', () => {
   it('round-trips edited squads and seed through a shared link', () => {
     renderSaved();
+    fireEvent.click(screen.getByRole('button', { name: 'Battle settings' }));
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Random seed' }), { target: { value: '987' } });
     fireEvent.click(screen.getByRole('button', { name: 'Share matchup' }));
     const code = screen.getByRole('textbox', { name: 'Matchup link or code' }).value;
@@ -198,7 +229,7 @@ describe('Battle Lab import and sharing', () => {
   });
 });
 
-describe('Battle Lab simulation and replay', () => {
+describe('Team Planner simulation and replay', () => {
   it('submits the current squads to a worker, renders the report, and scrubs a representative battle', () => {
     renderSaved();
     fireEvent.click(screen.getByRole('button', { name: 'Simulate 100 battles' }));
@@ -239,6 +270,7 @@ describe('Battle Lab simulation and replay', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simulate 100 battles' }));
     act(() => LabWorker.instances[0].complete(report()));
     fireEvent.click(screen.getByRole('button', { name: 'Edit boards' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Battle settings' }));
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Random seed' }), { target: { value: '43' } });
     expect(screen.queryByRole('heading', { name: 'Combat report' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Simulate 100 battles' }));

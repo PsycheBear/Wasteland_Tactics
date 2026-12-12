@@ -50,7 +50,7 @@ function initialConfig() {
     const saved = localStorage.getItem(STORE_KEY);
     if (saved) return { ...decodeLabConfig(saved), presetId: '', blueName: 'Blue squad', redName: 'Red squad' };
   } catch { /* A bad lab save must never prevent opening the game. */ }
-  const preset = cloneLabPreset();
+  const preset = cloneLabPreset('first-contact');
   return { ...preset, presetId: preset.id, seed: 1337 };
 }
 
@@ -83,6 +83,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
   const [search, setSearch] = useState('');
   const [cost, setCost] = useState(0);
   const [iterations, setIterations] = useState(100);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
   const [baseline, setBaseline] = useState(null);
@@ -118,7 +119,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
       leaveSharedSetup();
       setConfig(old => ({ ...old, blue: squad, blueName: 'Transferred squad', presetId: '' }));
       setSelection(null); setResult(null); setBaseline(null); playback.seek(0); setReplaying(false); setError(''); setActiveSide('blue');
-      setNotice(`Copied ${squad.length} units into blue.${skipped ? ` ${skipped} extra copies or units were omitted to fit the lab; the strongest copy of each unit was kept.` : ''}`);
+      setNotice(`Copied ${squad.length} ${squad.length === 1 ? 'unit' : 'units'} into blue.${skipped ? ` Skipped ${skipped} to fit the squad. Kept the strongest copy of each unit.` : ''}`);
     } catch (err) { setError(err.message); }
     onTransferConsumed?.();
   }, [incomingSquad, onTransferConsumed]);
@@ -165,6 +166,20 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
     setResult(null); playback.seek(0); setReplaying(false); setError('');
   };
   const selectUnit = (side, unit) => { setSelection({ side, id: unit.id }); setActiveSide(side); setInspectorTab('unit'); };
+  const chooseSide = side => {
+    if (side !== activeSide) {
+      setSelection(null);
+      setActiveSide(side);
+    }
+  };
+  const clearSide = side => {
+    edit(old => ({ ...old, [side]: [], [`${side}Name`]: side === 'blue' ? 'Blue squad' : 'Red squad' }));
+    setSelection(null);
+    setActiveSide(side);
+    setTab('units');
+    setSearch('');
+    setCost(0);
+  };
   const addUnit = unitId => {
     if (running) return;
     const squad = config[activeSide];
@@ -210,8 +225,11 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
   };
   const loadPreset = id => {
     leaveSharedSetup();
-    const preset = cloneLabPreset(id);
+    const preset = id === 'empty'
+      ? { name: 'Empty boards', blue: [], red: [] }
+      : cloneLabPreset(id);
     setConfig({ ...preset, presetId: id, seed: config.seed });
+    setActiveSide('blue'); setTab('units'); setSearch(''); setCost(0);
     setSelection(null); setResult(null); setBaseline(null); playback.seek(0); setReplaying(false); setError('');
     setNotice(`Loaded ${preset.name}.`);
   };
@@ -251,7 +269,11 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
   };
   const statRows = result?.units.filter(u => u.side === activeSide).sort((a, b) => (b[metric] || 0) - (a[metric] || 0)) || [];
   const maxMetric = Math.max(1, ...statRows.map(u => u[metric] || 0));
-  const named = side => config[`${side}Name`] || `${side === 'blue' ? 'Blue' : 'Red'} squad`;
+  const named = side => {
+    const name = config[`${side}Name`];
+    if (name && name !== 'Blue squad' && name !== 'Red squad') return name;
+    return side === 'blue' ? 'Your squad' : 'Opponent';
+  };
   const renderHalf = side => <section className="lab-half-board" data-side={side} aria-label={`${side} deployment board`}>
     {(side === 'red' ? [3, 2, 1, 0] : [0, 1, 2, 3]).map(row => {
       const globalRow = side === 'red' ? 3 - row : 4 + row;
@@ -283,23 +305,27 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
 
   return <main className="command-page battle-lab" style={{ '--lab-arena-texture': `url("${BASE}/arena-1.webp")` }}>
     <CommandHeader mode="lab" disabled={running} onNavigate={next => next === 'campaign' && !onNavigate ? onCampaign?.() : onNavigate?.(next)} actions={<><button className="lab-btn quiet" disabled={running} onClick={() => { setCode(''); setError(''); setModal('import'); }}>Import</button><button className="lab-btn" disabled={running} onClick={openShare}>Share matchup</button></>} />
-    <section className="lab-intro"><div><div className="lab-eyebrow">VAULT-TEC TACTICAL RESEARCH DIVISION</div><h1>Battle Lab<span>.</span></h1><p className="lab-subtitle">Build the squad. Test the odds. Find your edge.</p></div><div className="lab-help">A proving ground for the Commonwealth.<br />Two squads. One battlefield. Every decision counts.</div></section>
-    <div className="lab-toolbar">
-      <label className="lab-field">Matchup preset<select aria-label="Matchup preset" value={config.presetId || ''} disabled={running} onChange={event => loadPreset(event.target.value)}><option value="" disabled>Custom matchup</option>{BATTLE_LAB_PRESETS.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <section className="lab-intro">
+      <div className="lab-title"><div className="lab-eyebrow">Vault 38 · Operations</div><h1>Team Planner</h1></div>
+      <label className="lab-field">Matchup preset<select aria-label="Matchup preset" value={config.presetId || ''} disabled={running} onChange={event => loadPreset(event.target.value)}><option value="" disabled>Custom matchup</option><option value="empty">Empty boards</option>{BATTLE_LAB_PRESETS.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label className="lab-field">Arena view<select aria-label="Arena view" value={arenaView} onChange={event => setArenaView(event.target.value)}><option value="3d">3D models</option><option value="flat">Tactical</option></select></label>
+      <button className="lab-btn" aria-expanded={settingsOpen} aria-controls="lab-settings" onClick={() => setSettingsOpen(open => !open)}>Battle settings<span aria-hidden="true">{settingsOpen ? '▴' : '▾'}</span></button>
+      {running ? <button className="lab-btn" onClick={() => { worker.current?.terminate(); worker.current = null; setRunning(false); }}>Cancel simulation</button> : <button className="lab-btn primary" disabled={!config.blue.length || !config.red.length} onClick={run}>Simulate {iterations} battles</button>}
+    </section>
+    {settingsOpen && <div className="lab-toolbar" id="lab-settings">
       <label className="lab-field">Random seed<input aria-label="Random seed" type="number" min="0" max="4294967295" value={config.seed} disabled={running} onChange={event => edit(old => ({ ...old, seed: Math.max(0, Math.min(4294967295, Math.floor(Number(event.target.value) || 0))) }))} /></label>
       <label className="lab-field">Simulations<select aria-label="Simulation count" value={iterations} disabled={running} onChange={event => setIterations(Number(event.target.value))}>{[25, 100, 250].map(n => <option value={n} key={n}>{n} battles</option>)}</select></label>
       <button className="lab-btn quiet" disabled={running} onClick={() => { edit(old => ({ ...old, blue: old.red, red: old.blue, blueName: old.redName, redName: old.blueName })); setSelection(null); }}>Swap sides</button>
-      <label className="lab-field">Arena view<select aria-label="Arena view" value={arenaView} onChange={event => setArenaView(event.target.value)}><option value="3d">3D models</option><option value="flat">Tactical</option></select></label>
-      <span className="lab-sim-status">{running ? 'Computing battles…' : replaying ? 'REPLAY / READOUT' : 'DEPLOYMENT / PLANNING'}</span>
-    </div>
+      <p>Use the same seed and battle count to compare different lineups.</p>
+    </div>}
     {error && !modal && <div className="lab-error" role="alert">{error}<button className="lab-btn small quiet" onClick={() => setError('')}>Dismiss</button></div>}
     {notice && <div className="lab-notice" role="status">{notice}</div>}
     <div className="lab-layout">
       <aside className="lab-panel lab-roster">
         <div className="lab-panel-heading"><h2>Armory</h2><span>{tab === 'units' ? `${visibleRoster.length} units` : `${visibleItems.length} items`}</span></div>
+        <div className="lab-tabs lab-side-picker" aria-label="Active squad">{SIDES.map(side => <button key={side} className={activeSide === side ? 'is-active' : ''} data-side={side} aria-pressed={activeSide === side} onClick={() => chooseSide(side)}>{side === 'blue' ? 'Blue' : 'Red'} · {config[side].length}/8</button>)}</div>
         <div className="lab-tabs" aria-label="Armory category">{['units', 'items'].map(t => <button key={t} className={tab === t ? 'is-active' : ''} aria-pressed={tab === t} onClick={() => { setTab(t); setSearch(''); }}>{t === 'units' ? 'Units' : 'Equipment'}</button>)}</div>
         <input className="lab-search" type="search" aria-label="Search armory" placeholder={tab === 'units' ? 'Search units or factions…' : 'Search equipment…'} value={search} onChange={event => setSearch(event.target.value)} />
-        <div className="lab-tabs" aria-label="Active squad">{SIDES.map(side => <button key={side} className={activeSide === side ? 'is-active' : ''} data-side={side} aria-pressed={activeSide === side} onClick={() => setActiveSide(side)}>{side === 'blue' ? 'Blue' : 'Red'} · {config[side].length}/8</button>)}</div>
         {tab === 'units' ? <><div className="lab-cost-filters" aria-label="Filter by cost">{[0, 1, 2, 3, 4, 5].map(n => <button key={n} aria-label={n ? `Cost ${n}` : 'All costs'} className={cost === n ? 'is-active' : ''} aria-pressed={cost === n} onClick={() => setCost(n)}>{n || 'All'}</button>)}</div>
           <div className="lab-roster-grid">{visibleRoster.map(([id, def]) => <button key={id} className={`lab-roster-card ${config[activeSide].some(u => u.unitId === id) ? 'selected' : ''}`} disabled={running || replaying} aria-label={`Add ${def.name} to ${activeSide}`} onClick={() => addUnit(id)} style={{ '--unit-color': COST_COLORS[def.cost] }}><Portrait unitId={id} /><span className="lab-unit-cost">{def.cost}</span><span className="lab-unit-name">{def.name}</span><small>{TRAITS[def.faction]?.name}</small></button>)}</div></>
           : <div className="lab-item-list">{visibleItems.map(([id, item]) => <button key={id} className="lab-item-option" disabled={running || replaying} onClick={() => equip(id)} title={item.desc}><img src={item.iconImg} alt="" /><span><b>{item.name}</b><small>{item.desc}</small></span></button>)}</div>}
@@ -307,7 +333,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
       </aside>
       <section className="lab-arena-column" aria-label="Battlefield">
         <div className="lab-arena" data-view={arenaView}>
-          <div className="lab-board-toolbar"><div className="lab-team-label" data-side="red"><span>RED SQUAD</span><h2>{named('red')}</h2></div><span>{config.red.length}/8 deployed</span><button className="lab-btn small quiet" disabled={running || replaying || !config.red.length} onClick={() => { edit(old => ({ ...old, red: [] })); setSelection(null); }}>Clear red</button></div>
+          <div className="lab-board-toolbar"><div className="lab-team-label" data-side="red"><span>RED SQUAD</span><h2>{named('red')}</h2></div><span>{config.red.length}/8 deployed</span><button className="lab-btn small quiet" disabled={running || replaying || !config.red.length} onClick={() => clearSide('red')}>Clear red</button></div>
           <TraitList squad={config.red} />
           <div className={`lab-combat-surface ${arenaView === '3d' ? 'has-real-3d' : ''}`}>
             {arenaView === '3d' && <Suspense fallback={<div className="arena-loading" role="status">Loading 3D arena…</div>}><Arena3D units={replaying ? frame?.units || [] : labSceneUnits(config)} time={replaying ? frame?.time || 0 : 0} events={replaying ? result.representative.events : []} playing={replaying && playing} paused={replaying && !playing} playbackSpeed={speed} selection={selection} readOnly={replaying || running} activeSide={activeSide}
@@ -327,7 +353,7 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
           </div>
           {replaying && <div className="lab-replay-clock">{Math.min(frame?.time || 0, result.representative.duration).toFixed(1)}s / {result.representative.duration.toFixed(1)}s</div>}
           <TraitList squad={config.blue} />
-          <div className="lab-board-footer"><div className="lab-team-label" data-side="blue"><span>BLUE SQUAD</span><h2>{named('blue')}</h2></div><span>{config.blue.length}/8 deployed</span><button className="lab-btn small quiet" disabled={running || replaying || !config.blue.length} onClick={() => { edit(old => ({ ...old, blue: [] })); setSelection(null); }}>Clear blue</button></div>
+          <div className="lab-board-footer"><div className="lab-team-label" data-side="blue"><span>BLUE SQUAD</span><h2>{named('blue')}</h2></div><span>{config.blue.length}/8 deployed</span><button className="lab-btn small quiet" disabled={running || replaying || !config.blue.length} onClick={() => clearSide('blue')}>Clear blue</button></div>
         </div>
         {replaying && frames.length > 0 && <div className="lab-panel lab-replay-controls">
           <div>
@@ -338,9 +364,9 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
           <input className="lab-timeline" aria-label="Replay timeline" type="range" min="0" max={frames.length - 1} value={frameIndex} onChange={event => playback.seek(Number(event.target.value))} />
           <span className="lab-help">Representative battle · {result.representative.winner === 'draw' ? 'draw' : `${result.representative.winner} victory`}</span>
         </div>}
-        <div className="lab-runbar"><div className="lab-help">{replaying ? 'Replay is ready. Press Play, scrub the timeline, or edit your squads.' : selectionUnit ? `${selectedDef.name} selected. Click an empty hex to move. Drag to swap units.` : 'Add a unit, then select it to move, upgrade, or equip. Drag also works.'}</div>{replaying && <button className="lab-btn" onClick={() => { setReplaying(false); playback.pause(); setSelection(null); }}>Edit boards</button>}{result && !replaying && <button className="lab-btn" onClick={() => { setReplaying(true); playback.seek(0); }}>View replay</button>}{running ? <button className="lab-btn" onClick={() => { worker.current?.terminate(); worker.current = null; setRunning(false); }}>Cancel simulation</button> : <button className="lab-btn primary" disabled={!config.blue.length || !config.red.length} onClick={run}>Simulate {iterations} battles</button>}</div>
+        <div className="lab-runbar"><div className="lab-help">{running ? 'Simulating battles…' : replaying ? 'Press Play, scrub the timeline, or edit your squads.' : selectionUnit ? `${selectedDef.name} selected. Click an empty hex to move. Drag to swap units.` : 'Pick a squad in the armory, then choose a unit to deploy.'}</div>{replaying && <button className="lab-btn" onClick={() => { setReplaying(false); playback.pause(); setSelection(null); }}>Edit boards</button>}{result && !replaying && <button className="lab-btn" onClick={() => { setReplaying(true); playback.seek(0); }}>View replay</button>}</div>
       </section>
-      <aside className="lab-panel lab-inspector">
+      <aside className="lab-panel lab-inspector" aria-label="Squad details">
         {result && <div className="lab-tabs" aria-label="Inspector view"><button className={inspectorTab === 'unit' ? 'is-active' : ''} aria-pressed={inspectorTab === 'unit'} onClick={() => setInspectorTab('unit')}>Unit inspector</button><button className={inspectorTab === 'report' ? 'is-active' : ''} aria-pressed={inspectorTab === 'report'} onClick={() => setInspectorTab('report')}>Combat report</button></div>}
         {result && inspectorTab === 'report' ? <div className="lab-results"><div className="lab-panel-heading"><h2>Combat report</h2><span>{result.iterations} battles</span></div>
           <div className="lab-probability"><div data-side="blue"><span>Blue wins</span><strong>{percent(result.winRate.blue)}</strong></div><div data-side="red"><span>Red wins</span><strong>{percent(result.winRate.red)}</strong></div></div>
@@ -348,14 +374,17 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
           <div className="lab-summary-grid"><div><span>Avg. duration</span><b>{result.meanDuration.toFixed(1)}s</b></div><div><span>Draws</span><b>{result.wins.draw}</b></div></div>
           {baseline && <p className="lab-help">Blue: {result.winRate.blue >= baseline.winRate.blue ? '+' : ''}{((result.winRate.blue - baseline.winRate.blue) * 100).toFixed(0)} percentage points vs. previous run.</p>}
           <div className="lab-panel-heading"><h3>Unit performance</h3><span>Battle average</span></div>
-          <div className="lab-tabs">{SIDES.map(side => <button key={side} className={activeSide === side ? 'is-active' : ''} aria-pressed={activeSide === side} onClick={() => setActiveSide(side)}>{side === 'blue' ? 'Blue' : 'Red'}</button>)}</div>
+          <div className="lab-tabs">{SIDES.map(side => <button key={side} className={activeSide === side ? 'is-active' : ''} aria-pressed={activeSide === side} onClick={() => chooseSide(side)}>{side === 'blue' ? 'Blue' : 'Red'}</button>)}</div>
           <label className="lab-field">Metric<select aria-label="Performance metric" value={metric} onChange={event => setMetric(event.target.value)}><option value="damage">Damage dealt</option><option value="tanking">Damage taken</option><option value="healing">Healing</option><option value="kills">Eliminations</option></select></label>
           <div className="lab-damage-list">{statRows.map(unit => <div className="lab-damage-row" key={unit.uid}><Portrait unitId={unit.id} stars={unit.stars} /><div><div><b>{UNIT_DATABASE[unit.id]?.name}</b><span>{metric === 'kills' ? (unit.kills || 0).toFixed(1) : number(unit[metric])}</span></div><div className="lab-damage-track">{metric === 'damage' ? ['physical', 'magic', 'true'].map(type => <span className="lab-damage-segment" key={type} data-type={type} style={{ width: `${unit[type] / maxMetric * 100}%` }} />) : <span className="lab-damage-segment" data-type={metric} style={{ width: `${(unit[metric] || 0) / maxMetric * 100}%` }} />}</div></div></div>)}</div>
           {metric === 'damage' && <div className="lab-legend"><span data-type="physical">Physical</span><span data-type="magic">Energy</span><span data-type="true">True</span></div>}
-          <p className="lab-help">Observed win rates in this experimental lab model. These are not calibrated campaign predictions.</p>
+          <p className="lab-help">Win rates cover this simulation only. Campaign results may vary.</p>
           <details className="lab-log"><summary>Replay combat log</summary>{replayLog.length ? replayLog.slice(-35).map((event, index) => <p key={index}>{describeEvent(event, replayNames)}</p>) : <p>Combat has not started at this point in the replay.</p>}</details>
         </div> : <>
-          <div className="lab-panel-heading"><h2>Unit inspector</h2><span>LOADOUT</span></div>
+          <div className="lab-panel-heading">
+            <h2>{selectionUnit ? 'Unit inspector' : activeSide === 'blue' ? 'Blue lineup' : 'Red lineup'}</h2>
+            {selectionUnit ? <button className="lab-btn small" onClick={() => setSelection(null)}>Lineup</button> : <span>{config[activeSide].length}/8</span>}
+          </div>
           {selectionUnit ? <><div className="lab-selected-unit"><Portrait unitId={selectionUnit.unitId} stars={selectionUnit.stars} /><div><h3>{selectedDef.name}</h3><p>{selectedDef.traits.map(t => TRAITS[t]?.name).join(' · ')}</p></div></div>
             <div className="lab-star-picker" aria-label="Unit star level">{[1, 2, 3].map(stars => <button key={stars} aria-label={`Set ${selectedDef.name} to ${stars} stars`} aria-pressed={selectionUnit.stars === stars} className={selectionUnit.stars === stars ? 'is-active' : ''} disabled={running || (selectedDef.notStarUpgradable && stars > 1)} onClick={() => updateSelected(u => ({ ...u, stars }))}>{'★'.repeat(stars)}</button>)}</div>
             <div className="lab-stats"><div><span>Base HP</span><b>{number(selectedDef.hp)}</b></div><div><span>Attack</span><b>{selectedDef.atk}</b></div><div><span>Defense</span><b>{selectedDef.def}</b></div><div><span>Range</span><b>{selectedDef.attackRange} hex</b></div></div>
@@ -365,15 +394,24 @@ export default function BattleLab({ onCampaign, onNavigate, incomingSquad, onTra
               const item = ITEMS[selectionUnit.items[index]];
               return <button key={index} className="lab-item-slot" title={item ? item.desc : 'Choose equipment from the armory'} aria-label={item ? `Remove ${item.name} from ${selectedDef.name}` : `Equip item slot ${index + 1}`} disabled={running} onClick={() => item ? updateSelected(u => ({ ...u, items: u.items.filter((_, i) => i !== index) })) : (setTab('items'), setSearch(''))}>{item ? <><img src={item.iconImg} alt="" /><span>{item.name}</span></> : <span>+ Equip</span>}</button>;
             })}</div><button className="lab-btn danger" disabled={running} onClick={() => { edit(old => ({ ...old, [selection.side]: old[selection.side].filter(u => u.id !== selection.id) })); setSelection(null); }}>Remove unit</button>
-          </> : <div className="lab-empty"><div className="lab-brand-mark" aria-hidden="true">+</div><h3>Your next advantage starts here.</h3><p>Select a unit on the battlefield to inspect its ability, change its star level, and equip up to three items.</p><p className="lab-help">Start with a faction preset, then change one thing at a time to compare your results.</p></div>}
-          <div className="lab-panel-heading"><h3>Field notes</h3></div><p className="lab-help">Frontline units protect your damage dealers. Traits count unique units. Positioning changes who can attack first.</p>
+          </> : <>
+            <div className="lab-lineup">
+              {config[activeSide].map(unit => <button key={unit.id} disabled={running} aria-label={`Inspect ${UNIT_DATABASE[unit.unitId].name}`} onClick={() => selectUnit(activeSide, unit)}>
+                <Portrait unitId={unit.unitId} stars={unit.stars} />
+                <span>{UNIT_DATABASE[unit.unitId].name}<small>{'★'.repeat(unit.stars)}</small></span>
+                {unit.items.map((id, index) => <img className="lab-lineup-item" key={index} src={ITEMS[id].iconImg} title={ITEMS[id].name} alt={ITEMS[id].name} />)}
+              </button>)}
+            </div>
+            <p className="lab-help">{config[activeSide].length ? 'Select a unit to change its stars or equipment.' : 'Choose units from the armory to fill this squad.'}</p>
+            {onBenchmark && <button className="lab-btn" disabled={running} onClick={() => onBenchmark()}>Loadout Lab</button>}
+          </>}
         </>}
       </aside>
     </div>
-    <footer className="lab-footer"><span>WASTELAND TACTICS / BATTLE LAB</span><span>Seeded combat · Local saves · No caps required</span><button className="lab-btn quiet small" onClick={() => setModal('about')}>About the model</button></footer>
-    {modal && <div className="lab-modal-backdrop" onClick={event => { if (event.target === event.currentTarget) setModal(null); }}><section className="lab-modal" role="dialog" aria-modal="true" aria-labelledby="lab-dialog-title" ref={dialog}><button className="lab-modal-close lab-btn quiet" aria-label="Close dialog" onClick={() => setModal(null)}>×</button><h2 id="lab-dialog-title">{modal === 'import' ? 'Import a matchup' : modal === 'share' ? 'Share this matchup' : 'Inside the Battle Lab'}</h2>
-      {modal === 'about' ? <><p>An independent sandbox inspired by the build, simulate, and replay workflow of <a href="https://noxutft.com/tft-simulator" target="_blank" rel="noreferrer">NoxuTFT</a>.</p><p>The lab uses Wasteland Tactics unit stats, trait definitions, and equipment. Its separate, seeded hex combat model approximates abilities, combat passives, summons, and item interactions. Campaign augments, permanent round growth, shops, and boss mechanics are outside this model.</p><p>Repeated battles vary crits, dodge, and combat timing. Reusing the same squads, seed, and battle count reproduces the result. Reported rates describe these simulated battles; they are not a forecast of the campaign engine.</p><p>Your lab saves locally in this browser. Campaign progress has its own save.</p></>
-        : <><p>{modal === 'import' ? 'Paste a Wasteland Battle Lab link or matchup code. It includes both squads, positions, stars, gear, and the random seed.' : 'This link contains both squads and their complete loadouts. Anyone with the link can open the same setup.'}</p><label className="lab-field">{modal === 'import' ? 'Matchup link or code' : 'Matchup link'}<textarea aria-label="Matchup link or code" rows="5" value={code} readOnly={modal === 'share'} onChange={event => setCode(event.target.value)} onFocus={event => { if (modal === 'share') event.target.select(); }} /></label>{error && <div className="lab-error" role="alert">{error}</div>}<div className="lab-modal-actions"><button className="lab-btn" onClick={() => setModal(null)}>Close</button><button className="lab-btn primary" onClick={modal === 'import' ? importCode : copyCode}>{modal === 'import' ? 'Load matchup' : 'Copy link'}</button></div></>}
+    <footer className="lab-footer"><span>WASTELAND TACTICS / TEAM PLANNER</span><span>Seeded combat · Local saves · No caps required</span><button className="lab-btn quiet small" onClick={() => setModal('about')}>About the model</button></footer>
+    {modal && <div className="lab-modal-backdrop" onClick={event => { if (event.target === event.currentTarget) setModal(null); }}><section className="lab-modal" role="dialog" aria-modal="true" aria-labelledby="lab-dialog-title" ref={dialog}><button className="lab-modal-close lab-btn quiet" aria-label="Close dialog" onClick={() => setModal(null)}>×</button><h2 id="lab-dialog-title">{modal === 'import' ? 'Import a matchup' : modal === 'share' ? 'Share this matchup' : 'Inside Team Planner'}</h2>
+      {modal === 'about' ? <><p>An independent sandbox inspired by the build, simulate, and replay workflow of <a href="https://noxutft.com/tft-simulator" target="_blank" rel="noreferrer">NoxuTFT</a>.</p><p>Team Planner uses Wasteland Tactics unit stats, trait definitions, and equipment. Its separate, seeded hex combat model approximates abilities, combat passives, summons, and item interactions. Campaign augments, permanent round growth, shops, and boss mechanics are outside this model.</p><p>Repeated battles vary crits, dodge, and combat timing. Reusing the same squads, seed, and battle count reproduces the result. Reported rates apply only to these simulated battles.</p><p>Your matchup saves locally in this browser. Campaign progress has its own save.</p></>
+        : <><p>{modal === 'import' ? 'Paste a Team Planner link or matchup code. It includes both squads, positions, stars, gear, and the random seed.' : 'This link contains both squads and their complete loadouts. Anyone with the link can open the same setup.'}</p><label className="lab-field">{modal === 'import' ? 'Matchup link or code' : 'Matchup link'}<textarea aria-label="Matchup link or code" rows="5" value={code} readOnly={modal === 'share'} onChange={event => setCode(event.target.value)} onFocus={event => { if (modal === 'share') event.target.select(); }} /></label>{error && <div className="lab-error" role="alert">{error}</div>}<div className="lab-modal-actions"><button className="lab-btn" onClick={() => setModal(null)}>Close</button><button className="lab-btn primary" onClick={modal === 'import' ? importCode : copyCode}>{modal === 'import' ? 'Load matchup' : 'Copy link'}</button></div></>}
     </section></div>}
   </main>;
 }

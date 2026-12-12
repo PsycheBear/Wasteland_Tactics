@@ -1,13 +1,13 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import App, { modeFromHash } from '../components/App.jsx';
 import CommandHeader from '../components/CommandHeader.jsx';
 
 vi.mock('../components/BattleLab.jsx', () => ({
   default: ({ onNavigate }) => (
     <div>
-      <h1>Battle Lab Probe</h1>
+      <h1>Team Planner Probe</h1>
       <button type="button" onClick={() => onNavigate('menu')}>Back home</button>
     </div>
   ),
@@ -35,6 +35,10 @@ describe('main menu routing', () => {
     expect(modeFromHash('#lab')).toBe('lab');
     expect(modeFromHash('#lab=abc')).toBe('lab');
     expect(modeFromHash('#campaign')).toBe('campaign');
+    expect(modeFromHash('#collection')).toBe('collection');
+    expect(modeFromHash('#leaderboard')).toBe('leaderboard');
+    expect(modeFromHash('#practice=abc')).toBe('practice');
+    expect(modeFromHash('#benchmark=abc')).toBe('benchmark');
     expect(modeFromHash('#unknown')).toBe('lab');
   });
 
@@ -52,8 +56,12 @@ describe('main menu routing', () => {
     expect(localStorage.getItem('wt_save')).toBe(before.wt_save);
     expect(localStorage.getItem('wt_battle_lab_v1')).toBe(before.wt_battle_lab_v1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Battle Lab' }));
-    expect(await screen.findByRole('heading', { name: 'Battle Lab Probe' })).toBeTruthy();
+    const nav = screen.getByRole('navigation', { name: 'Game modes and collections' });
+    expect(within(nav).getAllByRole('button').map(b => b.textContent)).toEqual([
+      'Collection', 'Team Planner', 'Store', 'Loadouts', 'Leaderboard',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Team Planner' }));
+    expect(await screen.findByRole('heading', { name: 'Team Planner Probe' })).toBeTruthy();
     expect(window.location.hash).toBe('#lab');
 
     fireEvent.click(screen.getByRole('button', { name: 'Back home' }));
@@ -67,12 +75,25 @@ describe('main menu routing', () => {
     expect(localStorage.getItem('wt_battle_lab_v1')).toBe(before.wt_battle_lab_v1);
   });
 
+  it('opens all four field guides from Collection and keeps the gallery link intact', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Collection' }));
+    expect(window.location.hash).toBe('#collection');
+    const guides = screen.getByRole('region', { name: 'Field guides' });
+    expect(within(guides).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual([
+      'Open Characters', 'Open Factions & roles', 'Open Items', 'Open Perks',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Characters' }));
+    expect(await screen.findByRole('heading', { name: 'Gallery Probe' })).toBeTruthy();
+    expect(window.location.hash).toBe('#art-review');
+  });
+
   it('links a selected field guide cover to its collection', async () => {
     render(<App />);
-    const guide = screen.getByRole('button', { name: 'Show Supply locker' });
+    const guide = screen.getByRole('button', { name: 'Show Items' });
     fireEvent.click(guide);
     expect(guide.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Open Supply locker' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Items' }));
     expect(await screen.findByRole('heading', { name: 'Supply locker probe' })).toBeTruthy();
     expect(window.location.hash).toBe('#item-review');
   });

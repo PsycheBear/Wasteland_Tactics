@@ -69,14 +69,14 @@ export function encodeLabConfig(config) {
 
 /** Accept the code itself, a hash, or a full shared link. Throw a player-readable error. */
 export function decodeLabConfig(input) {
-  if (typeof input !== 'string' || !input.trim()) fail('Paste a Wasteland Battle Lab link or code.');
+  if (typeof input !== 'string' || !input.trim()) fail('Paste a Team Planner link or code.');
   if (input.length > LAB_CODE_MAX_LENGTH) fail('This matchup code is too large.');
   let code = input.trim();
   if (code.includes('#')) code = code.slice(code.indexOf('#') + 1);
   if (code.startsWith('lab=') || code.includes('&lab=')) {
     code = new URLSearchParams(code).get('lab') || '';
   }
-  if (!/^[A-Za-z0-9_-]+$/.test(code)) fail('This is not a valid Wasteland Battle Lab code.');
+  if (!/^[A-Za-z0-9_-]+$/.test(code)) fail('This is not a valid Team Planner code.');
   let payload;
   try {
     const base64 = code.replace(/-/g, '+').replace(/_/g, '/');

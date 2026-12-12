@@ -122,9 +122,19 @@
 .battle-lab .lab-btn.danger { color: #ffad9d; border-color: #ed846f50; background: #ed846f0c; }
 .battle-lab .lab-btn.small { min-height: 32px; padding: 5px 9px; font-size: 13px; }
 .battle-lab .lab-btn svg { height: 16px; width: 16px; flex-shrink: 0; }
-.battle-lab .lab-intro { max-width: 1760px; margin: 0 auto; padding: 30px 0 23px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.battle-lab .lab-eyebrow { color: var(--lab-gold); text-transform: uppercase; font: 12px/1.5 'Share Tech Mono', monospace; letter-spacing: .18em; margin-bottom: 8px; }
-.battle-lab .lab-subtitle { font-size: 15px; color: var(--lab-muted); margin-top: 10px; max-width: 690px; }
+.battle-lab .lab-intro { max-width: 1760px; margin: 0 auto; padding: 18px 0 20px; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.battle-lab .lab-title { margin-right: auto; }
+.battle-lab .lab-eyebrow { text-transform: uppercase; font-size: 12px; letter-spacing: .12em; }
+.command-page.battle-lab .lab-title h1,
+.command-page.battle-lab .lab-panel .lab-panel-heading h2,
+.command-page.battle-lab .lab-intro .lab-btn {
+  font-family: 'Barlow Condensed', 'Arial Narrow', 'Trebuchet MS', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.command-page.battle-lab .lab-intro .lab-btn { font-size: 17px; padding-block: 7px; }
+.command-page.battle-lab .lab-intro .lab-btn[aria-expanded=true] { color: #ffce54; background: #193d51; }
 .battle-lab .lab-toolbar {
   max-width: 1760px;
   margin: 0 auto 20px;
@@ -138,18 +148,27 @@
   background: #111e28d9;
 }
 .battle-lab .lab-field { display: flex; flex-direction: column; gap: 5px; color: var(--lab-muted); font-size: 14px; }
-.battle-lab .lab-field:first-child { flex: 1 1 260px; }
+.battle-lab .lab-toolbar > .lab-field { min-width: 0; }
 .battle-lab .lab-field input[type='number'] { width: 112px; }
 .battle-lab .lab-field select { width: 100%; }
 .battle-lab .lab-toolbar > p { flex: 1; align-self: center; color: var(--lab-muted); font-size: 13px; }
 .battle-lab .lab-layout { max-width: 1760px; margin: 0 auto; display: grid; grid-template-columns: 260px minmax(440px, 1fr) 300px; gap: 16px; align-items: start; }
 .battle-lab .lab-panel { min-width: 0; border: 1px solid var(--lab-line); border-radius: 5px; background: #101c26e8; overflow: hidden; }
-.battle-lab .lab-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 15px 16px; border-bottom: 1px solid var(--lab-line); }
+.battle-lab .lab-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--lab-line); }
+.command-page.battle-lab .lab-panel .lab-panel-heading:has(h2) {
+  background: linear-gradient(#357493, #245572);
+  border-bottom: 2px solid #102e40;
+  box-shadow: inset 0 2px #80b1bd;
+}
+.command-page.battle-lab .lab-panel .lab-panel-heading h2 { color: #fff2cb; font-size: 21px; text-shadow: 0 2px #102e40; }
+.command-page.battle-lab .lab-panel .lab-panel-heading h2 + span { color: #ffdb7b; font-weight: 700; }
 .battle-lab .lab-panel-heading > span, .battle-lab .lab-panel-heading small { font-size: 12px; color: var(--lab-muted); font-family: 'Share Tech Mono', monospace; }
 .battle-lab .lab-roster { min-width: 0; }
 .battle-lab .lab-tabs { display: flex; gap: 4px; padding: 12px 14px 0; }
 .battle-lab .lab-tabs button { flex: 1; min-height: 36px; border: 1px solid transparent; border-radius: 3px; background: #0a151d; color: var(--lab-muted); font-size: 14px; padding: 6px; }
 .battle-lab .lab-tabs button.is-active, .battle-lab .lab-tabs button[aria-selected='true'] { color: var(--lab-gold); background: #d4ad6710; border-color: #d4ad674b; }
+.command-page.battle-lab .lab-side-picker button.is-active { background: var(--lab-team); color: #fff4d7; border-color: #102e40; font-weight: 700; }
+.command-page.battle-lab .lab-roster-grid .lab-roster-card.selected { border-color: #315f77; background: #f7d782; }
 .battle-lab .lab-search { display: block; width: calc(100% - 28px); margin: 12px 14px 9px; }
 .battle-lab .lab-cost-filters { display: flex; gap: 5px; padding: 0 14px 12px; }
 .battle-lab .lab-cost-filters button { min-height: 29px; flex: 1; border-radius: 3px; border: 1px solid var(--lab-line); color: var(--lab-muted); background: #0d1821; font-size: 13px; }
@@ -234,6 +253,29 @@
 .battle-lab .lab-inspector > h3 { margin: 14px 16px 5px; }
 .battle-lab .lab-inspector > p { margin: 0 16px 12px; color: var(--lab-muted); font-size: 14px; }
 .battle-lab .lab-inspector > .lab-btn { margin: 0 16px; width: calc(100% - 32px); }
+.battle-lab .lab-lineup { display: grid; gap: 6px; padding: 12px; }
+.battle-lab .lab-lineup button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  background: #fff2d4;
+  border: 1px solid #b3baa0;
+  border-radius: 5px;
+  color: #254e65;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+.battle-lab .lab-lineup button:hover { background: #ffe3a2; border-color: #a57827; }
+.battle-lab .lab-lineup .lab-portrait { width: 40px; }
+.battle-lab .lab-lineup button > span { flex: 1; }
+.battle-lab .lab-lineup small { display: block; color: #97671c; }
+.battle-lab .lab-lineup-item { width: 23px; height: 23px; object-fit: contain; }
+.command-page.battle-lab .lab-footer { color: var(--lab-muted); }
 .battle-lab .lab-empty { padding: 25px 18px; text-align: center; color: var(--lab-muted); font-size: 14px; }
 .battle-lab .lab-empty svg { width: 32px; height: 32px; color: #7993a3; margin-bottom: 12px; }
 .battle-lab .lab-empty strong { color: var(--lab-text); display: block; margin-bottom: 7px; font-weight: 600; }
@@ -351,9 +393,10 @@
   .battle-lab .lab-header-actions { margin-bottom: 10px; }
   .battle-lab .lab-nav { height: 45px; order: 3; width: 100%; }
   .battle-lab .lab-brand-name { font-size: 14px; }
-  .battle-lab .lab-intro { padding-top: 23px; }
+  .battle-lab .lab-title { flex-basis: 100%; }
+  .battle-lab .lab-intro .lab-field { flex: 1; min-width: 125px; }
+  .battle-lab .lab-intro .lab-field:nth-child(2) { flex-basis: 190px; }
   .battle-lab .lab-toolbar { gap: 10px; }
-  .battle-lab .lab-field:first-child { flex-basis: 220px; }
 }
 @media (max-width: 680px) {
   .battle-lab { padding-inline: 12px; }
@@ -370,10 +413,12 @@
   .battle-lab .lab-brand-mark { width: 31px; height: 33px; }
   .battle-lab .lab-brand { gap: 8px; }
   .battle-lab .lab-header { gap: 0 7px; }
-  .battle-lab .lab-intro { align-items: flex-start; flex-direction: column; padding-block: 22px 18px; gap: 12px; }
-  .battle-lab .lab-subtitle { font-size: 14px; }
+  .battle-lab .lab-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; padding-block: 14px; }
+  .battle-lab .lab-title { grid-column: 1 / -1; }
+  .battle-lab .lab-intro .lab-field { min-width: 0; }
+  .command-page.battle-lab .lab-intro .lab-btn { font-size: 15px; padding-inline: 4px; white-space: normal; }
   .battle-lab .lab-toolbar { padding: 12px; margin-bottom: 14px; }
-  .battle-lab .lab-field:first-child { flex-basis: 100%; }
+  .battle-lab .lab-toolbar > p { flex-basis: 100%; }
   .battle-lab .lab-field { flex: 1; }
   .battle-lab .lab-field input[type='number'] { width: 100%; }
   .battle-lab .lab-toolbar > .lab-btn { align-self: flex-end; }

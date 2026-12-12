@@ -1,0 +1,8 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparent_background": false,
+  "asset": "public/images/environments/vault-expedition-v18.png",
+  "source": "public/images/environments/vault-expedition-v17.png",
+  "prompt": "Use case: precise-object-edit. Create the clean empty environment plate for a game menu from my first image. Remove the entire group of foreground figures, all their belongings, and their cast shadows. Leave only the environment. No people, no animals, no robots, no vehicles in the foreground, no UI, no typography. Preserve the exceptionally beautiful original 16:9 wide composition: dark teal industrial interior with pipes and glowy wall lights, a huge circular steel vault arch with golden gear teeth around the outer sides and top, sun in upper right, warm sunny desert wasteland and distant art deco ruins outside, red mesas, soft blue sky fading into the golden morning haze. Our view travels from the shaded blue steel floor ramp across the bottom 16 percent of the frame out to the sunlit wasteland. Inpaint the now-visible background so the middle stays bright and simple, a distant sandy path leading out through the middle. Balanced perspective. Keep the airy, sunny 1950s illustrated adventure poster style, soft brushwork, beautiful stylized cel shading, vintage printed texture, warm golden sun rays and contrasting cool shadows exactly like the original. This is an empty background for layering game elements. Full-bleed widescreen landscape.",
+  "foreground": "The menu positions four separate SVG illustrations from public/images/environments/party over the empty entrance."
+}

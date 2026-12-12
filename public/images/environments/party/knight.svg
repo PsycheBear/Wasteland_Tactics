@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 620" width="400" height="620">
+  <title>Brotherhood knight</title>
+  <defs>
+    <linearGradient id="plate" x1=".05" y1=".85" x2=".8" y2=".08">
+      <stop stop-color="#485568"/><stop offset=".48" stop-color="#7a868d"/><stop offset=".49" stop-color="#a0a69f"/><stop offset="1" stop-color="#e7cfa1"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1=".9" x2=".9" y2=".1">
+      <stop stop-color="#374359"/><stop offset=".6" stop-color="#647687"/><stop offset="1" stop-color="#b5af95"/>
+    </linearGradient>
+    <linearGradient id="boot">
+      <stop stop-color="#343a4d"/><stop offset=".23" stop-color="#5c6d81"/><stop offset=".75" stop-color="#9fa7a3"/><stop offset=".76" stop-color="#cab68c"/><stop offset="1" stop-color="#ffdb8c"/>
+    </linearGradient>
+    <linearGradient id="copper" x1=".1" y1=".9" x2=".8" y2=".05">
+      <stop stop-color="#602f32"/><stop offset=".6" stop-color="#b65839"/><stop offset="1" stop-color="#f39c53"/>
+    </linearGradient>
+    <linearGradient id="lamp" x1="0" y1="1" x2=".65" y2="0">
+      <stop stop-color="#dd7930"/><stop offset=".55" stop-color="#ffd66b"/><stop offset="1" stop-color="#fffad1"/>
+    </linearGradient>
+    <g id="bolt" stroke-width="1.5">
+      <circle r="4" fill="#383043"/><path d="M-2 0Q-1-4 2-2" fill="none" stroke="#ffd596"/>
+    </g>
+    <g id="nut" stroke-width="2.5">
+      <path fill="#b09772" d="M-7-4 0-8 7-4V4L0 8-7 4Z"/><path stroke="#ffdf98" fill="none" d="M-5-3 0-6 5-3"/><path d="M-3 2 3-2"/>
+    </g>
+    <path id="wear" d="M0 1 4-3 6-1 10-1 14-5 11 2 7 2 4 6 2 3-4 5ZM10 6l4-2-1 4-3 1ZM-5-2l3-3v3Z" fill="#383043" opacity=".76" stroke="none"/>
+    <g id="gear">
+      <circle r="8.7" fill="none" stroke="currentColor" stroke-width="5.5"/>
+      <circle r="11.5" fill="none" stroke="currentColor" stroke-dasharray="5 4.03" stroke-width="6" stroke-linecap="butt"/>
+    </g>
+    <g id="order" stroke="none" color="#ffebbd" fill="currentColor">
+      <path d="M0-40 2-33 1 22Q5 18 7 23L6 26Q4 23 1 25L2 30L0 33-2 30-1 25Q-4 23-6 26L-7 23Q-5 18-1 22L-2-33Z"/>
+      <use xlink:href="#gear" transform="translate(16 -13)"/><use xlink:href="#gear" transform="translate(-16 -7) scale(.81)"/>
+      <use xlink:href="#gear" transform="translate(-8 6) scale(.48)"/>
+      <path id="wing" d="M3 16Q35 11 36-20Q43 0 31 10L39 5Q37 14 27 18L34 17Q30 23 19 25L24 27L12 30L6 32L4 30Q11 27 8 21L3 19Z"/>
+      <use xlink:href="#wing" transform="scale(-1 1)"/>
+    </g>
+  </defs>
+  <g stroke="#211923" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#343143">
+    <!-- Trailing leg -->
+    <path d="M205 327 267 317Q286 352 279 414L275 442 283 520 306 548 297 564H235L232 533 207 418Z"/>
+    <path fill="url(#steel)" d="M213 340 269 329Q289 353 286 398L264 418 219 401Z"/>
+    <path fill="#404354" stroke="none" d="M217 345 271 337 247 372 243 397 225 394Z"/>
+    <path fill="none" stroke="#ffe29a" stroke-width="4" d="M273 345Q283 372 282 396"/>
+    <path fill="#8b7863" stroke-width="3" d="M223 384 266 394 270 415 226 415Z"/>
+    <path fill="url(#steel)" d="M248 501 280 500 282 519Q312 523 315 547L308 562 247 565 235 552Z"/>
+    <path fill="#433c3b" d="M237 545 256 549Q280 540 316 546L317 562 248 565 236 557Z"/>
+    <path fill="url(#plate)" d="M248 546Q254 510 295 519Q315 522 317 546Q280 541 248 546Z"/>
+    <path fill="url(#steel)" d="M211 419Q240 399 287 414L299 454 288 511Q267 501 233 516L213 489Z"/>
+    <path fill="#364156" stroke="none" d="M215 427 243 444 258 504 235 512 216 487Z"/>
+    <path d="M276 422 291 457 283 503" stroke="#ffe498" stroke-width="5" fill="none"/>
+    <path d="M288 434 282 481 254 485 246 434Z" fill="url(#plate)" stroke-width="3"/>
+    <path fill="url(#plate)" d="M239 394Q266 388 289 400L293 431 281 451 253 451 235 421Z"/>
+    <path fill="#4e5862" stroke="none" d="M240 420 252 410 256 438 286 437 280 448 254 448Z"/>
+    <path d="M247 400Q267 394 285 403L288 421" fill="none" stroke="#ffdc8e" stroke-width="4"/>
+    <use xlink:href="#bolt" x="258" y="408"/><use xlink:href="#bolt" x="279" y="408"/>
+    <use xlink:href="#wear" x="269" y="427"/>
+    <!-- Leading thigh and belt -->
+    <path d="M123 284 258 275 270 322 243 354 212 374 174 363 159 426 97 418 100 342Z"/>
+    <path fill="url(#boot)" d="M107 329Q129 311 173 334L192 370 176 407 130 422 91 400Q86 365 107 329Z"/>
+    <path fill="#394357" stroke="none" d="M107 335 166 333 183 356 153 348 130 351 117 404 94 397Q93 365 107 335Z"/>
+    <path d="M112 344 100 383 115 393M137 350 126 391" fill="none" stroke-width="3"/>
+    <path fill="#b88855" stroke-width="3" d="M96 347 112 343 102 378 88 382Z"/>
+    <use xlink:href="#wear" x="158" y="368"/>
+    <path fill="#423e43" d="M99 282 245 268 277 282 281 322 241 346 186 345 126 317 107 317Z"/>
+    <path fill="url(#plate)" d="M105 284Q132 267 163 281L164 333 139 321 108 327Q97 311 105 284Z"/>
+    <path fill="#5c6270" d="M178 293 250 286 265 309 245 350 227 365 207 364 177 335Z"/>
+    <path fill="url(#plate)" stroke-width="3" d="M187 312 251 309 245 334 231 352 213 353 193 332Z"/>
+    <path fill="url(#copper)" stroke-width="3" d="M155 286 180 291 184 321 155 315Z"/>
+    <use xlink:href="#nut" x="125" y="301"/><use xlink:href="#bolt" x="168" y="303"/>
+    <!-- Forward greave, very broad boot -->
+    <path fill="#494452" d="M91 398Q135 373 173 405L183 469 196 530 191 556 101 560 84 518Z"/>
+    <path fill="url(#boot)" d="M88 417Q121 398 173 415 197 451 200 503L196 537 182 560 103 570 81 550 74 511 80 455Z"/>
+    <path stroke="none" fill="#3d485c" d="M78 512 83 451 100 438 102 511 125 532 102 562 85 548Z"/>
+    <path fill="url(#steel)" stroke-width="3" d="M178 449 188 518 123 529 116 453Z"/>
+    <path fill="#b0ae99" stroke="none" d="M168 459 174 509 136 516 133 478Z"/>
+    <path d="M83 450 98 464 95 505 83 516M126 462 135 512M184 523Q153 518 111 541" stroke-width="3" fill="none"/>
+    <path fill="url(#steel)" d="M82 405 106 394Q133 371 171 391L185 426 172 461 130 467 102 447 87 443Z"/>
+    <path fill="url(#plate)" stroke-width="3" d="M109 404Q133 379 168 395L177 423 166 451 133 457 111 441Z"/>
+    <path d="M122 400Q143 389 163 398L172 420" stroke="#ffe39a" stroke-width="5" fill="none"/>
+    <path fill="#485161" stroke="none" d="M111 405 131 415 134 446 167 440 164 449 135 454 115 440Z"/>
+    <use xlink:href="#nut" x="96" y="421"/><use xlink:href="#wear" x="147" y="411"/><use xlink:href="#wear" x="101" y="507"/>
+    <path fill="#403b42" d="M85 549Q128 511 183 525L215 558 219 592 203 612 113 612 81 586Z"/>
+    <path fill="url(#plate)" d="M81 576 84 546 115 526Q155 510 186 525L210 547 217 573 199 594 114 598Z"/>
+    <path fill="#343447" d="M82 576 100 570Q137 531 209 554L218 567 218 599 206 612H106L80 592Z"/>
+    <path fill="#514c49" stroke-width="3" d="M109 610 107 584Q140 545 207 565L211 597 202 609Z"/>
+    <path d="M126 600V585L148 577 192 575 194 588M141 608 141 597 179 593 180 609M85 560 105 543M96 565 116 548" fill="none" stroke-width="4"/>
+    <path d="M143 530Q177 519 196 541L203 548 179 538Z" fill="#ffe59f" stroke="none"/>
+    <use xlink:href="#wear" x="125" y="541"/>
+    <!-- Rear hanging arm -->
+    <path d="M73 172 130 197 95 258 68 326 89 355 67 376 23 351 15 301Z"/>
+    <path fill="url(#steel)" d="M49 190Q77 190 110 222L92 258 50 245 38 228Z"/>
+    <path fill="none" stroke-width="3" d="M49 219 85 238M41 246 85 266M37 255 77 274"/>
+    <path fill="url(#steel)" d="M35 239Q66 241 85 268L76 329Q36 305 10 323 5 269 35 239Z"/>
+    <path fill="#364059" stroke="none" d="M34 244 36 264 24 301 73 313 73 326 12 314Q10 263 34 244Z"/>
+    <path fill="url(#copper)" stroke-width="3" d="M12 283 24 263 33 255 27 278 11 300Z"/>
+    <path fill="url(#plate)" stroke-width="3" d="M44 256 71 271 64 302 33 296Z"/>
+    <use xlink:href="#bolt" x="48" y="284"/>
+    <path fill="#454656" d="M9 316Q31 297 76 321L75 334Q36 313 12 331Z"/>
+    <path fill="url(#steel)" stroke-width="4" d="M23 331 49 320 68 328 78 358 65 387 36 376 19 355Z"/>
+    <path d="M20 354 35 351 47 368 57 338 69 337 82 357 64 389 36 382Z" fill="#44404a" stroke-width="3"/>
+    <path fill="url(#plate)" stroke-width="3" d="M59 354 46 371 64 385 77 368Z M28 348 40 345 51 354 44 368Z"/>
+    <path d="M30 371L50 378 70 353M42 382L50 378" stroke-width="3" fill="none"/>
+    <!-- Engine block, flanks, waist -->
+    <path d="M106 120 158 98 235 102 298 130 300 221 273 247 255 297 153 298 108 256Z"/>
+    <path fill="url(#steel)" d="M123 207 280 215 269 272 254 302 178 307 134 288Z"/>
+    <path fill="#322f3b" stroke-width="3" d="M135 249 269 239 256 264 236 267 237 279 183 279 173 261 141 257Z"/>
+    <path stroke="#88d6d4" d="M180 257H193M239 255H252"/>
+    <path fill="#988a74" stroke-width="3" d="M190 270 239 267 231 292 197 294Z"/>
+    <path d="m193 278 43-2M197 286l37-2" stroke-width="3"/>
+    <path fill="url(#boot)" d="M160 145 258 120 287 128 304 165 278 233 245 249 182 253 119 231 99 180Z"/>
+    <path fill="#4c5360" stroke="none" d="M119 220 124 165 162 163 208 183 258 176 248 161 284 165 274 207 266 226 240 241 176 245Z"/>
+    <path fill="url(#steel)" stroke-width="3" d="M149 156 205 178 281 150 281 191 266 234 238 247 184 250 147 222Z"/>
+    <path fill="#303343" stroke="none" d="M152 173 186 213 214 231 267 228 263 233 238 245 185 247 152 220Z" opacity=".68"/>
+    <path d="M165 204 166 227 182 238 M275 183 264 217" stroke-width="2.5" fill="none"/>
+    <use xlink:href="#order" transform="translate(221 206) scale(.92 .83) rotate(-4)"/>
+    <use xlink:href="#wear" x="177" y="211"/>
+    <path fill="#353642" d="M119 136Q128 106 188 107L269 111 287 139 267 164Q216 191 158 166Z"/>
+    <path fill="url(#copper)" stroke-width="3" d="M144 139Q207 177 271 131L274 152Q225 193 159 162Z"/>
+    <!-- Far shoulder and arm swinging forward -->
+    <path d="M270 158 334 157 357 217 371 282 346 308 308 270 283 209Z"/>
+    <path fill="url(#plate)" d="M290 189 343 167 364 219 322 250 305 240Z"/>
+    <path d="M327 239 349 221M332 247 362 225" stroke-width="3" fill="none"/>
+    <path fill="url(#steel)" d="M251 132Q270 84 325 111 359 121 366 171L352 193Q307 177 288 213L270 201Z"/>
+    <path fill="url(#plate)" stroke-width="3" d="M264 127Q277 90 328 116 360 130 361 166L344 170Q310 165 285 190Z"/>
+    <path fill="#ffe69f" stroke="none" d="M280 111Q331 99 355 151L325 124Z"/>
+    <path d="M316 111Q338 136 338 169L349 169Q347 137 326 116Z" fill="url(#copper)" stroke-width="2"/>
+    <path d="M293 190Q320 167 353 180" fill="none" stroke-width="3"/>
+    <use xlink:href="#bolt" x="306" y="162"/><use xlink:href="#wear" x="293" y="143"/>
+    <path fill="url(#plate)" d="M308 250Q324 218 366 211L381 233 392 291 375 326 308 313 301 293Z"/>
+    <path d="M367 219Q377 229 386 284" fill="none" stroke="#ffe39a" stroke-width="6"/>
+    <path fill="#3e475c" stroke="none" d="M310 255 329 239 314 283 362 280 383 269 388 293 374 321 306 309Z"/>
+    <path d="M346 236 367 230 375 266 363 282 327 280 331 264Z" stroke-width="3" fill="url(#steel)"/>
+    <use xlink:href="#nut" x="353" y="254"/>
+    <path fill="url(#steel)" d="M298 297Q329 272 379 299L383 321 304 334Z"/>
+    <path fill="url(#plate)" d="M308 319Q340 291 378 319L388 346 379 371 349 387 310 375 296 342Z"/>
+    <path d="M320 318 368 326 381 344 354 358 315 349Z" stroke-width="3" fill="url(#steel)"/>
+    <path fill="#423b40" d="M308 340 352 348 382 337 385 361 369 384 330 393 307 377Z"/>
+    <path fill="url(#boot)" stroke-width="3" d="M317 355 335 349 342 372 331 390 317 384 313 369ZM337 349 354 347 362 370 350 387 331 390 342 372ZM354 347 368 341 378 362 365 382 350 387 362 370ZM368 341 381 335 389 352 381 368 365 382 378 362Z"/>
+    <path d="M338 370 358 367 375 360 387 352" fill="none" stroke-width="2.5"/>
+    <path fill="url(#boot)" stroke-width="4" d="M299 316 315 313 328 336 320 360 300 367 288 358 287 333Z"/>
+    <path d="M288 341 310 341 325 332M310 341 310 361" fill="none" stroke-width="3"/>
+    <use xlink:href="#wear" x="332" y="320"/>
+    <!-- Near layered pauldron -->
+    <path d="M40 210Q32 170 74 132L122 125Q154 139 161 176L139 233 104 247Q87 210 40 210Z" fill="url(#steel)"/>
+    <path d="M37 196Q65 178 111 211L150 184 139 217 108 233Q78 206 40 212Z" fill="#65717b" stroke-width="3"/>
+    <path fill="url(#plate)" d="M39 199Q35 117 108 115 139 113 157 145L151 181Q140 213 112 220 82 188 39 199Z"/>
+    <path fill="#465165" stroke="none" d="M42 195Q41 160 73 134L63 157Q65 186 99 184L125 186 128 200 112 216Q79 188 42 195Z"/>
+    <path fill="url(#copper)" stroke-width="3" d="M100 116Q144 142 103 211L117 219Q160 166 116 116Z"/>
+    <path fill="#ffe39a" stroke="none" d="M61 143Q91 107 131 127L145 142 115 131 97 126Z"/>
+    <path d="M54 181Q74 145 101 139M43 205Q78 197 104 224" fill="none" stroke-width="2.5"/>
+    <path fill="#434857" stroke-width="3" d="M140 154 154 142 175 164 158 230 131 223Z"/>
+    <circle cx="139" cy="207" r="23" fill="url(#plate)" stroke-width="4"/>
+    <path fill="#393241" stroke-width="2" d="m138 190 6 5-3 7 11-3 2 7-9 3 5 7-6 4-7-9-5 9-5-6 6-7-10-4 3-7 10 5Z"/>
+    <circle cx="139" cy="206" r="4" fill="#e9c980" stroke-width="2"/>
+    <use xlink:href="#bolt" x="54" y="185"/><use xlink:href="#bolt" x="95" y="197"/>
+    <use xlink:href="#wear" x="86" y="168"/><use xlink:href="#wear" x="126" y="149"/>
+    <!-- Helmet, headlamp and ribbed mask -->
+    <g transform="rotate(-6 219 85)">
+      <path d="M252 73Q295 71 295 107Q295 128 266 131" fill="none" stroke-width="19"/>
+      <path d="M252 73Q295 71 295 107Q295 128 266 131" fill="none" stroke="#735c4f" stroke-width="12" stroke-dasharray="2 5"/>
+      <path fill="url(#steel)" d="M152 85Q143 17 203 12 260 5 270 58L280 102 264 146 209 156 162 134Z"/>
+      <path fill="url(#plate)" stroke-width="3" d="M161 67Q163 11 216 12Q253 10 266 51L219 47Z"/>
+      <path d="M184 25Q228-1 257 37L228 21 213 22 196 40 199 25Z" fill="#ffe9ad" stroke="none"/>
+      <path fill="url(#steel)" stroke-width="4" d="M150 54 168 19 183 17 197 26 177 64Z"/>
+      <ellipse cx="184" cy="29" rx="13" ry="14" fill="url(#plate)" stroke-width="3"/>
+      <path d="M165 62 194 34 249 31 270 43 283 75 277 91 207 110 177 100Z" fill="url(#plate)" stroke-width="4"/>
+      <path fill="#ffe39a" stroke="none" d="M196 36 249 33 268 44 274 61 264 53 246 40 184 51Z"/>
+      <path fill="#201e28" d="M191 65 242 59 273 60 279 78 263 90 240 79 213 94 185 84Z" stroke-width="4"/>
+      <path d="M196 68 242 64 234 75 213 84 191 80Z M250 64H271L274 76 262 81Z" fill="#52969f" stroke="none"/>
+      <path d="M211 66 226 65 209 84 198 81ZM260 64H268L256 77 253 73Z" fill="#c5fff3" stroke="none"/>
+      <path d="M193 49 176 61 170 92 184 99 M275 51 287 79 277 91" fill="none" stroke-width="9"/>
+      <path d="M193 49 176 61 170 92 184 99 M275 51 287 79 277 91" fill="none" stroke-width="4" stroke="#dabc88"/>
+      <path fill="#59473b" stroke-width="3" d="M211 23 236 23 237 45 211 44Q199 35 211 23Z"/>
+      <circle cx="233" cy="34" r="13" stroke-width="3" fill="#967655"/>
+      <circle cx="235" cy="33" r="8" stroke-width="2" fill="url(#lamp)"/>
+      <path d="M220 89 243 72 255 72 280 101 271 130 249 150 209 141 183 117 186 102Z" fill="url(#plate)" stroke-width="4"/>
+      <path d="M224 94 244 77 253 77 267 95 249 82Z" fill="#fff0be" stroke="none"/>
+      <path d="M247 77 254 112 224 130 218 118Z" stroke="none" fill="#4c5060"/>
+      <ellipse cx="158" cy="80" rx="18" ry="24" stroke-width="4" fill="#615448"/>
+      <ellipse cx="153" cy="79" rx="14" ry="21" stroke-width="3" fill="url(#lamp)"/>
+      <path d="M146 70 148 74 M155 62V67 M160 83 165 84M144 83 147 81 M151 91V96" stroke-width="3"/>
+      <circle cx="204" cy="100" r="8" fill="#322d32" stroke="#716657" stroke-width="4"/>
+      <circle cx="234" cy="98" r="7" fill="#211923" stroke-width="3" stroke="#655546"/>
+      <path d="M203 100 184 107 176 127" fill="none" stroke-width="9"/>
+      <path d="M203 100 184 107 176 127" fill="none" stroke="#e3b26a" stroke-width="4"/>
+      <path d="M192 114 208 110Q220 114 217 132L211 140 193 141Z" fill="url(#boot)" stroke-width="3"/>
+      <path d="M144 100Q128 103 141 120T195 126" fill="none" stroke-width="22"/>
+      <path d="M144 100Q128 103 141 120T195 126" fill="none" stroke="#473f43" stroke-width="15"/>
+      <path d="M144 100Q128 103 141 120T195 126" stroke="#72675b" stroke-width="14" stroke-dasharray="4 3" stroke-linecap="butt" fill="none"/>
+      <path d="M143 96Q130 102 144 116T194 122" stroke="#cfad7c" stroke-width="3" stroke-dasharray="2 5" fill="none"/>
+      <path d="M249 107 261 104Q273 102 283 121L281 134 269 147 248 147 233 141 230 116Z" fill="#544b49" stroke-width="4"/>
+      <ellipse cx="260" cy="126" rx="23" ry="24" fill="url(#plate)" stroke-width="3"/>
+      <ellipse cx="261" cy="126" rx="17" ry="18" fill="#302932" stroke-width="2"/>
+      <path d="M261 107V145 M247 114 275 138M243 126H279M248 139 275 113" stroke="#c48f52" stroke-width="4"/>
+      <circle cx="261" cy="126" r="4" fill="#745741" stroke-width="2"/>
+      <path d="M250 107Q273 98 280 126" fill="none" stroke="#ffe39a" stroke-width="3"/>
+      <use xlink:href="#wear" transform="translate(206 55) scale(.55)"/>
+    </g>
+  </g>
+</svg>

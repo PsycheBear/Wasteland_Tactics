@@ -41,7 +41,7 @@ export function CampaignHud({ round, phase, timer, paused, difficulty, onPause, 
       <button type="button" onClick={onSettings} aria-label="Open settings" title="Open settings"><HudIcon name="settings" /></button>
       <button type="button" onClick={onPause} aria-label={togglePause} title={togglePause} aria-pressed={paused}><HudIcon name={paused ? 'play' : 'pause'} /></button>
       <button type="button" onClick={onView} title={switchView} aria-label={switchView}><HudIcon name="arena" /></button>
-      {onAnalyze && phase === 'prep' && <button type="button" onClick={onAnalyze} aria-label="Analyze squad" title="Analyze squad in the Battle Lab" disabled={!hasSquad}><HudIcon name="lab" /></button>}
+      {onAnalyze && phase === 'prep' && <button type="button" onClick={onAnalyze} aria-label="Analyze squad" title="Analyze squad in Team Planner" disabled={!hasSquad}><HudIcon name="lab" /></button>}
     </nav>
     <div className="vault-match-timeline" aria-label="Battle status">
       <strong title={event}><HudIcon name={kind} />{stageLabel(round)}</strong>

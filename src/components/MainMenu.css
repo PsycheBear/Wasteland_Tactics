@@ -28,20 +28,20 @@
   color-scheme: dark;
 }
 .launch-room *, .launch-room *::before, .launch-room *::after { box-sizing: border-box; }
-/* Optional Armory finishes tint the keys, leaving the yellow primary action intact. */
-.launch-home[data-theme="default"], [data-theme="default"] :is(.launch-lobby, .vault-services) {
+/* Optional Loadouts finishes tint the keys, leaving the yellow primary action intact. */
+.launch-room[data-theme="default"], [data-theme="default"] :is(.launch-lobby, .vault-services) {
   --enamel: linear-gradient(#387254, #174937);
   --rim: inset 0 2px #76aa8b, inset 0 -3px #09281e, 0 2px #071914;
   --cream: #d2ffcb;
   --brass: #93ff99;
 }
-.launch-home[data-theme="vault"], [data-theme="vault"] :is(.launch-lobby, .vault-services) {
+.launch-room[data-theme="vault"], [data-theme="vault"] :is(.launch-lobby, .vault-services) {
   --enamel: linear-gradient(#498ad0, #234f9b);
   --rim: inset 0 2px #97c7e9, inset 0 -3px #153662, 0 2px #0b1e35;
   --cream: #e5f4ff;
   --brass: #9de5ff;
 }
-.launch-home[data-theme="nuka"], [data-theme="nuka"] :is(.launch-lobby, .vault-services) {
+.launch-room[data-theme="nuka"], [data-theme="nuka"] :is(.launch-lobby, .vault-services) {
   --enamel: linear-gradient(#cd5444, #902227);
   --rim: inset 0 2px #ed9482, inset 0 -3px #581c1d, 0 2px #2e1619;
   --brass: #ffcf9b;
@@ -70,6 +70,11 @@
   content: ''; background: var(--scene) center / cover no-repeat;
   margin-inline: auto; max-width: 178vh;
   animation: vault-reveal .5s ease-out both;
+}
+.launch-expedition {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+  animation: vault-reveal .5s ease-out both;
+  filter: drop-shadow(1px -2px 1px #ffec98);
 }
 .launch-background::after {
   content: '';
@@ -357,12 +362,21 @@
 @keyframes launch-land { from { transform: translateY(-14px); opacity: 0; } 72% { transform: translateY(3px); } }
 
 @media (max-aspect-ratio: 4/3) {
-  .launch-home .launch-background::before { background-size: auto 85%; background-position: center 20%; }
-  .launch-home .launch-background::after { background: linear-gradient(90deg,#061924dc,transparent 45%), linear-gradient(#051927cf,transparent 20%,transparent 47%,#041522ef 85%); }
   .launch-feature { align-self: end; margin: 0 0 3vh; max-width: 75%; }
   .launch-home-nav { align-self: end; margin-bottom: 3vh; width: clamp(190px, 32vw, 36vh); }
   .lobby-selection { margin-inline: 0; grid-template-columns: 10% 40% 50%; }
   .lobby-podium { bottom: 22%; }
+}
+/* Leave room for the metal gauntlet and the edges of the map beside the controls. */
+@media (orientation: landscape) and (max-aspect-ratio: 19/10) and (min-height: 591px) {
+  .launch-home .launch-safe { padding-inline: 2.2vw; }
+  .launch-home-nav { width: 19vw; }
+  .launch-feature { width: 19vw; }
+  .launch-home .launch-expedition { width: 95%; margin-inline: auto; }
+  .launch-room .launch-cover { font-size: min(1.52vw, 2.8vh); }
+  .launch-home .launch-go { width: 19vw; font-size: 3vw; }
+  .launch-home .launch-checkpoint { font-size: 1.22vw; }
+  .launch-home .launch-location { font-size: 1.47vw; }
 }
 @media (max-width: 940px) {
   .launch-actions button:not(.launch-wallet) span { display: none; }
@@ -370,12 +384,33 @@
 }
 @media (max-aspect-ratio: 4/5), (max-width: 720px) and (orientation: portrait) {
   .launch-room { --edge: 16px; }
+  .launch-lobby .launch-header .launch-back { font-size: clamp(14px, 4vw, 19px); padding-inline: .55em; gap: .32em; }
+  .launch-lobby .launch-header .launch-back span { display: none; }
+  .launch-lobby .launch-header .launch-buttons { gap: 6px; }
   .launch-safe { padding: 19px 17px 24px; min-height: 650px; }
   .launch-room .launch-profile { font-size: clamp(13px,3.4vw,19px); }
   .launch-actions { font-size: clamp(13px,3.5vw,19px); }
-  .launch-home .launch-background::before { background-size: auto 57%; background-position: 46% top; }
-  .launch-home .launch-background::after { background: linear-gradient(#061722db, transparent 19%, #051a270d 31%, #071c2999 48%, #061a27 59%); }
+}
+@media (orientation: portrait) {
+  .launch-home .launch-background {
+    --panel-height: min(43vh, 91vw);
+    --panel-top: clamp(16px, 91px - 7vh, 47px);
+    background: #061a27;
+  }
+  .launch-home .launch-background::before {
+    background-size: max(100%, calc(var(--panel-height) * 1.777)) var(--panel-height);
+    background-position: center var(--panel-top);
+  }
+  .launch-home .launch-expedition {
+    width: auto; max-width: none; height: var(--panel-height); aspect-ratio: 1672 / 941;
+    left: 50%; top: var(--panel-top); translate: -50% 0; margin: 0;
+  }
+  .launch-home .launch-background::after {
+    top: var(--panel-top); height: var(--panel-height);
+    background: linear-gradient(#061a27, transparent 21%, transparent 83%, #061a27);
+  }
   .launch-home-nav { width: min(45vw, 26vh); margin-bottom: 3.5vh; }
+  .launch-home-nav h1 { width: min(88%, 18vh); }
   .launch-home-nav nav { font-size: 7.2cqw; }
   .launch-home-nav nav button { min-height: max(37px, 4.9vh); grid-template-columns: 2.2em 1fr; }
   .launch-home-nav nav .launch-symbol:last-child { display: none; }
@@ -384,9 +419,11 @@
   .launch-cover img { aspect-ratio: 1.15; }
   .launch-index button { min-height: 34px; }
   .launch-location { font-size: clamp(10px, 3vw, 18px); flex-direction: column; gap: .34em; }
-  .launch-buttons { margin-left: auto; gap: .4em; }
   .launch-room .launch-go { width: clamp(144px, 45vw, 270px); font-size: clamp(23px, 7vw, 42px); }
-  .launch-checkpoint { font-size: clamp(11px, 3vw, 17px); }
+  .launch-home .launch-checkpoint { font-size: clamp(11px, 3vw, 17px); }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 720px) and (orientation: portrait) {
+  .launch-footer .launch-buttons { margin-left: auto; gap: .4em; }
   .launch-lobby .launch-background::after { background: linear-gradient(#071b29cc, transparent 34%, #061a2899 53%, #061a27fc 76%); }
   .lobby-selection { grid-template-columns: 18% 82%; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 2vh; }
   .lobby-stage { margin-right: 15%; }
@@ -404,6 +441,22 @@
   .launch-room .launch-continue { font-size: 4vw; padding: .9em .7em; }
   .launch-lobby .launch-footer .launch-back { font-size: 0; border-radius: 8px; }
   .launch-lobby .launch-footer .launch-symbol { font-size: 17px; margin: .52em; }
+}
+@media (max-width: 720px) and (orientation: portrait) and (max-height: 760px) {
+  .launch-home .launch-safe { min-height: 560px; padding-bottom: 15px; }
+  .launch-lobby .launch-safe { min-height: 560px; padding: 12px; }
+  .launch-lobby .lobby-podium { width: min(46vw, 21vh, 72%); }
+  .launch-lobby .lobby-note { bottom: 2%; }
+  .launch-lobby .lobby-difficulty { font-size: 13px; }
+  .launch-home .launch-background { --panel-height: min(91vw, 43vh, max(207px, 100vh - 353px)); }
+  .launch-home-nav { margin-bottom: 2vh; }
+  .launch-home-nav h1 { width: min(88%, 16vh); }
+  .launch-home-nav nav button { min-height: max(31px, 4.65vh); }
+}
+@media (max-width: 360px) {
+  .launch-lobby .launch-header { gap: 4px; }
+  .launch-lobby .launch-actions button { padding-inline: .36em; }
+  .launch-lobby .launch-wallet span { display: none; }
 }
 @media (max-height: 590px) and (orientation: landscape), (max-width: 720px) and (orientation: landscape) {
   .launch-safe { min-height: 345px; padding: 12px 21px 14px; }
